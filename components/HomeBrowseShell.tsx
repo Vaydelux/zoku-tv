@@ -29,6 +29,7 @@ interface HomeBrowseShellProps {
 export function HomeBrowseShell({
   catalogMode,
   onCatalogChange,
+  hasHero = true,
   isKidMode = false,
   filterChips = [],
   selectedFilter = "all",
@@ -37,12 +38,12 @@ export function HomeBrowseShell({
 }: HomeBrowseShellProps) {
   return (
     <div
-      className="zoku-home-browse relative z-20 pt-4 pb-3"
+      className={`zoku-home-browse relative z-20 pt-4 pb-3 ${hasHero ? "" : "zoku-home-browse-no-hero"}`}
       data-testid="cinematic-home-browse"
     >
-      <div className="liquid-glass rounded-[24px] p-2.5 sm:p-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="zoku-browse-controls liquid-glass rounded-[24px] p-2.5 sm:p-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         {/* Left: iOS Segmented Catalog Switcher + Kids Indicator */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="zoku-browse-catalog flex flex-wrap items-center gap-2.5 shrink-0">
           <div
             role="group"
             aria-label="Catalog mode switcher"
@@ -90,11 +91,11 @@ export function HomeBrowseShell({
         </div>
 
         {/* Center/Right: Scrollable Category Pill Track + Sort Trigger */}
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-2.5 md:justify-end">
+        <div className="zoku-browse-secondary flex min-w-0 flex-1 items-center justify-between gap-2.5 md:justify-end">
           {filterChips.length > 0 && onSelectFilter && (
             <div
               data-testid="command-deck-rail-filters"
-              className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto touch-pan-x md:flex-initial"
+              className="zoku-browse-track no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto md:flex-initial"
             >
               {filterChips.map((chip) => {
                 const active = selectedFilter === chip.id;
@@ -119,7 +120,7 @@ export function HomeBrowseShell({
             </div>
           )}
 
-          {sortSlot && <div className="shrink-0">{sortSlot}</div>}
+          {sortSlot && <div className="zoku-browse-sort shrink-0">{sortSlot}</div>}
         </div>
       </div>
     </div>
