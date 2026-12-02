@@ -236,7 +236,7 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="zoku-hero-actions flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
                 data-tv-focusable="true"
@@ -262,7 +262,8 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                     overview: current.overview,
                   })
                 }
-                className="liquid-glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-on-surface"
+                aria-label="Inspect"
+              className="liquid-glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-on-surface"
               >
                 <SlidersHorizontal className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>Inspect</span>
@@ -272,7 +273,8 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                 type="button"
                 data-tv-focusable="true"
                 onClick={() => router.push(`/title/${heroMediaType}/${current.id}`)}
-                className="liquid-glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-on-surface"
+                aria-label="More Info"
+              className="liquid-glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-on-surface"
               >
                 <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">More Info</span>

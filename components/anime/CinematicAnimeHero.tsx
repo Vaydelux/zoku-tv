@@ -172,7 +172,7 @@ export function CinematicAnimeHero({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="zoku-hero-actions flex flex-wrap items-center gap-2.5 pt-1">
             <button
               type="button"
               data-tv-focusable="true"
@@ -203,6 +203,7 @@ export function CinematicAnimeHero({
                   episodes: current.episodes,
                 })
               }
+              aria-label="Inspect"
               className="liquid-glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-on-surface"
             >
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -213,6 +214,7 @@ export function CinematicAnimeHero({
               type="button"
               data-tv-focusable="true"
               onClick={() => router.push(`/anime/${current.id}`)}
+              aria-label="More Info"
               className="liquid-glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-on-surface"
             >
               <Info className="h-4 w-4 shrink-0" aria-hidden="true" />

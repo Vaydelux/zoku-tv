@@ -262,6 +262,33 @@ async function runBrowserChecks() {
       evidence.push({ check: "Home " + viewport.label + " focusable controls", result: "pass", count: interactive });
     }
 
+    // Mobile acceptance: test local geometry, not merely document overflow.
+    for (const width of [320, 360, 390, 430, 767]) {
+      await page.setViewportSize({ width, height: 844 });
+      const geometry = await page.locator(".zoku-hero-actions").evaluate(row => {
+        const bounds = row.getBoundingClientRect();
+        const buttons = [...row.querySelectorAll("button")].map(b => b.getBoundingClientRect());
+        const browse = document.querySelector(".zoku-browse-controls").getBoundingClientRect();
+        const filters = document.querySelector(".zoku-browse-track").getBoundingClientRect();
+        const catalog = document.querySelector(".zoku-browse-catalog [role=group]").getBoundingClientRect();
+        const sort = document.querySelector(".zoku-browse-sort").getBoundingClientRect();
+        const header = document.querySelector(".site-nav").getBoundingClientRect();
+        const island = document.querySelector('[data-testid="zoku-dynamic-island"]').getBoundingClientRect();
+        return {
+          count: buttons.length,
+          actionsFit: buttons.every(b => b.left >= bounds.left - 1 && b.right <= bounds.right + 1 && Math.abs(b.top - buttons[0].top) < 2 && b.height >= 44),
+          fullFilterWidth: filters.width >= browse.width - 32,
+          catalogSortSeparate: catalog.right <= sort.left + 1 || catalog.bottom <= sort.top + 1 || sort.bottom <= catalog.top + 1,
+          islandFits: island.left >= header.left && island.right <= header.right,
+        };
+      });
+      assert.equal(geometry.count, 4);
+      assert.ok(geometry.actionsFit && geometry.fullFilterWidth && geometry.catalogSortSeparate && geometry.islandFits,
+        "Home mobile geometry at " + width + ": " + JSON.stringify(geometry));
+      await assertNoHorizontalOverflow(page, "Home compact " + width);
+      evidence.push({ check: "Home mobile control geometry " + width, result: "pass", ...geometry });
+    }
+
     // Navigate through an actual settings change and return to Home with a
     // transient poster failure. Artwork must recover without a full refresh.
     await page.goto(new URL("/settings?section=theme", base).href, { waitUntil: "domcontentloaded" });
