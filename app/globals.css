@@ -277,8 +277,8 @@ html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
 
 /* Smooth route transition */
 .page-route-transition {
+  /* Keep fixed navigation anchored to the viewport in WebKit. */
   animation: page-route-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  backface-visibility: hidden;
 }
 
 @keyframes page-route-enter {
