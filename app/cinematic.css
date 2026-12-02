@@ -465,3 +465,99 @@
     transform: none !important;
   }
 }
+
+/* Phone-sized home: keep chrome outside the status bar and controls in bounds. */
+.site-nav {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media (max-width: 767px) {
+  .zoku-hero,
+  .zoku-anime-hero,
+  .zoku-hero-content,
+  .zoku-anime-hero-content {
+    min-height: clamp(410px, 56svh, 560px);
+  }
+
+  .zoku-hero-content,
+  .zoku-anime-hero-content {
+    padding-top: calc(76px + env(safe-area-inset-top, 0px));
+    padding-bottom: 58px;
+  }
+
+  .zoku-hero .hero-copy { gap: 10px; }
+  .zoku-hero .hero-copy h1 {
+    font-size: clamp(1.75rem, 7.5vw, 2.125rem);
+  }
+
+  /* Both catalog heroes share the same explicit action-row class. */
+  .zoku-hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
+    width: 100%;
+    max-width: 420px;
+    gap: 8px;
+  }
+  .zoku-hero-actions > button {
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  .zoku-hero-actions > button:last-child { width: 100%; }
+  .zoku-hero-actions > button:not(:first-child) > span { display: none; }
+
+  .zoku-home-browse > .liquid-glass {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .zoku-home-browse > .liquid-glass > div:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .zoku-home-browse [data-testid="command-deck-rail-filters"] {
+    width: 100%;
+    padding-block: 3px;
+    touch-action: auto;
+    scrollbar-width: thin;
+  }
+  .zoku-home-browse [data-testid="command-deck-rail-filters"] > button {
+    min-height: 40px;
+  }
+  .zoku-home-browse [data-testid="all-rails-sort-dropdown"] {
+    min-height: 44px;
+  }
+  .zoku-home-browse > .liquid-glass > div:last-child > div:last-child:not([data-testid="command-deck-rail-filters"]) {
+    align-self: flex-end;
+  }
+  .site-nav .grid {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .site-nav .grid > div:nth-child(2) {
+    min-width: 0;
+  }
+  .site-nav .dynamic-island-capsule {
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .site-nav .dynamic-island-capsule > .truncate { min-width: 0; }
+}
+
+@media (max-width: 639px) {
+  .site-nav .zoku-brand-lockup .zoku-canonical-brand > span {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
