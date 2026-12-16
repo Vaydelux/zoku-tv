@@ -4,6 +4,7 @@ import {
   EMBED_SERVER_CATALOG,
   groupEmbedServers,
   getEmbedUrl,
+  getEmbedCandidates,
 } from "./embed";
 import {
   ANIME_EMBED_SERVER_CATALOG,
@@ -33,6 +34,39 @@ describe("External Player Embed URLs & Server Catalog (Immutable Contract)", () 
     }
   });
 
+  it("preserves provider identity and uses migrated primary hosts", () => {
+    const expected = [
+      ["vidfast", "player.vidfast.vc"],
+      ["mapple", "mapple.fun"],
+      ["framextv", "framextv.fun"],
+      ["vidrock", "vidrock.net"],
+      ["vidsrc", "vidsrc.sh"],
+    ];
+    for (const [id, host] of expected) {
+      const matches = EMBED_SERVER_CATALOG.filter((s) => s.id === id);
+      assert.equal(matches.length, 1);
+      assert.equal(new URL(getEmbedUrl(matches[0], "movie", 12345)).hostname, host);
+      assert.equal(new URL(getEmbedUrl(matches[0], "tv", 12345, 2, 3)).hostname, host);
+    }
+  });
+
+  it("generates ordered mirrors without duplicates and preserves exact episode and parameters", () => {
+    const vidsrc = EMBED_SERVER_CATALOG.find((s) => s.id === "vidsrc")!;
+    assert.deepEqual(getEmbedCandidates(vidsrc, "tv", 12345, 2, 3), [
+      "https://vidsrc.sh/embed/tv/12345/2/3",
+      "https://vidsrc2.ru/embed/tv/12345/2/3",
+      "https://vidsrc.ir/embed/tv/12345/2/3",
+    ]);
+    const fast = EMBED_SERVER_CATALOG.find((s) => s.id === "vidfast")!;
+    const fastCandidates = getEmbedCandidates(fast, "movie", 12345, undefined, undefined, { startAtSec: 90 });
+    assert.equal(new Set(fastCandidates).size, fastCandidates.length);
+    assert.deepEqual(fastCandidates.map((candidate) => new URL(candidate).hostname), ["player.vidfast.vc", "vidfast.vc"]);
+    for (const candidate of fastCandidates) {
+      assert.equal(new URL(candidate).searchParams.get("startAt"), "90");
+      assert.equal(new URL(candidate).searchParams.get("autoPlay"), "true");
+    }
+  });
+
   it("groups TMDB movie/TV servers into new and default categories without losing servers", () => {
     const { newServers, defaultServers } = groupEmbedServers(EMBED_SERVER_CATALOG);
     assert.ok(newServers.length > 0);
@@ -50,7 +84,7 @@ describe("External Player Embed URLs & Server Catalog (Immutable Contract)", () 
     const vidfast = EMBED_SERVER_CATALOG.find((s) => s.id === "vidfast")!;
     assert.equal(
       getEmbedUrl(vidfast, "movie", 693134, undefined, undefined, { startAtSec: 125.8 }),
-      "https://vidfast.pro/movie/693134?autoPlay=true&startAt=125"
+      "https://player.vidfast.vc/movie/693134?autoPlay=true&startAt=125"
     );
   });
 
