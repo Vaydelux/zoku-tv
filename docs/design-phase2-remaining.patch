@@ -1,0 +1,325 @@
+diff --git a/app/discover/page.tsx b/app/discover/page.tsx
+index 5cef47d..723a7c7 100644
+--- a/app/discover/page.tsx
++++ b/app/discover/page.tsx
+@@ -62,7 +62,11 @@ function TmdbDiscoverContent() {
+   const [loading, setLoading] = useState(true);
+   const [loadingMore, setLoadingMore] = useState(false);
+   const [page, setPage] = useState(1);
+-  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(true);
++  // Filters start collapsed on small screens; open on desktop after mount (avoids SSR mismatch)
++  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
++  useEffect(() => {
++    if (window.matchMedia("(min-width: 1024px)").matches) setIsFilterPanelOpen(true);
++  }, []);
+ 
+   const rawType = searchParams.get("type");
+   const mediaType: "movie" | "tv" = rawType === "tv" ? "tv" : "movie";
+@@ -385,6 +389,7 @@ function TmdbDiscoverContent() {
+                 <div className="grid grid-cols-2 gap-2">
+                   <input
+                     type="number"
++                    aria-label="Year from"
+                     min={1900}
+                     max={2030}
+                     placeholder="From"
+@@ -399,6 +404,7 @@ function TmdbDiscoverContent() {
+                   />
+                   <input
+                     type="number"
++                    aria-label="Year to"
+                     min={1900}
+                     max={2030}
+                     placeholder="To"
+@@ -424,6 +430,7 @@ function TmdbDiscoverContent() {
+                 </div>
+                 <input
+                   type="range"
++                  aria-label="Minimum rating"
+                   min="0"
+                   max="9"
+                   step="0.5"
+@@ -446,6 +453,7 @@ function TmdbDiscoverContent() {
+                 </div>
+                 <input
+                   type="range"
++                  aria-label="Maximum duration in minutes"
+                   min="15"
+                   max="360"
+                   step="15"
+diff --git a/app/home/page.tsx b/app/home/page.tsx
+index 2676058..d083b4f 100644
+--- a/app/home/page.tsx
++++ b/app/home/page.tsx
+@@ -513,7 +513,7 @@ export default function HomePage() {
+ 
+             {/* 3. Catalog Rails with Smooth Horizontal Scroll & Edge Fade Effects */}
+             {loadingTrending ? (
+-              <div className="space-y-8 px-4 sm:px-6 lg:px-8 w-full mx-auto">
++              <div className="space-y-8 px-[var(--cinematic-gutter)] w-full mx-auto">
+                 {[1, 2].map((railIdx) => (
+                   <div key={railIdx} className="space-y-4">
+                     <div className="h-4 w-48 bg-surface rounded animate-pulse" />
+@@ -554,7 +554,7 @@ export default function HomePage() {
+                   <TitleRail title="Trending series" items={trendingTV} mediaType="tv" showSortDropdown={false} prioritizeArtwork={trendingMovies.length === 0} />
+                 )}
+                 {loadingGenreRails ? (
+-                  <div className="h-32 bg-surface animate-pulse mx-4 rounded-xl" />
++                  <div className="h-32 bg-surface animate-pulse mx-[var(--cinematic-gutter)] rounded-xl" />
+                 ) : (
+                   sortedGenreRails
+                     .filter(
+diff --git a/app/login/page.tsx b/app/login/page.tsx
+index cd944f3..dfc9bf8 100644
+--- a/app/login/page.tsx
++++ b/app/login/page.tsx
+@@ -54,7 +54,7 @@ function LoginPageContent() {
+   return (
+     <BrandShell>
+       {/* Top Floating Brand Dynamic Island Pill */}
+-      <div className="pointer-events-none fixed inset-x-0 top-3 sm:top-5 z-30 flex justify-center px-4">
++      <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 flex justify-center px-4 sm:top-5">
+         <div
+           data-testid="auth-storage-mode-badge"
+           className="dynamic-island-capsule pointer-events-auto inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[11px] font-semibold text-white"
+@@ -130,7 +130,7 @@ function LoginPageContent() {
+                   value={email}
+                   onChange={(e) => setEmail(e.target.value)}
+                   placeholder="you@example.com"
+-                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
++                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                 />
+               </div>
+             </div>
+@@ -154,7 +154,7 @@ function LoginPageContent() {
+                   value={password}
+                   onChange={(e) => setPassword(e.target.value)}
+                   placeholder="••••••••"
+-                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
++                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                 />
+               </div>
+             </div>
+diff --git a/app/signup/page.tsx b/app/signup/page.tsx
+index 25e63a3..baf7594 100644
+--- a/app/signup/page.tsx
++++ b/app/signup/page.tsx
+@@ -55,7 +55,7 @@ function SignupPageContent() {
+   return (
+     <BrandShell>
+       {/* Top Floating Brand Dynamic Island Pill */}
+-      <div className="pointer-events-none fixed inset-x-0 top-3 sm:top-5 z-30 flex justify-center px-4">
++      <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 flex justify-center px-4 sm:top-5">
+         <div
+           data-testid="auth-storage-mode-badge"
+           className="dynamic-island-capsule pointer-events-auto inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[11px] font-semibold text-white"
+@@ -131,7 +131,7 @@ function SignupPageContent() {
+                   value={name}
+                   onChange={(e) => setName(e.target.value)}
+                   placeholder="Alex Rivera"
+-                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
++                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                 />
+               </div>
+             </div>
+@@ -155,7 +155,7 @@ function SignupPageContent() {
+                   value={email}
+                   onChange={(e) => setEmail(e.target.value)}
+                   placeholder="you@example.com"
+-                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
++                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                 />
+               </div>
+             </div>
+@@ -180,7 +180,7 @@ function SignupPageContent() {
+                   value={password}
+                   onChange={(e) => setPassword(e.target.value)}
+                   placeholder="Min 6 characters"
+-                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
++                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                 />
+               </div>
+             </div>
+diff --git a/app/watch/[type]/[id]/[season]/[episode]/page.tsx b/app/watch/[type]/[id]/[season]/[episode]/page.tsx
+index ce97249..ff91379 100644
+--- a/app/watch/[type]/[id]/[season]/[episode]/page.tsx
++++ b/app/watch/[type]/[id]/[season]/[episode]/page.tsx
+@@ -558,7 +558,7 @@ export default function WatchTvPage({
+                     onClick={() =>
+                       router.push(`/watch/tv/${id}/${seasonNum}/${ep.episode_number}`)
+                     }
+-                    className="group text-left focus-visible:outline-none"
++                    className="group rounded-lg text-left"
+                   >
+                     <div
+                       className={`relative aspect-video w-full overflow-hidden rounded-lg border transition-colors ${
+diff --git a/app/watch/anime/[anilistId]/[season]/[episode]/page.tsx b/app/watch/anime/[anilistId]/[season]/[episode]/page.tsx
+index f350fe1..5f9360e 100644
+--- a/app/watch/anime/[anilistId]/[season]/[episode]/page.tsx
++++ b/app/watch/anime/[anilistId]/[season]/[episode]/page.tsx
+@@ -483,7 +483,7 @@ export default function WatchAnimePage({
+                   onClick={() =>
+                     router.push(`/watch/anime/${anilistId}/${seasonNum}/${epNum}`)
+                   }
+-                  className="group text-left focus-visible:outline-none"
++                  className="group rounded-lg text-left"
+                 >
+                   <div
+                     className={`relative aspect-video w-full overflow-hidden rounded-lg border transition-colors ${
+diff --git a/components/AuthThemePicker.tsx b/components/AuthThemePicker.tsx
+index 571f14c..ae6bc33 100644
+--- a/components/AuthThemePicker.tsx
++++ b/components/AuthThemePicker.tsx
+@@ -139,7 +139,7 @@ export function AuthThemePicker({ compact = false }: AuthThemePickerProps) {
+       : THEME_OPTIONS.filter((theme) => theme.category === activeCategory);
+ 
+   return (
+-    <div className="fixed right-3 top-3 z-40 sm:right-6 sm:top-5 flex items-center gap-2">
++    <div className="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex items-center gap-2 sm:right-6 sm:top-5">
+       <button
+         type="button"
+         onClick={handleToggleAppearance}
+diff --git a/components/DynamicIsland.tsx b/components/DynamicIsland.tsx
+index 887e7a7..c2b8e3a 100644
+--- a/components/DynamicIsland.tsx
++++ b/components/DynamicIsland.tsx
+@@ -84,7 +84,12 @@ export function DynamicIsland() {
+   const triggerRef = useRef<HTMLButtonElement>(null);
+   const popoverRef = useRef<HTMLDivElement>(null);
+   const [mounted, setMounted] = useState(false);
+-  const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null);
++  const [coords, setCoords] = useState<{
++    top: number;
++    left: number;
++    width: number;
++    maxHeight: number;
++  } | null>(null);
+ 
+   useEffect(() => {
+     setMounted(true);
+@@ -140,10 +145,16 @@ export function DynamicIsland() {
+       const width = Math.min(372, vw - 24);
+       const centerX = rect.left + rect.width / 2;
+       const clampedLeft = Math.max(12, Math.min(vw - width - 12, centerX - width / 2));
++      // Flip above the trigger when there is more room than below, then clamp
++      const spaceBelow = window.innerHeight - rect.bottom - 10 - 12;
++      const spaceAbove = rect.top - 10 - 12;
++      const shouldFlip = spaceAbove > spaceBelow && spaceBelow < 320;
++      const maxHeight = Math.max(200, Math.min(shouldFlip ? spaceAbove : spaceBelow, 560));
+       setCoords({
+-        top: rect.bottom + 10,
++        top: shouldFlip ? Math.max(12, rect.top - 10 - maxHeight) : rect.bottom + 10,
+         left: clampedLeft,
+         width,
++        maxHeight,
+       });
+     };
+ 
+@@ -318,9 +329,12 @@ export function DynamicIsland() {
+               top: `${coords.top}px`,
+               left: `${coords.left}px`,
+               width: `${coords.width}px`,
++              maxHeight: `${coords.maxHeight}px`,
++              overflowY: "auto",
+               zIndex: 85,
+             }}
+-            className="dynamic-island-popover dynamic-island-capsule overflow-hidden rounded-[26px] p-3.5 text-white"
++            className="dynamic-island-popover dynamic-island-capsule custom-scrollbar overflow-x-hidden rounded-[26px] p-3.5 text-white"
++            aria-modal="true"
+           >
+             {/* Header Status Strip */}
+             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+@@ -355,7 +369,7 @@ export function DynamicIsland() {
+               <div className="mt-3 rounded-[18px] border border-white/12 bg-white/[0.06] p-3 space-y-2.5">
+                 <div className="flex items-center justify-between gap-2">
+                   <div className="min-w-0">
+-                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/55">
++                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/70">
+                       Now Streaming
+                     </p>
+                     <p className="text-xs font-semibold text-white truncate">
+@@ -377,7 +391,7 @@ export function DynamicIsland() {
+                           playerTelemetry.onNextServer?.();
+                           setExpanded(false);
+                         }}
+-                        className="flex-1 inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white/12 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
++                        className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-white/12 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
+                       >
+                         <SkipForward className="h-3 w-3" />
+                         Next Server
+@@ -390,7 +404,7 @@ export function DynamicIsland() {
+                           playerTelemetry.onRetryFrame?.();
+                           setExpanded(false);
+                         }}
+-                        className="flex-1 inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white/12 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
++                        className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-white/12 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
+                       >
+                         <RotateCcw className="h-3 w-3" />
+                         Retry Stream
+@@ -457,7 +471,7 @@ export function DynamicIsland() {
+                     type="button"
+                     aria-pressed={catalogMode === "tmdb"}
+                     onClick={() => void handleCatalogSwitch("tmdb")}
+-                    className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all ${
++                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all ${
+                       catalogMode === "tmdb"
+                         ? "bg-white text-slate-950 shadow-sm"
+                         : "text-white/75 hover:text-white"
+@@ -470,7 +484,7 @@ export function DynamicIsland() {
+                     type="button"
+                     aria-pressed={catalogMode === "anime"}
+                     onClick={() => void handleCatalogSwitch("anime")}
+-                    className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all ${
++                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all ${
+                       catalogMode === "anime"
+                         ? "bg-white text-slate-950 shadow-sm"
+                         : "text-white/75 hover:text-white"
+@@ -531,7 +545,7 @@ export function DynamicIsland() {
+             </div>
+ 
+             {/* Footer Sync Metadata */}
+-            <div className="mt-3 flex items-center justify-between pt-2 border-t border-white/10 text-[10px] text-white/55">
++            <div className="mt-3 flex items-center justify-between pt-2 border-t border-white/10 text-[10px] text-white/70">
+               <span className="inline-flex items-center gap-1.5">
+                 {isCloudFirebaseConfigured ? (
+                   <>
+diff --git a/components/QuickInspectorDrawer.tsx b/components/QuickInspectorDrawer.tsx
+index ac7c06b..f28f2d4 100644
+--- a/components/QuickInspectorDrawer.tsx
++++ b/components/QuickInspectorDrawer.tsx
+@@ -175,9 +175,12 @@ export function QuickInspectorDrawer() {
+     };
+   }, [open, target]);
+ 
+-  // Escape dismissal & focus handoff
++  // Escape dismissal, body scroll lock, and focus handoff (restore on close)
+   useEffect(() => {
+     if (!open) return;
++    const previousFocus = document.activeElement as HTMLElement | null;
++    const previousOverflow = document.body.style.overflow;
++    document.body.style.overflow = "hidden";
+     requestAnimationFrame(() => closeBtnRef.current?.focus());
+     const onKeyDown = (e: KeyboardEvent) => {
+       if (e.key === "Escape") {
+@@ -186,7 +189,11 @@ export function QuickInspectorDrawer() {
+       }
+     };
+     window.addEventListener("keydown", onKeyDown);
+-    return () => window.removeEventListener("keydown", onKeyDown);
++    return () => {
++      window.removeEventListener("keydown", onKeyDown);
++      document.body.style.overflow = previousOverflow;
++      previousFocus?.focus?.();
++    };
+   }, [open, closeInspector]);
+ 
+   if (!mounted || !open || !target) return null;
+@@ -489,7 +496,7 @@ export function QuickInspectorDrawer() {
+         </div>
+ 
+         {/* Bottom Sticky Full-Details Footer */}
+-        <div className="border-t border-[var(--glass-border)] p-4">
++        <div className="border-t border-[var(--glass-border)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+           <button
+             type="button"
+             data-tv-focusable="true"
