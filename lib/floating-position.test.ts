@@ -168,3 +168,17 @@ test("flips watch player server dropdown upward when below space is cramped (< m
   assert.equal(result.top, 620 - 6 - 320); // 294
   assert.ok(result.top >= 12);
 });
+
+
+test("small keyboard viewport never invents room or forces a minimum popover height", () => {
+  for (const width of [160, 320, 390]) for (const height of [100, 180, 260]) {
+    const result = computeFloatingPosition(
+      { top: height / 2 - 22, bottom: height / 2 + 22, left: width - 60, right: width - 12, width: 48, height: 44 },
+      { width, height }, 500, { minWidth: 280, preferredMaxHeight: 500 }
+    );
+    assert.ok(result.left >= 12);
+    assert.ok(result.left + result.width <= width - 12);
+    assert.ok(result.top >= 12);
+    assert.ok(result.top + result.maxHeight <= height - 12);
+  }
+});

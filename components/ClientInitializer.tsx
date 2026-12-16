@@ -139,7 +139,7 @@ export function ClientInitializer() {
 
     const registerSW = () => {
       navigator.serviceWorker
-        .register("/sw.js")
+        .register("/sw.js", { updateViaCache: "none" })
         .then((reg) => {
           console.log("Zoku TV Service Worker registered successfully:", reg.scope);
         })

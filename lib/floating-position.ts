@@ -61,7 +61,7 @@ export function isAnchorInViewport(
   const right = sanitizeNumber(trigger.right, -1);
 
   if (vw <= 0 || vh <= 0) return false;
-  if (width <= 0 && height <= 0) return false;
+  if (width <= 0 || height <= 0) return false;
   if (bottom <= 0 || top >= vh) return false;
   if (right <= 0 || left >= vw) return false;
   return true;
@@ -92,10 +92,10 @@ export function computeFloatingPosition(
     preferTop = false,
   } = options;
 
-  const vw = Math.max(240, sanitizeNumber(viewport.width, 1024));
-  const vh = Math.max(240, sanitizeNumber(viewport.height, 768));
+  const vw = Math.max(0, sanitizeNumber(viewport.width, 1024));
+  const vh = Math.max(0, sanitizeNumber(viewport.height, 768));
   const safeGap = Math.max(0, sanitizeNumber(gap, 6));
-  const safeEdgePadding = Math.max(0, sanitizeNumber(edgePadding, 12));
+  const safeEdgePadding = Math.min(Math.max(0, sanitizeNumber(edgePadding, 12)), Math.floor(Math.min(vw, vh) / 2));
   const safeMinWidth = Math.max(120, sanitizeNumber(minWidth, 192));
   const safeMaxWidth = Math.max(safeMinWidth, sanitizeNumber(maxWidth, 320));
   const safePreferredMaxHeight = Math.max(120, sanitizeNumber(preferredMaxHeight, 320));
@@ -108,7 +108,7 @@ export function computeFloatingPosition(
   const tRight = sanitizeNumber(trigger.right, tLeft + 160);
   const tWidth = Math.max(0, sanitizeNumber(trigger.width, tRight - tLeft));
 
-  const usableWidth = Math.max(160, vw - safeEdgePadding * 2);
+  const usableWidth = Math.max(0, vw - safeEdgePadding * 2);
 
   // Width calculation
   const rawWidth =
@@ -145,7 +145,7 @@ export function computeFloatingPosition(
   }
 
   const availableVertical = placement === "top" ? spaceAbove : spaceBelow;
-  const maxHeight = Math.max(120, Math.min(safePreferredMaxHeight, availableVertical));
+  const maxHeight = Math.max(0, Math.min(safePreferredMaxHeight, availableVertical, vh - safeEdgePadding * 2));
   const effectiveHeight = Math.min(safeMeasuredHeight, maxHeight);
 
   let top =
@@ -167,7 +167,7 @@ export function computeFloatingPosition(
     top: Math.round(top),
     left: Math.round(left),
     width: Math.round(width),
-    maxHeight: Math.round(maxHeight),
+    maxHeight: Math.max(0, Math.floor(Math.min(maxHeight, vh - safeEdgePadding - Math.round(top)))),
     placement,
     transformOrigin: `${originY} ${originX}`,
   };

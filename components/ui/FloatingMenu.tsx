@@ -166,11 +166,16 @@ export function FloatingMenu({
         return;
       }
 
+      const visual = window.visualViewport;
+      const offsetLeft = visual?.offsetLeft ?? 0;
+      const offsetTop = visual?.offsetTop ?? 0;
       const viewport = {
-        width: document.documentElement.clientWidth || window.innerWidth,
-        height: window.innerHeight,
+        width: visual?.width ?? (document.documentElement.clientWidth || window.innerWidth),
+        height: visual?.height ?? window.innerHeight,
       };
-      const rect = anchor.getBoundingClientRect();
+      const bounds = anchor.getBoundingClientRect();
+      const rect = { top: bounds.top - offsetTop, bottom: bounds.bottom - offsetTop,
+        left: bounds.left - offsetLeft, right: bounds.right - offsetLeft, width: bounds.width, height: bounds.height };
 
       if (fromScroll && !isAnchorInViewport(rect, viewport)) {
         onCloseRef.current();
@@ -185,7 +190,7 @@ export function FloatingMenu({
         preferredMaxHeight,
         preferTop,
       });
-      setPos(next);
+      setPos({ ...next, top: next.top + offsetTop, left: next.left + offsetLeft });
     };
 
     updatePosition(false);
@@ -216,6 +221,8 @@ export function FloatingMenu({
       updatePosition(event.type === "scroll");
     };
 
+    window.visualViewport?.addEventListener("resize", handleScrollOrResize, { passive: true });
+    window.visualViewport?.addEventListener("scroll", handleScrollOrResize, { passive: true });
     window.addEventListener("resize", handleScrollOrResize, { passive: true });
     window.addEventListener("scroll", handleScrollOrResize, {
       passive: true,
@@ -225,6 +232,8 @@ export function FloatingMenu({
     return () => {
       window.cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
+      window.visualViewport?.removeEventListener("resize", handleScrollOrResize);
+      window.visualViewport?.removeEventListener("scroll", handleScrollOrResize);
       window.removeEventListener("resize", handleScrollOrResize);
       window.removeEventListener("scroll", handleScrollOrResize, true);
     };

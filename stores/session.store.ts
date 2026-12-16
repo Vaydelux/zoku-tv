@@ -256,6 +256,11 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   initSession: () => {
     let unsubscribeProfiles: (() => void) | null = null;
     let profilesBootGeneration = 0;
+    let profileTimer: number | undefined;
+    const clearProfileTimer = () => {
+      if (profileTimer !== undefined) window.clearTimeout(profileTimer);
+      profileTimer = undefined;
+    };
     let disposed = false;
     let authReceived = false;
     set({ bootError: null });
@@ -281,7 +286,9 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       const storedId = readStoredActiveProfileId(uid);
       const matched = storedId ? normalizedProfiles.find((p) => p.id === storedId) : null;
 
-      let nextCurrent = get().currentProfile;
+      let nextCurrent = get().user?.uid === uid
+        ? normalizedProfiles.find((profile) => profile.id === get().currentProfile?.id) ?? null
+        : null;
       if (matched) {
         nextCurrent = matched;
       } else if (normalizedProfiles.length === 0) {
@@ -295,6 +302,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       set({
         profiles: normalizedProfiles,
         currentProfile: nextCurrent,
+        bootError: null,
         ...(finishBoot
           ? { initializing: false, profilesReady: true }
           : { profilesReady: true }),
@@ -313,6 +321,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         unsubscribeProfiles = null;
       }
 
+      clearProfileTimer();
       profilesBootGeneration += 1;
       const bootId = profilesBootGeneration;
 
@@ -320,54 +329,56 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         const uid = firebaseUser.uid;
         const cached = readProfilesCache(uid);
 
+        // Bind the authenticated account before publishing any profile data.
+        // Never retain the previous account's active profile, even if IDs collide.
+        const sameAccount = get().user?.uid === uid;
+        set({
+          user: firebaseUser,
+          profiles: sameAccount ? get().profiles : [],
+          currentProfile: sameAccount ? get().currentProfile : null,
+          profilesReady: false,
+          initializing: true,
+        });
         if (cached) {
           applyProfilesList(uid, cached, { persistCache: false, finishBoot: true });
-          set({ user: firebaseUser });
-        } else {
-          set({
-            user: firebaseUser,
-            profiles: [],
-            currentProfile: null,
-            profilesReady: false,
-            initializing: true,
-          });
         }
-
-        const colRef = getCollectionRef(`users/${uid}/profiles`);
+        const isCurrent = () => !disposed && bootId === profilesBootGeneration && get().user?.uid === uid;
         let liveSnapshotReceived = false;
-
+        const reportProfileFailure = (error?: unknown) => {
+          if (!isCurrent()) return;
+          if (error) console.warn("Profile initialization failed", error);
+          if (!get().profilesReady) {
+            clearProfileTimer();
+            set({ bootError: "Could not load your profiles. Check your connection and retry.", initializing: true });
+          }
+        };
         const ingestSnapshot = (snapshot: any) => {
-          if (bootId !== profilesBootGeneration) return;
-          applyProfilesList(uid, profilesFromSnapshot(snapshot));
+          if (!isCurrent()) return;
+          try {
+            const profiles = profilesFromSnapshot(snapshot);
+            clearProfileTimer();
+            applyProfilesList(uid, profiles);
+          } catch (error) {
+            reportProfileFailure(error);
+          }
         };
 
-        const bootTimeout = window.setTimeout(() => {
-          if (bootId !== profilesBootGeneration) return;
-          if (get().initializing) {
-            set({ initializing: false, profilesReady: true });
-          }
-        }, 8000);
-
-        void getCollectionDocs(colRef)
-          .then((snapshot) => {
-            if (bootId !== profilesBootGeneration) return;
-            window.clearTimeout(bootTimeout);
-            if (!liveSnapshotReceived) ingestSnapshot(snapshot);
-          })
-          .catch((err) => {
-            console.error("Failed to prefetch profiles", err);
-            if (bootId !== profilesBootGeneration) return;
-            if (!get().profilesReady) {
-              window.clearTimeout(bootTimeout);
-              set({ initializing: false, profilesReady: true });
-            }
-          });
-
-        unsubscribeProfiles = listenToCollection(colRef, (snapshot) => {
-          liveSnapshotReceived = true;
-          window.clearTimeout(bootTimeout);
-          ingestSnapshot(snapshot);
-        });
+        profileTimer = window.setTimeout(reportProfileFailure, 8000);
+        try {
+          const colRef = getCollectionRef(`users/${uid}/profiles`);
+          void getCollectionDocs(colRef)
+            .then((snapshot) => {
+              if (isCurrent() && !liveSnapshotReceived) ingestSnapshot(snapshot);
+            })
+            .catch(reportProfileFailure);
+          unsubscribeProfiles = listenToCollection(colRef, (snapshot) => {
+            if (!isCurrent()) return;
+            liveSnapshotReceived = true;
+            ingestSnapshot(snapshot);
+          }, reportProfileFailure);
+        } catch (error) {
+          reportProfileFailure(error);
+        }
       } else {
         const previousUid = get().user?.uid as string | undefined;
         if (previousUid && typeof window !== "undefined") {
@@ -396,6 +407,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     return () => {
       disposed = true;
       profilesBootGeneration += 1;
+      clearProfileTimer();
       window.clearTimeout(authTimeout);
       if (unsubscribeProfiles) {
         unsubscribeProfiles();

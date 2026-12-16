@@ -710,27 +710,33 @@ export async function getCollectionDocs(collectionRef: any) {
   };
 }
 
-export function listenToCollection(collectionRef: any, callback: (snapshot: any) => void) {
+export function listenToCollection(collectionRef: any, callback: (snapshot: any) => void, onError?: (error: unknown) => void) {
   if (realDb) {
-    return onSnapshot(collectionRef, callback);
+    return onSnapshot(collectionRef, callback, onError);
   }
   const path = collectionRef.path;
   if (!dbListeners[path]) dbListeners[path] = [];
   dbListeners[path].push(callback);
 
-  // Send initial query snapshot
-  setTimeout(() => {
-    const dbData = getLocalDb();
-    const results = collectDirectChildDocs(dbData, path);
-    callback({
-      docs: results,
-      forEach: (cb: any) => results.forEach(cb),
-      empty: results.length === 0,
-      size: results.length,
-    });
+  // Cancel pending local reads on unsubscription; do not mask corrupt storage as an empty library.
+  const timer = setTimeout(() => {
+    try {
+      const dbData = getLocalDb();
+      const results = collectDirectChildDocs(dbData, path);
+      callback({
+        docs: results,
+        forEach: (cb: any) => results.forEach(cb),
+        empty: results.length === 0,
+        size: results.length,
+      });
+    } catch (error) {
+      if (onError) onError(error);
+      else console.warn("Local collection read failed", error);
+    }
   }, 0);
 
   return () => {
+    clearTimeout(timer);
     dbListeners[path] = dbListeners[path].filter((cb) => cb !== callback);
   };
 }

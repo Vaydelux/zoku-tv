@@ -311,6 +311,9 @@
 @media (max-width: 379px) {
   .zoku-search-field { gap: 2px; padding-inline: 6px; }
   .zoku-search-field .zoku-search-leading { display: none; }
+  .zoku-search-field { flex-wrap: wrap; }
+  .zoku-search-field [data-testid="search-page-input"] { flex-basis: 112px; }
+  .zoku-search-field > div:last-child { margin-inline-start: auto; }
 }
 
 
@@ -443,7 +446,7 @@
 
 @media (max-width: 1023px) {
   .zoku-has-mobile-nav {
-    padding-bottom: calc(var(--zoku-mobile-nav-clearance) + 12px);
+    padding-bottom: calc(var(--zoku-measured-nav-height, var(--zoku-mobile-nav-clearance)) + 12px);
   }
   .zoku-site-chrome .page-route-transition > .app-page-shell {
     min-height: 0;

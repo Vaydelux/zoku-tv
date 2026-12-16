@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { RefObject } from "react";
 import { Bookmark, Compass, Home, Search, Settings, type LucideIcon } from "lucide-react";
 import {
   ZOKU_NAV_ITEMS,
@@ -20,12 +21,13 @@ const ICONS: Record<ZokuNavHref, LucideIcon> = {
 /**
  * Edge-anchored Zoku navigation with a safe-area inset.
  */
-export function MobileTabBar({ pathname }: { pathname: string | null }) {
+export function MobileTabBar({ pathname, barRef }: { pathname: string | null; barRef?: RefObject<HTMLDivElement | null> }) {
   if (!showZokuMobileNav(pathname)) return null;
   const activeHref = activeZokuNavHref(pathname);
 
   return (
     <div
+      ref={barRef}
       className="zoku-mobile-nav fixed inset-x-0 bottom-0 z-50 lg:hidden"
     >
       <nav
