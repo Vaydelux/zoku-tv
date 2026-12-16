@@ -113,3 +113,17 @@ it("clear invalidates old in-flight cache writes without deleting newer work", a
   assert.equal(await joined, "fresh");
   assert.equal(cache.get("safe:key"), "fresh");
 });
+
+
+it("rejects excess distinct in-flight work while preserving deduplication", async () => {
+  const cache = new ServerApiCache<string>(16);
+  const resolvers: Array<(value: string) => void> = [];
+  const pending = Array.from({ length: 16 }, (_, i) => cache.getOrFetch(`safe:${i}`, 1000,
+    () => new Promise(resolve => { resolvers.push(resolve); })));
+  await Promise.resolve();
+  await assert.rejects(cache.getOrFetch("safe:overflow", 1000, async () => "unexpected"), /capacity/);
+  const joined = cache.getOrFetch("safe:0", 1000, async () => "unexpected");
+  resolvers.forEach(resolve => resolve("ok"));
+  assert.equal(await joined, "ok");
+  assert.equal((await Promise.all(pending)).length, 16);
+});

@@ -310,6 +310,10 @@ export function importLibraryBackupJson(
   ).valid;
 
   if (mode === "replace") {
+    // Never silently discard records while replacing the user's saved library.
+    if (Array.isArray(obj.watchHistory) && incomingHistory.length !== obj.watchHistory.length) {
+      return { ok: false, error: "Some history records failed cleanup checks. Use Merge or review the backup before replacing." };
+    }
     const dedupWatchlist = new Map<string, BackupWatchlistItem>();
     for (const item of incomingWatchlist) {
       const id = item.media_type === "anime" ? item.anilistId! : item.tmdbId!;

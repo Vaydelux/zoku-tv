@@ -135,6 +135,11 @@ export function LibraryCollectionsAndBackup({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 2_000_000) {
+      setImportError("Backup file exceeds 2 MB.");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -142,6 +147,7 @@ export function LibraryCollectionsAndBackup({
         setImportError(null);
       }
     };
+    reader.onerror = () => setImportError("Could not read the backup file.");
     reader.readAsText(file);
     e.target.value = "";
   };
@@ -155,18 +161,21 @@ export function LibraryCollectionsAndBackup({
       setImportError("Paste a Zoku TV library JSON backup or upload a .json file first.");
       return;
     }
+    if (importMode === "replace" && !window.confirm(
+      "Replace this profile's watchlist, collections and watch history? Cloud records missing from this backup will be removed, including records not currently displayed. Merge is safer. Continue?"
+    )) return;
     importInFlight.current = true;
     setImporting(true);
     try {
-    const res = await importLibraryJson(jsonInput, importMode);
-    if (!res.ok) {
-      setImportError(res.error);
-      return;
-    }
-    setJsonInput("");
-    onNotify(
-      `Library imported (${res.summary.watchlistCount} saved, ${res.summary.collectionsCount} collections, ${res.summary.watchHistoryCount} history).`
-    );
+      const res = await importLibraryJson(jsonInput, importMode);
+      if (!res.ok) {
+        setImportError(res.error);
+        return;
+      }
+      setJsonInput("");
+      onNotify(
+        `Library imported (${res.summary.watchlistCount} saved, ${res.summary.collectionsCount} collections, ${res.summary.watchHistoryCount} history).`
+      );
     } catch {
       setImportError("Could not confirm library import. Check your connection and retry.");
     } finally {
@@ -247,6 +256,9 @@ export function LibraryCollectionsAndBackup({
                 {watchlistItems.length} watchlist · {collections.length} collections ·{" "}
                 {watchHistoryItems.length} history entries
               </p>
+              <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">
+                Export contains the currently loaded library. Use Merge to preserve cloud records outside this snapshot.
+              </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -319,6 +331,12 @@ export function LibraryCollectionsAndBackup({
                 </button>
               </div>
             </div>
+
+            {importMode === "replace" && (
+              <p role="status" className="rounded-lg border border-border-custom p-3 text-xs leading-relaxed text-on-surface">
+                Replace removes cloud watchlist, collection and history records absent from the backup. It does not replace episode progress or Continue Watching. All three backup sections are required.
+              </p>
+            )}
 
             <textarea
               value={jsonInput}
