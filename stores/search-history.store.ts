@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { setDocument, getDocument, getDocRef } from "@/lib/firebase";
 import { useSessionStore } from "./session.store";
+import { captureProfileScope } from "./profile-scope";
 
 export interface SearchHistoryState {
   history: string[];
@@ -8,6 +9,8 @@ export interface SearchHistoryState {
   addQuery: (query: string) => Promise<void>;
   clearHistory: () => Promise<void>;
 }
+
+let historyRevision = 0;
 
 export const useSearchHistoryStore = create<SearchHistoryState>((set, get) => ({
   history: [],
@@ -20,11 +23,15 @@ export const useSearchHistoryStore = create<SearchHistoryState>((set, get) => ({
       set({ history: [] });
       return;
     }
+    const isCurrent = captureProfileScope();
+    const revision = ++historyRevision;
     try {
       const docRef = getDocRef(`users/${user.uid}/profiles/${profile.id}/searchHistory`, "list");
       const snap = await getDocument(docRef);
+      if (!isCurrent() || revision !== historyRevision) return;
       if (snap.exists()) {
-        set({ history: snap.data()?.history || [] });
+        const history = snap.data()?.history;
+        set({ history: Array.isArray(history) ? history.filter((q): q is string => typeof q === "string").slice(0, 10) : [] });
       } else {
         set({ history: [] });
       }
@@ -46,6 +53,7 @@ export const useSearchHistoryStore = create<SearchHistoryState>((set, get) => ({
     const filtered = currentHistory.filter((q) => q.toLowerCase() !== trimmed.toLowerCase());
     const newHistory = [trimmed, ...filtered].slice(0, 10);
 
+    historyRevision += 1;
     set({ history: newHistory });
 
     try {
@@ -65,6 +73,7 @@ export const useSearchHistoryStore = create<SearchHistoryState>((set, get) => ({
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
+    historyRevision += 1;
     set({ history: [] });
 
     try {

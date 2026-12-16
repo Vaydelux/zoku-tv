@@ -16,6 +16,7 @@ import {
   type EpisodeProgressUpsertInput,
 } from "@/lib/episode-progress";
 import { useSessionStore } from "./session.store";
+import { captureProfileScope } from "./profile-scope";
 
 export interface EpisodeProgressState {
   records: Record<string, EpisodeProgressRecord>;
@@ -66,7 +67,9 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
     set({ records: localRecords });
 
     const colRef = getCollectionRef(colPath);
+    const isCurrent = captureProfileScope();
     const unsubscribe = listenToCollection(colRef, (snapshot) => {
+      if (!isCurrent()) return;
       const cloudRecords: EpisodeProgressRecord[] = [];
       snapshot.forEach((docSnap: { data: () => EpisodeProgressRecord }) => {
         cloudRecords.push(docSnap.data() as EpisodeProgressRecord);

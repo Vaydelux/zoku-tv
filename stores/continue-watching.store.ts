@@ -21,6 +21,7 @@ import {
 } from "@/lib/continue-watching";
 import type { MediaType } from "@/lib/media-types";
 import { useSessionStore } from "./session.store";
+import { captureProfileScope } from "./profile-scope";
 import { useWatchHistoryStore } from "./watch-history.store";
 
 export type ContinueWatchingRecordInput = {
@@ -167,10 +168,12 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
 
     const colPath = `users/${user.uid}/profiles/${profileId}/continueWatching`;
     const localItems = readLocalContinueWatching(profileId);
+    const isCurrent = captureProfileScope();
+    set({ items: localItems });
     let mergedOnInit = false;
 
     const mergeLocalIntoCloud = async (cloudItems: ContinueWatchingItem[]) => {
-      if (mergedOnInit || localItems.length === 0) return;
+      if (!isCurrent() || mergedOnInit || localItems.length === 0) return;
       mergedOnInit = true;
       const merged = mergeContinueWatching(localItems, cloudItems);
       set({ items: merged });
@@ -184,9 +187,8 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
             return setDocument(docRef, entry);
           })
         );
-        clearLocalContinueWatching(profileId);
+        // Keep the latest local progress; never overwrite it from a completed migration.
       } catch (e) {
-        writeLocalContinueWatching(profileId, merged);
         console.error("Failed to merge continue watching into cloud", e);
       }
     };
@@ -196,6 +198,7 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
       colRef,
       { orderByField: "last_watched_at", direction: "desc", limitTo: MAX_CONTINUE_WATCHING_ITEMS },
       (snapshot) => {
+        if (!isCurrent()) return;
         const rawCloudItems: ContinueWatchingItem[] = [];
         snapshot.forEach((docSnap: { data: () => ContinueWatchingItem }) => {
           rawCloudItems.push(docSnap.data() as ContinueWatchingItem);
@@ -215,7 +218,7 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
           ).catch(() => {});
         }
 
-        if (localItems.length > 0) {
+        if (localItems.length > 0 && !mergedOnInit) {
           void mergeLocalIntoCloud(cloudItems);
         } else {
           set({ items: cloudItems });
@@ -223,10 +226,6 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
         }
       }
     );
-
-    if (localItems.length > 0) {
-      set({ items: mergeContinueWatching(localItems, get().items) });
-    }
 
     return unsubscribe;
   },
@@ -238,23 +237,29 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
   },
 
   recordWatching: (input) => {
+    const isCurrent = captureProfileScope();
+    if (!isCurrent()) return;
     pendingRecord = input;
     if (recordTimer) clearTimeout(recordTimer);
     recordTimer = setTimeout(() => {
       const pending = pendingRecord;
       pendingRecord = null;
-      if (!pending) return;
+      recordTimer = null;
+      if (!pending || !isCurrent()) return;
       void flushContinueWatchingRecord(get, set, pending);
     }, RECORD_DEBOUNCE_MS);
   },
 
   recordProgress: (input) => {
+    const isCurrent = captureProfileScope();
+    if (!isCurrent()) return;
     pendingRecord = input;
     if (recordTimer) clearTimeout(recordTimer);
     recordTimer = setTimeout(() => {
       const pending = pendingRecord;
       pendingRecord = null;
-      if (!pending) return;
+      recordTimer = null;
+      if (!pending || !isCurrent()) return;
       void flushContinueWatchingRecord(get, set, pending);
     }, RECORD_DEBOUNCE_MS);
   },
@@ -265,6 +270,7 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
+    const isCurrent = captureProfileScope();
     const currentItems = get().items;
     const nextItems = currentItems.filter(
       (item) => !(item.media_type === media_type && getContinueWatchingItemId(item) === id)
@@ -279,7 +285,7 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
       );
       await deleteDocument(docRef);
     } catch (e) {
-      set({ items: currentItems });
+      if (isCurrent()) set({ items: currentItems });
       console.error("Failed to remove continue watching entry", e);
     }
   },

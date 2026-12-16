@@ -9,6 +9,7 @@ import {
 import type { MediaType } from "@/lib/media-types";
 import { watchlistEntryKey, getWatchlistItemId } from "@/lib/media-types";
 import { useSessionStore } from "./session.store";
+import { captureProfileScope } from "./profile-scope";
 import { useDynamicIslandStore } from "./ui.store";
 
 export interface WatchlistItem {
@@ -61,11 +62,14 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
       return () => {};
     }
 
+    set({ items: [] });
+    const isCurrent = captureProfileScope();
     const colRef = getCollectionRef(`users/${user.uid}/profiles/${profile.id}/watchlist`);
     return listenToOrderedCollection(
       colRef,
       { orderByField: "added_at", direction: "desc", limitTo: 100 },
       (snapshot) => {
+        if (!isCurrent()) return;
         const itemsList: WatchlistItem[] = [];
         snapshot.forEach((docSnap: any) => {
           itemsList.push(docSnap.data() as WatchlistItem);
@@ -86,6 +90,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
 
     const added_at = new Date().toISOString();
     const newItem: WatchlistItem = { ...input, added_at };
+    const isCurrent = captureProfileScope();
     const currentItems = get().items;
 
     if (
@@ -109,7 +114,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
       );
       await setDocument(docRef, newItem);
     } catch (e) {
-      set({ items: currentItems });
+      if (isCurrent()) set({ items: currentItems });
       console.error("Failed to add to watchlist", e);
     }
   },
@@ -120,6 +125,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
+    const isCurrent = captureProfileScope();
     const currentItems = get().items;
     const target = currentItems.find(
       (item) => item.media_type === media_type && getWatchlistItemId(item) === id
@@ -141,7 +147,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
       );
       await deleteDocument(docRef);
     } catch (e) {
-      set({ items: currentItems });
+      if (isCurrent()) set({ items: currentItems });
       console.error("Failed to remove from watchlist", e);
     }
   },
@@ -158,6 +164,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
+    const isCurrent = captureProfileScope();
     const currentItems = get().items;
     const toRemove =
       !catalogMode || catalogMode === "all"
@@ -192,7 +199,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
         })
       );
     } catch (e) {
-      set({ items: currentItems });
+      if (isCurrent()) set({ items: currentItems });
       console.error("Failed to clear watchlist", e);
     }
   },
@@ -201,10 +208,9 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
     const session = useSessionStore.getState();
     const user = session.user;
     const profile = session.currentProfile;
-    const previous = get().items;
-
-    set({ items: nextItems });
     if (!user || !profile) return;
+    const previous = get().items;
+    set({ items: nextItems });
 
     try {
       const nextKeys = new Set(

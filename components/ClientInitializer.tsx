@@ -13,6 +13,9 @@ import {
   useCustomCollectionsStore,
 } from "@/stores";
 import { isBrandRoute } from "@/lib/auth-routes";
+import { profileScopeKey } from "@/stores/profile-scope";
+import { useSearchHistoryStore } from "@/stores";
+import { createDefaultServerConfig } from "@/lib/dynamic-servers";
 import {
   applyTheme,
   DEFAULT_APPEARANCE,
@@ -73,11 +76,22 @@ export function ClientInitializer() {
       debugWindow.__ZOKU_WATCH_HISTORY_STORE__ = useWatchHistoryStore;
     }
     // Authentication must start even if optional persisted preferences fail.
+    const unsubscribeScope = useSessionStore.subscribe((next, previous) => {
+      if (profileScopeKey(next) === profileScopeKey(previous)) return;
+      useWatchlistStore.setState({ items: [] });
+      useContinueWatchingStore.setState({ items: [] });
+      useWatchHistoryStore.setState({ items: [] });
+      useEpisodeProgressStore.setState({ records: {} });
+      useSearchHistoryStore.setState({ history: [] });
+      useCustomCollectionsStore.setState({ collections: [], hydrated: false });
+      useDynamicServerStore.setState({ config: createDefaultServerConfig(), hydrated: false });
+    });
     const unsubscribeSession = initSession();
     for (const hydrate of [hydrateDynamicServers, hydrateCollections, hydrateEmbedPreferences]) {
       try { hydrate(); } catch (error) { console.warn("Optional preference hydration failed", error); }
     }
     return () => {
+      unsubscribeScope();
       unsubscribeSession();
     };
   }, [initSession, hydrateDynamicServers, hydrateCollections, hydrateEmbedPreferences]);

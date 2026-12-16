@@ -34,6 +34,7 @@ import {
 } from "@/lib/watch-history";
 import type { MediaType } from "@/lib/media-types";
 import { useSessionStore } from "./session.store";
+import { captureProfileScope } from "./profile-scope";
 import { useContinueWatchingStore } from "./continue-watching.store";
 import { useEpisodeProgressStore } from "./episode-progress.store";
 import { useDynamicIslandStore } from "./ui.store";
@@ -76,18 +77,18 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     }
 
     const colPath = `users/${user.uid}/profiles/${profileId}/watchHistory`;
+    const isCurrent = captureProfileScope();
     const localItems = readLocalWatchHistory(profileId);
     const cwItems = useContinueWatchingStore.getState().items;
 
-    if (localItems.length > 0 || cwItems.length > 0) {
-      set({ items: mergeWatchHistory(localItems, get().items, cwItems) });
-    }
+    set({ items: mergeWatchHistory(localItems, cwItems) });
 
     const colRef = getCollectionRef(colPath);
     const unsubscribe = listenToOrderedCollection(
       colRef,
       { orderByField: "last_watched_at", direction: "desc", limitTo: MAX_WATCH_HISTORY_ITEMS },
       (snapshot) => {
+        if (!isCurrent()) return;
         const rawCloudItems: WatchHistoryItem[] = [];
         snapshot.forEach((docSnap: { data: () => WatchHistoryItem }) => {
           rawCloudItems.push(docSnap.data() as WatchHistoryItem);
@@ -162,6 +163,8 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
   },
 
   toggleCompleted: async (input) => {
+    const isCurrent = captureProfileScope();
+    if (!isCurrent()) return;
     const itemId = input.media_type === "anime" ? input.anilistId : input.tmdbId;
     if (!itemId) return;
 
@@ -175,6 +178,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
       current_time_sec: nextCompleted ? 0 : (existing?.current_time_sec ?? 1200),
     });
 
+    if (!isCurrent()) return;
     useDynamicIslandStore.getState().pushActivity(
       nextCompleted ? "Marked Watched" : "Marked Unwatched",
       { detail: input.title, tone: nextCompleted ? "success" : "neutral" }
@@ -191,6 +195,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
+    const isCurrent = captureProfileScope();
     const currentItems = get().items;
     const nextItems = removeWatchHistoryEntry(currentItems, media_type, id);
     set({ items: nextItems });
@@ -207,7 +212,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
       );
       await deleteDocument(docRef);
     } catch (e) {
-      set({ items: currentItems });
+      if (isCurrent()) set({ items: currentItems });
       console.error("Failed to remove watch history entry", e);
     }
   },
@@ -265,12 +270,13 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
       return { clearedKeys: 0 };
     }
 
+    const isCurrent = captureProfileScope();
     const removedKeys = purgeLocalWatchedAndMediaCaches(window.localStorage, profile.id);
 
     if ("caches" in window) {
       try {
         const cacheNames = await window.caches.keys();
-        await Promise.all(cacheNames.map((name) => window.caches.delete(name)));
+        await Promise.all(cacheNames.filter(name => name.startsWith("zoku-tv-")).map((name) => window.caches.delete(name)));
       } catch {
         // Ignore CacheStorage errors
       }
@@ -285,6 +291,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
         getCollectionDocs(cwColRef),
       ]);
 
+      if (!isCurrent()) return { clearedKeys: removedKeys.length };
       const rawCloudHistory: WatchHistoryItem[] = [];
       historySnap.forEach((docSnap: { data: () => unknown }) => {
         rawCloudHistory.push(docSnap.data() as WatchHistoryItem);
@@ -345,6 +352,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
       return targetUrl;
     }
 
+    const isCurrent = captureProfileScope();
     const res = resetWatchHistoryProgress(get().items, item);
     if (!res) return targetUrl;
 
@@ -356,6 +364,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     const key = watchHistoryEntryKey(entry.media_type, itemId);
 
     await useContinueWatchingStore.getState().removeItem(entry.media_type, itemId);
+    if (!isCurrent()) return targetUrl;
 
     if (entry.media_type === "tv" || entry.media_type === "anime") {
       void useEpisodeProgressStore.getState().resetEpisodeProgress(

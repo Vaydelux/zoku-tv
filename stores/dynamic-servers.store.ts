@@ -20,6 +20,7 @@ import {
   type ImportServerSummary,
 } from "@/lib/dynamic-servers";
 import { useSessionStore } from "./session.store";
+import { captureProfileScope } from "./profile-scope";
 
 export interface DynamicServerState {
   config: DynamicServerConfig;
@@ -102,7 +103,9 @@ export const useDynamicServerStore = create<DynamicServerState>((set, get) => ({
       "default"
     );
 
+    const isCurrent = captureProfileScope();
     const unsubscribe = listenToDoc(docRef, (snap) => {
+      if (!isCurrent()) return;
       if (!snap.exists()) return;
       const remote = sanitizeDynamicServerConfig(snap.data());
       const current = get().config;

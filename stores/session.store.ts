@@ -201,6 +201,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       const updatedAt = new Date().toISOString();
       const docRef = getDocRef(`users/${user.uid}/profiles`, profileId);
       await updateDocument(docRef, { ...updates, updatedAt });
+      if (get().user?.uid !== user.uid) return;
 
       const { profiles, currentProfile } = get();
       const updatedProfiles = profiles.map((profile) =>
@@ -233,7 +234,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   },
 
   deleteProfile: async (profileId) => {
-    const { user, currentProfile } = get();
+    const { user } = get();
     if (!user) throw new Error("Sign in before deleting a profile.");
     try {
       await purgeProfileData(user.uid, profileId);
@@ -241,7 +242,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       clearLocalWatchHistory(profileId);
       const docRef = getDocRef(`users/${user.uid}/profiles`, profileId);
       await deleteDocument(docRef);
-      if (currentProfile && currentProfile.id === profileId) {
+      if (get().user?.uid === user.uid && get().currentProfile?.id === profileId) {
         set({ currentProfile: null });
         if (typeof window !== "undefined") {
           localStorage.removeItem(`zoku_active_profile_${user.uid}`);

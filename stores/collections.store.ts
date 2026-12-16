@@ -23,6 +23,7 @@ import {
   writeLocalWatchHistory,
 } from "@/lib/watch-history";
 import { useSessionStore } from "./session.store";
+import { captureProfileScope } from "./profile-scope";
 import { useWatchlistStore } from "./watchlist.store";
 import { useWatchHistoryStore } from "./watch-history.store";
 
@@ -93,7 +94,9 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
     const colRef = getCollectionRef(
       `users/${user.uid}/profiles/${profile.id}/collections`
     );
+    const isCurrent = captureProfileScope();
     return listenToCollection(colRef, (snapshot) => {
+      if (!isCurrent()) return;
       const remoteList: unknown[] = [];
       snapshot.forEach((docSnap: any) => {
         remoteList.push(docSnap.data());
