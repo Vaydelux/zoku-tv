@@ -50,7 +50,8 @@ export class ServerApiCache<T = unknown> {
   async getOrFetch(
     key: string,
     ttlMs: number,
-    fetcher: () => Promise<T>
+    fetcher: () => Promise<T>,
+    shouldCache: (result: T) => boolean = () => true
   ): Promise<T> {
     const hit = this.get(key);
     if (hit !== undefined) return hit;
@@ -62,7 +63,7 @@ export class ServerApiCache<T = unknown> {
     if (this.inflight.size >= this.maxEntries) throw new Error("Upstream cache request capacity reached");
     const task = Promise.resolve().then(fetcher)
       .then((result) => {
-        if (this.inflight.get(key) === task) this.set(key, result, ttlMs);
+        if (this.inflight.get(key) === task && shouldCache(result)) this.set(key, result, ttlMs);
         return result;
       })
       .finally(() => {
@@ -84,4 +85,4 @@ export class ServerApiCache<T = unknown> {
 }
 
 export const tmdbProxyCache = new ServerApiCache<Record<string, unknown>>(260);
-export const anilistProxyCache = new ServerApiCache<Record<string, unknown>>(180);
+export const anilistProxyCache = new ServerApiCache<Record<string, unknown> | null>(180);

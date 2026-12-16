@@ -212,6 +212,7 @@ export function sanitizeBackupWatchlistItem(raw: unknown): BackupWatchlistItem |
 
 export function exportLibraryBackupJson(payload: {
   profileName?: string;
+  source?: "firestore" | "local-demo";
   watchlist: BackupWatchlistItem[];
   collections: CustomCollection[];
   watchHistory: WatchHistoryItem[];
@@ -223,6 +224,7 @@ export function exportLibraryBackupJson(payload: {
       version: LIBRARY_BACKUP_VERSION,
       exportedAt: new Date().toISOString(),
       profileName: payload.profileName || undefined,
+      source: payload.source,
       watchlist: payload.watchlist,
       collections: payload.collections,
       watchHistory: payload.watchHistory,

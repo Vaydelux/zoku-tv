@@ -73,11 +73,7 @@ function validVariables(op: Operation, variables: Record<string, unknown>): bool
 }
 
 function stableCacheKey(policyPrefix: string, op: Operation, variables: Record<string, unknown>): string {
-  const sorted = Object.keys(variables)
-    .sort()
-    .map((k) => `${k}:${JSON.stringify(variables[k])}`)
-    .join("|");
-  return `${policyPrefix}:${op}:${sorted}`;
+  return JSON.stringify([policyPrefix, op, Object.keys(variables).sort().map(key => [key, variables[key]])]);
 }
 
 export async function POST(request: NextRequest) {
@@ -190,12 +186,11 @@ export async function POST(request: NextRequest) {
       return json.data;
     };
 
-    const data = await executeUpstream();
+    const data = cacheKey
+      ? await anilistProxyCache.getOrFetch(cacheKey, ttlMs, executeUpstream, result => result !== null)
+      : await executeUpstream();
     if (data === null) {
       return responseJson({ error: "Anime unavailable" }, 404, traceHeaders);
-    }
-    if (cacheKey && ttlMs > 0) {
-      anilistProxyCache.set(cacheKey, data, ttlMs);
     }
     return responseJson({ data }, 200, traceHeaders);
   } catch (error) {

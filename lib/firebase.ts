@@ -1,6 +1,8 @@
 // Zoku TV - Firebase client module with automatic local/offline fallback
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { selectedServerStorageKey } from "./playback-preferences";
+import type { BackupWatchlistItem, CustomCollection } from "./custom-collections";
+import type { WatchHistoryItem } from "./watch-history";
 import {
   getAuth,
   signInWithEmailAndPassword,
@@ -562,6 +564,46 @@ export function getCollectionRef(path: string, ...segments: string[]) {
     return collection(realDb, fullPath);
   }
   return { type: "collection", path: fullPath };
+}
+
+/** Read the three persisted library collections, not the limited UI history.
+ * A cloud failure is never silently replaced with a partial local export.
+ * Individual collection reads are server-confirmed, not a multi-collection transaction.
+ */
+export async function readLibraryBackupSnapshot(
+  uid: string, profileId: string, isCurrent: () => boolean
+): Promise<{
+  source: "firestore" | "local-demo";
+  watchlist: BackupWatchlistItem[];
+  collections: CustomCollection[];
+  watchHistory: WatchHistoryItem[];
+}> {
+  if (!uid || !profileId || uid.includes("/") || profileId.includes("/") || !isCurrent()) {
+    throw new Error("Select an active profile before exporting.");
+  }
+  const prefix = `users/${uid}/profiles/${profileId}`;
+  if (realDb) {
+    const [watchlist, collections, watchHistory] = await Promise.all(
+      ["watchlist", "collections", "watchHistory"].map(section =>
+        getDocsFromServer(collection(realDb!, `${prefix}/${section}`)))
+    );
+    if (!isCurrent()) throw new Error("Profile changed during export.");
+    return {
+      source: "firestore",
+      watchlist: watchlist.docs.map(item => item.data() as BackupWatchlistItem),
+      collections: collections.docs.map(item => item.data() as CustomCollection),
+      watchHistory: watchHistory.docs.map(item => item.data() as WatchHistoryItem),
+    };
+  }
+  if (typeof window === "undefined") throw new Error("Local storage unavailable.");
+  const dbData = getLocalDb();
+  if (!isCurrent()) throw new Error("Profile changed during export.");
+  return {
+    source: "local-demo",
+    watchlist: collectDirectChildDocs(dbData, `${prefix}/watchlist`).map(item => item.data() as BackupWatchlistItem),
+    collections: collectDirectChildDocs(dbData, `${prefix}/collections`).map(item => item.data() as CustomCollection),
+    watchHistory: collectDirectChildDocs(dbData, `${prefix}/watchHistory`).map(item => item.data() as WatchHistoryItem),
+  };
 }
 
 /** One bounded atomic library import. All document paths are fixed to the captured owner. */

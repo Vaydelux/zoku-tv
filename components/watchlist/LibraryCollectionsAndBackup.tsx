@@ -21,6 +21,8 @@ import {
   useSessionStore,
 } from "@/stores";
 import { exportLibraryBackupJson, type CustomCollection } from "@/lib/custom-collections";
+import { readLibraryBackupSnapshot } from "@/lib/firebase";
+import { captureProfileScope } from "@/stores/profile-scope";
 
 interface LibraryCollectionsAndBackupProps {
   selectedCollectionId: string | null;
@@ -33,7 +35,7 @@ export function LibraryCollectionsAndBackup({
   onSelectCollection,
   onNotify,
 }: LibraryCollectionsAndBackupProps) {
-  const { currentProfile } = useSessionStore();
+  const { user, currentProfile } = useSessionStore();
   const watchlistItems = useWatchlistStore((s) => s.items);
   const watchHistoryItems = useWatchHistoryStore((s) => s.items);
   const {
@@ -57,6 +59,8 @@ export function LibraryCollectionsAndBackup({
   const [importError, setImportError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const exportInFlight = useRef(false);
+  const [exporting, setExporting] = useState(false);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,37 +102,47 @@ export function LibraryCollectionsAndBackup({
     onNotify(`Deleted collection "${col.name}".`);
   };
 
-  const buildBackupString = () =>
-    exportLibraryBackupJson({
-      profileName: currentProfile?.name,
-      watchlist: watchlistItems,
-      collections,
-      watchHistory: watchHistoryItems,
-    });
-
-  const handleDownloadJson = () => {
-    const json = buildBackupString();
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const slug = (currentProfile?.name || "profile")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-");
-    a.href = url;
-    a.download = `zoku-tv-library-${slug}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    onNotify("Library backup JSON downloaded.");
-  };
-
-  const handleCopyJson = async () => {
+  const handleExport = async (destination: "download" | "clipboard") => {
+    if (exportInFlight.current || importInFlight.current) return;
+    if (!user || !currentProfile) {
+      setImportError("Select a profile before exporting.");
+      return;
+    }
+    const isCurrent = captureProfileScope();
+    exportInFlight.current = true;
+    setExporting(true);
+    setImportError(null);
     try {
-      await navigator.clipboard.writeText(buildBackupString());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-      onNotify("Library JSON copied to clipboard.");
+      const snapshot = await readLibraryBackupSnapshot(user.uid, currentProfile.id, isCurrent);
+      if (!isCurrent()) return;
+      const json = exportLibraryBackupJson({ profileName: currentProfile.name, ...snapshot });
+      if (destination === "clipboard") {
+        await navigator.clipboard.writeText(json);
+        if (!isCurrent()) return;
+        setCopied(true);
+        setTimeout(() => { if (isCurrent()) setCopied(false); }, 2000);
+        onNotify("Persisted library JSON copied.");
+      } else {
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        try {
+          const a = document.createElement("a");
+          const slug = (currentProfile.name || "profile").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          a.href = url;
+          a.download = `zoku-tv-library-${slug}.json`;
+          a.click();
+        } finally {
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        onNotify(snapshot.source === "firestore" ? "Cloud library backup downloaded." : "Local demo library backup downloaded.");
+      }
     } catch {
-      setImportError("Clipboard permission unavailable. Use Download JSON instead.");
+      if (isCurrent()) setImportError(destination === "clipboard"
+        ? "Could not read the persisted library or access the clipboard. Check your connection and use Download JSON."
+        : "Could not read the persisted library. Check your connection and retry; no partial backup was exported.");
+    } finally {
+      exportInFlight.current = false;
+      if (isCurrent()) setExporting(false);
     }
   };
 
@@ -140,14 +154,15 @@ export function LibraryCollectionsAndBackup({
       e.target.value = "";
       return;
     }
+    const isCurrent = captureProfileScope();
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
+      if (isCurrent() && typeof reader.result === "string") {
         setJsonInput(reader.result);
         setImportError(null);
       }
     };
-    reader.onerror = () => setImportError("Could not read the backup file.");
+    reader.onerror = () => { if (isCurrent()) setImportError("Could not read the backup file."); };
     reader.readAsText(file);
     e.target.value = "";
   };
@@ -155,7 +170,7 @@ export function LibraryCollectionsAndBackup({
   const importInFlight = useRef(false);
   const [importing, setImporting] = useState(false);
   const handleImport = async () => {
-    if (importInFlight.current) return;
+    if (importInFlight.current || exportInFlight.current) return;
     setImportError(null);
     if (!jsonInput.trim()) {
       setImportError("Paste a Zoku TV library JSON backup or upload a .json file first.");
@@ -164,10 +179,12 @@ export function LibraryCollectionsAndBackup({
     if (importMode === "replace" && !window.confirm(
       "Replace this profile's watchlist, collections and watch history? Cloud records missing from this backup will be removed, including records not currently displayed. Merge is safer. Continue?"
     )) return;
+    const isCurrent = captureProfileScope();
     importInFlight.current = true;
     setImporting(true);
     try {
       const res = await importLibraryJson(jsonInput, importMode);
+      if (!isCurrent()) return;
       if (!res.ok) {
         setImportError(res.error);
         return;
@@ -177,10 +194,10 @@ export function LibraryCollectionsAndBackup({
         `Library imported (${res.summary.watchlistCount} saved, ${res.summary.collectionsCount} collections, ${res.summary.watchHistoryCount} history).`
       );
     } catch {
-      setImportError("Could not confirm library import. Check your connection and retry.");
+      if (isCurrent()) setImportError("Could not confirm library import. Check your connection and retry.");
     } finally {
       importInFlight.current = false;
-      setImporting(false);
+      if (isCurrent()) setImporting(false);
     }
   };
 
@@ -257,22 +274,25 @@ export function LibraryCollectionsAndBackup({
                 {watchHistoryItems.length} history entries
               </p>
               <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">
-                Export contains the currently loaded library. Use Merge to preserve cloud records outside this snapshot.
+                Export reads all persisted watchlist, collection and history documents for this profile. Unsynced local playback and episode progress are not included. Large backups may exceed the import limits; Merge is safer than Replace.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={handleDownloadJson}
+                onClick={() => void handleExport("download")}
+                disabled={exporting || importing}
+                aria-busy={exporting}
                 data-tv-focusable="true"
                 className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-contrast hover:opacity-90"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Download JSON
+                {exporting ? "Exporting…" : "Download JSON"}
               </button>
               <button
                 type="button"
-                onClick={handleCopyJson}
+                onClick={() => void handleExport("clipboard")}
+                disabled={exporting || importing}
                 data-tv-focusable="true"
                 className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border border-border-custom bg-background px-3.5 py-2 text-xs font-semibold text-on-surface hover:border-primary/50"
               >
@@ -356,7 +376,7 @@ export function LibraryCollectionsAndBackup({
             <button
               type="button"
               onClick={handleImport}
-              disabled={importing}
+              disabled={importing || exporting}
               aria-busy={importing}
               data-tv-focusable="true"
               className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-contrast hover:opacity-90"

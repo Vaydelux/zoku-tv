@@ -85,7 +85,7 @@ function WatchlistPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const selectedTab = searchParams.get("tab");
-  const { currentProfile } = useSessionStore();
+  const { user, currentProfile } = useSessionStore();
   const { items, clearWatchlist } = useWatchlistStore();
   const watchHistoryItems = useWatchHistoryStore((state) => state.items);
   const removeWatchHistoryItem = useWatchHistoryStore((state) => state.removeItem);
@@ -520,7 +520,7 @@ function WatchlistPageContent() {
           </div>
         ) : activeTab === "collections" ? (
           <div className="space-y-8">
-            <LibraryCollectionsAndBackup
+            <LibraryCollectionsAndBackup key={JSON.stringify([user?.uid, currentProfile.id])}
               selectedCollectionId={selectedCollectionId}
               onSelectCollection={setSelectedCollectionId}
               onNotify={notify}
