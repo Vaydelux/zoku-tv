@@ -44,7 +44,7 @@ describe("External Player Embed URLs & Server Catalog (Immutable Contract)", () 
     const vidsrc = EMBED_SERVER_CATALOG.find((s) => s.id === "vidsrc")!;
     assert.equal(
       getEmbedUrl(vidsrc, "movie", 693134),
-      "https://vidsrc.to/embed/movie/693134"
+      "https://vidsrc.sh/embed/movie/693134"
     );
 
     const vidfast = EMBED_SERVER_CATALOG.find((s) => s.id === "vidfast")!;
@@ -58,7 +58,7 @@ describe("External Player Embed URLs & Server Catalog (Immutable Contract)", () 
     const vidsrc = EMBED_SERVER_CATALOG.find((s) => s.id === "vidsrc")!;
     assert.equal(
       getEmbedUrl(vidsrc, "tv", 95396, 1, 4),
-      "https://vidsrc.to/embed/tv/95396/1/4"
+      "https://vidsrc.sh/embed/tv/95396/1/4"
     );
 
     const twoEmbed = EMBED_SERVER_CATALOG.find((s) => s.id === "2embed")!;
