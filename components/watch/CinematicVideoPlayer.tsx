@@ -249,6 +249,10 @@ export function CinematicVideoPlayer({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (shouldIgnoreShortcutTarget(e.target)) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("button, a, [role='button'], [role='menuitem'], [role='option'], [role='slider'], [role='tab']")) {
+        return;
+      }
       const action = resolveNativeVideoShortcut(e);
       if (!action) return;
 
@@ -425,7 +429,7 @@ export function CinematicVideoPlayer({
       {/* Buffering indicator */}
       {isBuffering && !hasError && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0B0B0F]/75 border border-white/10">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-background/75 border border-white/10">
             <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />
           </div>
         </div>
@@ -434,7 +438,7 @@ export function CinematicVideoPlayer({
       {/* Brief center action feedback pill */}
       {feedbackLabel && !isBuffering && !hasError && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <span className="rounded-lg bg-[#0B0B0F]/85 border border-white/10 px-4 py-2 font-mono text-sm font-semibold text-[#F5F5F7]">
+          <span className="rounded-lg bg-background/85 border border-white/10 px-4 py-2 font-mono text-sm font-semibold text-on-surface">
             {feedbackLabel}
           </span>
         </div>
@@ -444,13 +448,13 @@ export function CinematicVideoPlayer({
       {hasError && (
         <div
           data-player-hud
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#0B0B0F]/95 p-6 text-center"
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/95 p-6 text-center"
         >
           <AlertCircle className="h-9 w-9 text-primary" aria-hidden="true" />
-          <p className="text-sm font-semibold text-[#F5F5F7]">
+          <p className="text-sm font-semibold text-on-surface">
             Unable to play this stream source
           </p>
-          <p className="max-w-md text-xs text-[#A1A1AA]">
+          <p className="max-w-md text-xs text-on-surface-variant">
             Check that the URL points directly to a browser-playable video file (MP4, WebM, or HLS) with CORS enabled.
           </p>
           <button
@@ -508,7 +512,7 @@ export function CinematicVideoPlayer({
         >
           {hoverTime && duration > 0 && (
             <span
-              className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded bg-[#14141A] border border-white/10 px-2 py-0.5 font-mono text-[11px] font-medium text-[#F5F5F7] tabular-nums"
+              className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded bg-surface border border-white/10 px-2 py-0.5 font-mono text-[11px] font-medium text-on-surface tabular-nums"
               style={{ left: `${Math.max(4, Math.min(96, hoverTime.pct))}%` }}
             >
               {formatTimecode(hoverTime.sec)}
@@ -528,7 +532,7 @@ export function CinematicVideoPlayer({
             />
             {/* Thumb */}
             <div
-              className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F5F5F7] opacity-0 transition-opacity duration-150 group-hover/bar:opacity-100"
+              className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-on-surface opacity-60 transition-opacity duration-150 group-hover/bar:opacity-100"
               style={{ left: `${playedPct}%` }}
             />
           </div>
@@ -542,7 +546,7 @@ export function CinematicVideoPlayer({
               type="button"
               onClick={togglePlay}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#F5F5F7] transition-colors hover:bg-white/10"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-on-surface transition-colors hover:bg-white/10"
             >
               {isPlaying ? (
                 <Pause className="h-5 w-5 fill-current" aria-hidden="true" />
@@ -556,7 +560,7 @@ export function CinematicVideoPlayer({
               onClick={() => seekBy(-10)}
               aria-label="Rewind 10 seconds"
               title="Back 10s (←)"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#F5F5F7]/85 transition-colors hover:bg-white/10 hover:text-[#F5F5F7]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-on-surface/85 transition-colors hover:bg-white/10 hover:text-on-surface"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -566,7 +570,7 @@ export function CinematicVideoPlayer({
               onClick={() => seekBy(10)}
               aria-label="Forward 10 seconds"
               title="Forward 10s (→)"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#F5F5F7]/85 transition-colors hover:bg-white/10 hover:text-[#F5F5F7]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-on-surface/85 transition-colors hover:bg-white/10 hover:text-on-surface"
             >
               <RotateCw className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -577,7 +581,7 @@ export function CinematicVideoPlayer({
                 onClick={toggleMute}
                 aria-label={isMuted ? "Unmute" : "Mute"}
                 title="Mute (M)"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#F5F5F7]/85 transition-colors hover:bg-white/10 hover:text-[#F5F5F7]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-on-surface/85 transition-colors hover:bg-white/10 hover:text-on-surface"
               >
                 {isMuted || volume === 0 ? (
                   <VolumeX className="h-4 w-4" aria-hidden="true" />
@@ -593,14 +597,14 @@ export function CinematicVideoPlayer({
                 value={isMuted ? 0 : volume}
                 aria-label="Volume"
                 onChange={(e) => setVolumeSafe(Number(e.target.value))}
-                className="hidden sm:block h-1 w-16 accent-[#E50914] cursor-pointer"
+                className="hidden sm:block h-1 w-16 accent-[var(--primary)] cursor-pointer"
               />
             </div>
 
-            <span className="ml-1 font-mono text-xs text-[#F5F5F7]/85 tabular-nums whitespace-nowrap">
+            <span className="ml-1 font-mono text-xs text-on-surface/85 tabular-nums whitespace-nowrap">
               {formatTimecode(currentTime)}
-              <span className="mx-1 text-[#A1A1AA]">/</span>
-              <span className="text-[#A1A1AA]">{formatTimecode(duration)}</span>
+              <span className="mx-1 text-on-surface-variant">/</span>
+              <span className="text-on-surface-variant">{formatTimecode(duration)}</span>
             </span>
           </div>
 
@@ -616,18 +620,18 @@ export function CinematicVideoPlayer({
                 aria-expanded={activeMenu === "captions"}
                 aria-label="Subtitles and captions"
                 title="Subtitles (C)"
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${
                   activeTrackIdx >= 0 || activeMenu === "captions"
                     ? "bg-white/15 text-primary"
-                    : "text-[#F5F5F7]/85 hover:bg-white/10 hover:text-[#F5F5F7]"
+                    : "text-on-surface/85 hover:bg-white/10 hover:text-on-surface"
                 }`}
               >
                 <Subtitles className="h-4 w-4" aria-hidden="true" />
               </button>
 
               {activeMenu === "captions" && (
-                <div className="absolute bottom-12 right-0 z-30 w-44 rounded-xl border border-white/10 bg-[#14141A] p-1.5 shadow-2xl">
-                  <p className="px-2.5 py-1 text-[11px] font-semibold text-[#A1A1AA]">
+                <div className="absolute bottom-12 right-0 z-30 w-44 rounded-xl border border-white/10 bg-surface p-1.5 shadow-2xl">
+                  <p className="px-2.5 py-1 text-[11px] font-semibold text-on-surface-variant">
                     Subtitles
                   </p>
                   <button
@@ -636,13 +640,13 @@ export function CinematicVideoPlayer({
                     className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs ${
                       activeTrackIdx === -1
                         ? "bg-primary/15 font-semibold text-primary"
-                        : "text-[#F5F5F7] hover:bg-white/10"
+                        : "text-on-surface hover:bg-white/10"
                     }`}
                   >
                     <span>Off</span>
                   </button>
                   {tracks.length === 0 ? (
-                    <p className="px-2.5 py-1.5 text-[11px] text-[#A1A1AA]">
+                    <p className="px-2.5 py-1.5 text-[11px] text-on-surface-variant">
                       No external tracks loaded
                     </p>
                   ) : (
@@ -654,7 +658,7 @@ export function CinematicVideoPlayer({
                         className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs ${
                           activeTrackIdx === idx
                             ? "bg-primary/15 font-semibold text-primary"
-                            : "text-[#F5F5F7] hover:bg-white/10"
+                            : "text-on-surface hover:bg-white/10"
                         }`}
                       >
                         <span>{track.label}</span>
@@ -677,8 +681,8 @@ export function CinematicVideoPlayer({
                 title="Speed & quality"
                 className={`inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-mono transition-colors ${
                   activeMenu === "settings"
-                    ? "bg-white/15 text-[#F5F5F7]"
-                    : "text-[#F5F5F7]/85 hover:bg-white/10 hover:text-[#F5F5F7]"
+                    ? "bg-white/15 text-on-surface"
+                    : "text-on-surface/85 hover:bg-white/10 hover:text-on-surface"
                 }`}
               >
                 <Settings className="h-4 w-4" aria-hidden="true" />
@@ -686,9 +690,9 @@ export function CinematicVideoPlayer({
               </button>
 
               {activeMenu === "settings" && (
-                <div className="absolute bottom-12 right-0 z-30 w-52 rounded-xl border border-white/10 bg-[#14141A] p-2 shadow-2xl space-y-2.5">
+                <div className="absolute bottom-12 right-0 z-30 w-52 rounded-xl border border-white/10 bg-surface p-2 shadow-2xl space-y-2.5">
                   <div>
-                    <p className="px-2 pb-1 text-[11px] font-semibold text-[#A1A1AA]">
+                    <p className="px-2 pb-1 text-[11px] font-semibold text-on-surface-variant">
                       Playback speed
                     </p>
                     <div className="grid grid-cols-3 gap-1">
@@ -700,7 +704,7 @@ export function CinematicVideoPlayer({
                           className={`rounded-md py-1.5 font-mono text-xs transition-colors ${
                             playbackRate === rate
                               ? "bg-primary font-semibold text-primary-contrast"
-                              : "bg-white/5 text-[#F5F5F7] hover:bg-white/10"
+                              : "bg-white/5 text-on-surface hover:bg-white/10"
                           }`}
                         >
                           {rate}x
@@ -711,7 +715,7 @@ export function CinematicVideoPlayer({
 
                   {qualities.length > 0 && (
                     <div className="border-t border-white/10 pt-2">
-                      <p className="px-2 pb-1 text-[11px] font-semibold text-[#A1A1AA]">
+                      <p className="px-2 pb-1 text-[11px] font-semibold text-on-surface-variant">
                         Quality ({activeQualityLabel})
                       </p>
                       <div className="space-y-0.5">
@@ -723,7 +727,7 @@ export function CinematicVideoPlayer({
                             className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs ${
                               q.src === activeSrc
                                 ? "bg-primary/15 font-semibold text-primary"
-                                : "text-[#F5F5F7] hover:bg-white/10"
+                                : "text-on-surface hover:bg-white/10"
                             }`}
                           >
                             <span>{q.label}</span>
@@ -741,10 +745,10 @@ export function CinematicVideoPlayer({
               onClick={onToggleTheater}
               aria-label={isTheater ? "Exit theater mode" : "Enter theater mode"}
               title="Theater mode (T)"
-              className={`hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+              className={`hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${
                 isTheater
                   ? "bg-white/15 text-primary"
-                  : "text-[#F5F5F7]/85 hover:bg-white/10 hover:text-[#F5F5F7]"
+                  : "text-on-surface/85 hover:bg-white/10 hover:text-on-surface"
               }`}
             >
               <RectangleHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -755,7 +759,7 @@ export function CinematicVideoPlayer({
               onClick={onToggleFullscreen}
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               title="Fullscreen (F)"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#F5F5F7]/85 transition-colors hover:bg-white/10 hover:text-[#F5F5F7]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-on-surface/85 transition-colors hover:bg-white/10 hover:text-on-surface"
             >
               {isFullscreen ? (
                 <Minimize className="h-4 w-4" aria-hidden="true" />
