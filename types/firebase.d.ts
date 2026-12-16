@@ -48,7 +48,8 @@ declare module "firebase/auth" {
   export function signOut(auth: Auth): Promise<void>;
   export function onAuthStateChanged(
     auth: Auth,
-    nextOrObserver: (user: User | null) => void
+    nextOrObserver: (user: User | null) => void,
+    error?: (error: Error) => void
   ): () => void;
   export function signInWithPopup(
     auth: Auth,
