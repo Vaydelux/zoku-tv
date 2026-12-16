@@ -56,10 +56,10 @@ export function AutoNextOverlay({
 
   return (
     <div
-      role="status"
-      aria-live="polite"
+      role="group"
+      aria-label={`Up next in ${AUTO_NEXT_COUNTDOWN_SECONDS} seconds: ${nextEpisodeLabel}`}
       data-testid="auto-next-overlay"
-      className="fixed bottom-4 right-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-white/12 bg-[#14141A] p-4 text-[#F5F5F7] shadow-2xl"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-[var(--glass-border)] bg-surface p-4 text-on-surface shadow-2xl"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
@@ -81,7 +81,7 @@ export function AutoNextOverlay({
           onClick={onCancel}
           aria-label="Cancel auto-next countdown"
           data-tv-focusable="true"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -131,7 +131,7 @@ export function WatchShortcutsPopover({
       role="dialog"
       aria-label="Keyboard shortcuts"
       data-testid="watch-shortcuts-popover"
-      className="fixed bottom-4 left-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-white/12 bg-[#14141A] p-4 text-[#F5F5F7] shadow-2xl"
+      className="fixed bottom-4 left-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-[var(--glass-border)] bg-surface p-4 text-on-surface shadow-2xl"
     >
       <div className="flex items-center justify-between mb-3">
         <span className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface">
@@ -142,7 +142,7 @@ export function WatchShortcutsPopover({
           type="button"
           onClick={onClose}
           aria-label="Close shortcuts guide"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-hover hover:text-on-surface"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-hover hover:text-on-surface"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

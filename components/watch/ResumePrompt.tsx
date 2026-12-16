@@ -22,12 +22,12 @@ export function ResumePrompt({
   onStartOver,
 }: Props) {
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0B0B0F]/88 p-4">
-      <div className="w-full max-w-md rounded-xl border border-white/12 bg-[#14141A] px-6 py-7 text-center text-[#F5F5F7] shadow-2xl">
-        <h3 className="mb-2 font-display text-xl font-bold text-[#F5F5F7]">
+    <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/88 p-4">
+      <div className="w-full max-w-md rounded-xl border border-[var(--glass-border)] bg-surface px-6 py-7 text-center text-on-surface shadow-2xl">
+        <h3 className="mb-2 font-display text-xl font-bold text-on-surface">
           Continue watching?
         </h3>
-        <p className="mb-6 text-sm text-[#A1A1AA] tabular-nums">
+        <p className="mb-6 text-sm text-on-surface-variant tabular-nums">
           You left off at {formatTime(currentTimeSec)} ({Math.round(progressPercent)}%)
         </p>
         <div className="flex justify-center gap-3">
@@ -42,7 +42,7 @@ export function ResumePrompt({
           <button
             type="button"
             onClick={onStartOver}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/12 bg-[#0B0B0F] px-5 py-2.5 text-sm font-semibold text-[#F5F5F7] transition-colors hover:bg-[#1C1C24]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--glass-border)] bg-background px-5 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-hover"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Start Over

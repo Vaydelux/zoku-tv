@@ -52,9 +52,9 @@ export function EpisodeThumbnailWithProgress({
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
       {/* Hover play icon */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/thumb:opacity-100 transition-opacity bg-black/35 backdrop-blur-[1px]">
-        <div className="rounded-full bg-primary/90 p-2 text-primary-contrast shadow-lg">
-          <Play className="h-4 w-4 fill-current ml-0.5" />
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity group-hover/thumb:opacity-100">
+        <div className="rounded-full bg-primary p-2 text-primary-contrast shadow-lg">
+          <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
         </div>
       </div>
 
@@ -62,15 +62,15 @@ export function EpisodeThumbnailWithProgress({
       {completed ? (
         <span
           data-testid="episode-completed-badge"
-          className="absolute right-1.5 top-1.5 z-10 inline-flex items-center gap-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-400 backdrop-blur-md border border-emerald-500/30"
+          className="absolute right-1.5 top-1.5 z-10 inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-black/80 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-400"
         >
-          <CheckCircle2 className="h-2.5 w-2.5" />
+          <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" />
           <span>Watched</span>
         </span>
       ) : boundedProgress > 5 ? (
         <span
           data-testid="episode-progress-badge"
-          className="absolute right-1.5 top-1.5 z-10 inline-flex items-center rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9px] font-bold text-primary backdrop-blur-md border border-primary/30 tabular-nums"
+          className="absolute right-1.5 top-1.5 z-10 inline-flex items-center rounded border border-primary/30 bg-black/80 px-1.5 py-0.5 font-mono text-[9px] font-bold text-primary tabular-nums"
         >
           {boundedProgress}%
         </span>
@@ -79,7 +79,7 @@ export function EpisodeThumbnailWithProgress({
       {/* Progress Bar directly on thumbnail bottom */}
       <div
         data-testid="episode-progress-track"
-        className="absolute inset-x-0 bottom-0 z-20 h-1.5 w-full bg-black/60 backdrop-blur-sm"
+        className="absolute inset-x-0 bottom-0 z-20 h-1.5 w-full bg-black/60"
       >
         {boundedProgress > 0 && (
           <div

@@ -37,9 +37,9 @@ export function Toast({ message, type, onDismiss }: Props) {
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="shrink-0 rounded-full p-1 text-white/60 hover:bg-white/15 hover:text-white transition-colors"
+        className="-m-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white"
       >
-        <X className="h-3.5 w-3.5" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );
