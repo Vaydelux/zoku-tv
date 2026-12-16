@@ -15,7 +15,7 @@ const PROGRESS_SERVERS = new Set([
   "cinesrc",
 ]);
 
-const START_AT_SERVERS = new Set(["vidfast", "peachify", "primesrc"]);
+const START_AT_SERVERS = new Set(["vidfast", "peachify", "primesrc", "zoryvax"]);
 
 export function isProgressCapableServer(serverId: string): boolean {
   return PROGRESS_SERVERS.has(serverId);

@@ -23,6 +23,7 @@ export function validateProviderRegistry(input: unknown): Registry {
   function route(value: unknown, domains: string[], keys: string[]) {
     if (typeof value !== "string" || value.length > 2048 || !keys.every(k => value.includes("{" + k + "}")))
       throw new Error("Missing provider route selector");
+    if (!value.startsWith("https://") || !domains.includes(value.slice(8).split(/[/?#]/)[0])) throw new Error("Dynamic authority not allowed");
     const rendered = value.replace(/\{(?:tmdbId|id|anilistId|season|episode)\}/g, "123");
     if (/[{}]/.test(rendered)) throw new Error("Unknown provider selector");
     const url = new URL(rendered);
@@ -38,7 +39,7 @@ export function validateProviderRegistry(input: unknown): Registry {
       if (!p || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(p.id) || ids.has(p.id) ||
           typeof p.name !== "string" || !p.name.trim() || p.name.length > 100 ||
           typeof p.enabled !== "boolean" || !["default","new"].includes(p.category) ||
-          !["unverified","authorized","retired"].includes(p.distributionStatus) ||
+          !["unverified","authorized","retired"].includes(p.distributionStatus) || (p.enabled && p.distributionStatus === "retired") ||
           !Array.isArray(p.domains) || !p.domains.length || p.domains.length > 16 ||
           !p.domains.every(d => typeof d === "string" && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)) ||
           !p.defaultParams || Array.isArray(p.defaultParams) || typeof p.defaultParams !== "object" ||

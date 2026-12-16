@@ -104,7 +104,7 @@ describe("External Player Embed URLs & Server Catalog (Immutable Contract)", () 
 
   it("constructs the newly registered movie and television routes without placeholder options", () => {
     const expected = [
-      ["anthra", "https://player.anthra.to/movie/12345?color=F0F1F3&autoplay=1", "https://player.anthra.to/tv/12345/2/3?color=F0F1F3&autoplay=1"],
+      ["anthra", "https://player.anthra.to/movie/12345?autoplay=1&color=F0F1F3", "https://player.anthra.to/tv/12345/2/3?autoplay=1&color=F0F1F3"],
       ["streamflix", "https://embed.streamflix.one/embed/movie/12345", "https://embed.streamflix.one/embed/tv/12345/2/3"],
       ["vidcine", "https://player.vidcine.net/embed/movie/12345", "https://player.vidcine.net/embed/tv/12345/2/3"],
       ["vidgold", "https://player.vidgold.net/embed/movie/12345", "https://player.vidgold.net/embed/tv/12345/2/3"],
@@ -121,7 +121,7 @@ describe("External Player Embed URLs & Server Catalog (Immutable Contract)", () 
   it("constructs the newly registered anime episode routes", () => {
     const expected = [
       ["anisrc", "https://anisrc.ru/embed/anime/12345/3"],
-      ["anthra", "https://player.anthra.to/anime/12345/3?color=F0F1F3&autoplay=1"],
+      ["anthra", "https://player.anthra.to/anime/12345/3?autoplay=1&color=F0F1F3"],
       ["tryembed", "https://tryembed.us.cc/embed/anime/12345/3/sub"],
     ];
     for (const [id, url] of expected) {

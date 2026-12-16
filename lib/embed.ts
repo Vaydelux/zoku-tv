@@ -93,7 +93,7 @@ export function getEmbedUrl(
   const parsedUrl = new URL(url);
 
   if (server.defaultParams) {
-    Object.entries(server.defaultParams).forEach(([k, v]) => {
+    Object.entries(server.defaultParams).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).forEach(([k, v]) => {
       parsedUrl.searchParams.set(k, v);
     });
   }
