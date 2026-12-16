@@ -139,7 +139,7 @@ export function AuthThemePicker({ compact = false }: AuthThemePickerProps) {
       : THEME_OPTIONS.filter((theme) => theme.category === activeCategory);
 
   return (
-    <div className="fixed right-3 top-3 z-40 sm:right-6 sm:top-5 flex items-center gap-2">
+    <div className="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex items-center gap-2 sm:right-6 sm:top-[max(1.25rem,env(safe-area-inset-top))]">
       <button
         type="button"
         onClick={handleToggleAppearance}

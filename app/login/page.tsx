@@ -54,7 +54,7 @@ function LoginPageContent() {
   return (
     <BrandShell>
       {/* Top Floating Brand Dynamic Island Pill */}
-      <div className="pointer-events-none fixed inset-x-0 top-3 sm:top-5 z-30 flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 flex justify-center px-4 sm:top-[max(1.25rem,env(safe-area-inset-top))]">
         <div
           data-testid="auth-storage-mode-badge"
           className="dynamic-island-capsule pointer-events-auto inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[11px] font-semibold text-white"
@@ -130,7 +130,7 @@ function LoginPageContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
                 />
               </div>
             </div>
@@ -154,7 +154,7 @@ function LoginPageContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                  className="w-full min-h-[48px] rounded-2xl border border-[var(--glass-border-strong)] bg-[var(--glass-bg-subtle)] py-2.5 pl-11 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
                 />
               </div>
             </div>

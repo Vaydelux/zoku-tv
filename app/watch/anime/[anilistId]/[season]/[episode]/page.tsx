@@ -468,7 +468,7 @@ export default function WatchAnimePage({
                   onClick={() =>
                     router.push(`/watch/anime/${anilistId}/${seasonNum}/${epNum}`)
                   }
-                  className="group text-left focus-visible:outline-none"
+                  className="group rounded-lg text-left"
                 >
                   <div
                     className={`relative aspect-video w-full overflow-hidden rounded-lg border transition-colors ${

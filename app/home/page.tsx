@@ -513,7 +513,7 @@ export default function HomePage() {
 
             {/* 3. Catalog Rails with Smooth Horizontal Scroll & Edge Fade Effects */}
             {loadingTrending ? (
-              <div className="space-y-8 px-4 sm:px-6 lg:px-8 w-full mx-auto">
+              <div className="space-y-8 px-[var(--cinematic-gutter)] w-full mx-auto">
                 {[1, 2].map((railIdx) => (
                   <div key={railIdx} className="space-y-4">
                     <div className="h-4 w-48 bg-surface rounded animate-pulse" />
@@ -554,7 +554,7 @@ export default function HomePage() {
                   <TitleRail title="Trending series" items={trendingTV} mediaType="tv" showSortDropdown={false} prioritizeArtwork={trendingMovies.length === 0} />
                 )}
                 {loadingGenreRails ? (
-                  <div className="h-32 bg-surface animate-pulse mx-4 rounded-xl" />
+                  <div className="h-32 bg-surface animate-pulse mx-[var(--cinematic-gutter)] rounded-xl" />
                 ) : (
                   sortedGenreRails
                     .filter(

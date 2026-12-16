@@ -84,7 +84,12 @@ export function DynamicIsland() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
-  const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [coords, setCoords] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+  } | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -137,13 +142,19 @@ export function DynamicIsland() {
       if (!btn) return;
       const rect = btn.getBoundingClientRect();
       const vw = window.innerWidth;
-      const width = Math.min(372, vw - 24);
+      const width = Math.max(0, Math.min(372, vw - 24));
       const centerX = rect.left + rect.width / 2;
       const clampedLeft = Math.max(12, Math.min(vw - width - 12, centerX - width / 2));
+      // Flip above the trigger when there is more room than below, then clamp
+      const spaceBelow = window.innerHeight - rect.bottom - 10 - 12;
+      const spaceAbove = rect.top - 10 - 12;
+      const shouldFlip = spaceAbove > spaceBelow && spaceBelow < 320;
+      const maxHeight = Math.max(0, Math.min(shouldFlip ? spaceAbove : spaceBelow, 560));
       setCoords({
-        top: rect.bottom + 10,
+        top: Math.max(12, Math.min(window.innerHeight - 12 - maxHeight, shouldFlip ? rect.top - 10 - maxHeight : rect.bottom + 10)),
         left: clampedLeft,
         width,
+        maxHeight,
       });
     };
 
@@ -318,9 +329,11 @@ export function DynamicIsland() {
               top: `${coords.top}px`,
               left: `${coords.left}px`,
               width: `${coords.width}px`,
+              maxHeight: `${coords.maxHeight}px`,
+              overflowY: "auto",
               zIndex: 85,
             }}
-            className="dynamic-island-popover dynamic-island-capsule overflow-hidden rounded-[26px] p-3.5 text-white"
+            className="dynamic-island-popover dynamic-island-capsule custom-scrollbar overflow-x-hidden rounded-[26px] p-3.5 text-white"
           >
             {/* Header Status Strip */}
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
@@ -355,7 +368,7 @@ export function DynamicIsland() {
               <div className="mt-3 rounded-[18px] border border-white/12 bg-white/[0.06] p-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/55">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/70">
                       Now Streaming
                     </p>
                     <p className="text-xs font-semibold text-white truncate">
@@ -377,7 +390,7 @@ export function DynamicIsland() {
                           playerTelemetry.onNextServer?.();
                           setExpanded(false);
                         }}
-                        className="flex-1 inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white/12 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
+                        className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-white/12 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
                       >
                         <SkipForward className="h-3 w-3" />
                         Next Server
@@ -390,7 +403,7 @@ export function DynamicIsland() {
                           playerTelemetry.onRetryFrame?.();
                           setExpanded(false);
                         }}
-                        className="flex-1 inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white/12 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
+                        className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-white/12 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors"
                       >
                         <RotateCcw className="h-3 w-3" />
                         Retry Stream
@@ -457,7 +470,7 @@ export function DynamicIsland() {
                     type="button"
                     aria-pressed={catalogMode === "tmdb"}
                     onClick={() => void handleCatalogSwitch("tmdb")}
-                    className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all ${
+                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all ${
                       catalogMode === "tmdb"
                         ? "bg-white text-slate-950 shadow-sm"
                         : "text-white/75 hover:text-white"
@@ -470,7 +483,7 @@ export function DynamicIsland() {
                     type="button"
                     aria-pressed={catalogMode === "anime"}
                     onClick={() => void handleCatalogSwitch("anime")}
-                    className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all ${
+                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-[11px] font-semibold transition-all ${
                       catalogMode === "anime"
                         ? "bg-white text-slate-950 shadow-sm"
                         : "text-white/75 hover:text-white"
@@ -531,7 +544,7 @@ export function DynamicIsland() {
             </div>
 
             {/* Footer Sync Metadata */}
-            <div className="mt-3 flex items-center justify-between pt-2 border-t border-white/10 text-[10px] text-white/55">
+            <div className="mt-3 flex items-center justify-between pt-2 border-t border-white/10 text-[10px] text-white/70">
               <span className="inline-flex items-center gap-1.5">
                 {isCloudFirebaseConfigured ? (
                   <>

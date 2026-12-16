@@ -62,7 +62,11 @@ function TmdbDiscoverContent() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
-  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(true);
+  // Filters start collapsed on small screens; open on desktop after mount (avoids SSR mismatch)
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) setIsFilterPanelOpen(true);
+  }, []);
 
   const rawType = searchParams.get("type");
   const mediaType: "movie" | "tv" = rawType === "tv" ? "tv" : "movie";
@@ -385,6 +389,7 @@ function TmdbDiscoverContent() {
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="number"
+                    aria-label="Year from"
                     min={1900}
                     max={2030}
                     placeholder="From"
@@ -399,6 +404,7 @@ function TmdbDiscoverContent() {
                   />
                   <input
                     type="number"
+                    aria-label="Year to"
                     min={1900}
                     max={2030}
                     placeholder="To"
@@ -424,6 +430,7 @@ function TmdbDiscoverContent() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Minimum rating"
                   min="0"
                   max="9"
                   step="0.5"
@@ -446,6 +453,7 @@ function TmdbDiscoverContent() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Maximum duration in minutes"
                   min="15"
                   max="360"
                   step="15"

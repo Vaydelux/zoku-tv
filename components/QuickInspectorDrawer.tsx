@@ -175,10 +175,13 @@ export function QuickInspectorDrawer() {
     };
   }, [open, target]);
 
-  // Escape dismissal & focus handoff
+  // Escape dismissal, body scroll lock, and focus handoff (restore on close)
   useEffect(() => {
     if (!open) return;
-    requestAnimationFrame(() => closeBtnRef.current?.focus());
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusFrame = requestAnimationFrame(() => closeBtnRef.current?.focus());
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -186,7 +189,12 @@ export function QuickInspectorDrawer() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus?.();
+    };
   }, [open, closeInspector]);
 
   if (!mounted || !open || !target) return null;
@@ -489,7 +497,7 @@ export function QuickInspectorDrawer() {
         </div>
 
         {/* Bottom Sticky Full-Details Footer */}
-        <div className="border-t border-[var(--glass-border)] p-4">
+        <div className="border-t border-[var(--glass-border)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             data-tv-focusable="true"
