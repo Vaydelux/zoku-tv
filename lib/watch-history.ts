@@ -1,3 +1,4 @@
+import { profileCacheKey } from "./profile-cache-key";
 import type { ContinueWatchingDoc, WatchHistoryDoc } from "@/lib/firestore-types";
 import type { MediaType } from "@/lib/media-types";
 import { watchlistEntryKey, getWatchlistItemId } from "@/lib/media-types";
@@ -122,42 +123,28 @@ export function sanitizeWatchHistoryItems(
   return { valid, removed };
 }
 
-export function readLocalWatchHistory(profileId: string): WatchHistoryItem[] {
-  if (typeof window === "undefined") return [];
+export function readLocalWatchHistory(profileId: string, uid?: string | null): WatchHistoryItem[] {
+  const key = profileCacheKey("watch-history", uid, profileId);
+  if (typeof window === "undefined" || !key) return [];
   try {
-    const raw = localStorage.getItem(watchHistoryStorageKey(profileId));
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as WatchHistoryItem[];
-    if (!Array.isArray(parsed)) return [];
-    const { valid, removed } = sanitizeWatchHistoryItems(parsed);
-    if (removed.length > 0) {
-      writeLocalWatchHistory(profileId, valid);
-    }
-    return valid;
-  } catch {
-    return [];
-  }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === "object") : [];
+  } catch { return []; }
 }
 
-export function writeLocalWatchHistory(profileId: string, items: WatchHistoryItem[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(
-      watchHistoryStorageKey(profileId),
-      JSON.stringify(items.slice(0, MAX_WATCH_HISTORY_ITEMS))
-    );
-  } catch {
-    // Ignore storage errors
-  }
+export function writeLocalWatchHistory(profileId: string, items: WatchHistoryItem[], uid?: string | null): void {
+  const key = profileCacheKey("watch-history", uid, profileId);
+  if (typeof window === "undefined" || !key) return;
+  try { localStorage.setItem(key, JSON.stringify(items.slice(0, MAX_WATCH_HISTORY_ITEMS))); }
+  catch { /* optional cache */ }
 }
 
-export function clearLocalWatchHistory(profileId: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.removeItem(watchHistoryStorageKey(profileId));
-  } catch {
-    // Ignore storage errors
-  }
+export function clearLocalWatchHistory(profileId: string, uid?: string | null): void {
+  const key = profileCacheKey("watch-history", uid, profileId);
+  if (typeof window === "undefined" || !key) return;
+  try { localStorage.removeItem(key); } catch { /* optional cache */ }
 }
 
 export function removeWatchHistoryEntry(
@@ -183,46 +170,17 @@ export interface StorageLike {
  */
 export function purgeLocalWatchedAndMediaCaches(
   storage: StorageLike,
-  profileId?: string | null
+  _profileId?: string | null
 ): string[] {
+  // Refresh is not deletion: preserve playback caches and ambiguous legacy data.
   const keysToRemove: string[] = [];
-
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
-    if (!key) continue;
-
-    // Never clear active profile cache or auth state
-    if (
-      key.startsWith("zoku_profiles_cache_") ||
-      key.startsWith("zoku_active_profile_") ||
-      key === "zoku_local_auth_user" ||
-      key === "zoku_local_db"
-    ) {
-      continue;
-    }
-
-    const isProfileWatchCache =
-      profileId &&
-      (key === watchHistoryStorageKey(profileId) ||
-        key === `zoku_continue_${profileId}` ||
-        key.startsWith(`zoku_watch_history_seeded_${profileId}_`) ||
-        key.startsWith(`zoku_cw_seeded_${profileId}_`));
-
-    const isCatalogOrWatchCache =
-      Boolean(isProfileWatchCache) ||
-      key.startsWith("zoku_tmdb_cache_") ||
-      key.startsWith("zoku_anilist_cache_") ||
-      (!profileId &&
-        (key.startsWith("zoku_watch_history_") ||
-          key.startsWith("zoku_continue_") ||
-          key.startsWith("zoku_cw_seeded_")));
-
-    if (isCatalogOrWatchCache) {
+    if (key && (key.startsWith("zoku_tmdb_cache_") || key.startsWith("zoku_anilist_cache_"))) {
       keysToRemove.push(key);
     }
   }
-
-  keysToRemove.forEach((k) => storage.removeItem(k));
+  keysToRemove.forEach(key => storage.removeItem(key));
   return keysToRemove;
 }
 

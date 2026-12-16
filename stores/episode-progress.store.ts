@@ -63,7 +63,7 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
 
     const profileId = profile.id;
     const colPath = `users/${user.uid}/profiles/${profileId}/episodeProgress`;
-    const localRecords = readLocalEpisodeProgress(profileId);
+    const localRecords = readLocalEpisodeProgress(profileId, user.uid);
     set({ records: localRecords });
 
     const colRef = getCollectionRef(colPath);
@@ -75,10 +75,10 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
         cloudRecords.push(docSnap.data() as EpisodeProgressRecord);
       });
 
-      const currentLocal = readLocalEpisodeProgress(profileId);
+      const currentLocal = readLocalEpisodeProgress(profileId, user.uid);
       const merged = mergeEpisodeProgress(currentLocal, cloudRecords);
       set({ records: merged });
-      writeLocalEpisodeProgress(profileId, merged);
+      writeLocalEpisodeProgress(profileId, merged, user.uid);
     });
 
     return unsubscribe;
@@ -110,7 +110,7 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
 
     const { key, record, records } = res;
     set({ records });
-    writeLocalEpisodeProgress(profile.id, records);
+    writeLocalEpisodeProgress(profile.id, records, user.uid);
 
     try {
       const docRef = getDocRef(
@@ -131,7 +131,7 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
 
     const res = resetEpisodeProgressRecord(get().records, media_type, id, season, episode);
     set({ records: res.records });
-    writeLocalEpisodeProgress(profile.id, res.records);
+    writeLocalEpisodeProgress(profile.id, res.records, user.uid);
 
     try {
       const docRef = getDocRef(

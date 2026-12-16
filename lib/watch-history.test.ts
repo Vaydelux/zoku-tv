@@ -175,7 +175,7 @@ describe("watch-history pure domain logic", () => {
     assert.equal(afterRemove[0].tmdbId, 872585);
   });
 
-  it("purges local watched and catalog caches while preserving active profile session keys", () => {
+  it("purges catalog caches while preserving playback and session data", () => {
     const store = new Map<string, string>([
       ["zoku_watch_history_profile_1", "[]"],
       ["zoku_continue_profile_1", "[]"],
@@ -199,9 +199,9 @@ describe("watch-history pure domain logic", () => {
     };
 
     const removed = purgeLocalWatchedAndMediaCaches(mockStorage, "profile_1");
-    assert.equal(removed.length, 4);
-    assert.equal(store.has("zoku_watch_history_profile_1"), false);
-    assert.equal(store.has("zoku_continue_profile_1"), false);
+    assert.equal(removed.length, 2);
+    assert.equal(store.has("zoku_watch_history_profile_1"), true);
+    assert.equal(store.has("zoku_continue_profile_1"), true);
     assert.equal(store.has("zoku_tmdb_cache_/trending/movie/day"), false);
     assert.equal(store.has("zoku_anilist_cache_trending"), false);
     assert.equal(store.has("zoku_profiles_cache_user_1"), true);

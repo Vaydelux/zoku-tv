@@ -1,3 +1,4 @@
+import { profileCacheKey } from "./profile-cache-key";
 import type { MediaType } from "@/lib/media-types";
 
 export const EPISODE_COMPLETION_THRESHOLD_PERCENT = 90;
@@ -41,30 +42,22 @@ export function episodeProgressStorageKey(profileId: string): string {
   return `zoku_episode_progress_${profileId}`;
 }
 
-export function readLocalEpisodeProgress(
-  profileId: string
-): Record<string, EpisodeProgressRecord> {
-  if (typeof window === "undefined") return {};
+export function readLocalEpisodeProgress(profileId: string, uid?: string | null): Record<string, EpisodeProgressRecord> {
+  const key = profileCacheKey("episode-progress", uid, profileId);
+  if (typeof window === "undefined" || !key) return {};
   try {
-    const raw = localStorage.getItem(episodeProgressStorageKey(profileId));
+    const raw = localStorage.getItem(key);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, EpisodeProgressRecord>;
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch { return {}; }
 }
 
-export function writeLocalEpisodeProgress(
-  profileId: string,
-  records: Record<string, EpisodeProgressRecord>
-): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(episodeProgressStorageKey(profileId), JSON.stringify(records));
-  } catch {
-    // Ignore quota issues in private browsing
-  }
+export function writeLocalEpisodeProgress(profileId: string, items: Record<string, EpisodeProgressRecord>, uid?: string | null): void {
+  const key = profileCacheKey("episode-progress", uid, profileId);
+  if (typeof window === "undefined" || !key) return;
+  try { localStorage.setItem(key, JSON.stringify(items)); }
+  catch { /* optional cache */ }
 }
 
 export function upsertEpisodeProgressRecord(

@@ -765,19 +765,16 @@ export async function purgeProfileData(userId: string, profileId: string) {
       // Exact keys only: never remove a sibling profile or global settings.
       for (const key of [
         `zoku_search_history_${userId}_${profileId}`,
-        `zoku_continue_${profileId}`,
-        `zoku_watch_history_${profileId}`,
-        `zoku_episode_progress_${profileId}`,
+        profileCacheKey("continue-watching", userId, profileId)!,
+        profileCacheKey("watch-history", userId, profileId)!,
+        profileCacheKey("episode-progress", userId, profileId)!,
         profileCacheKey("collections", userId, profileId)!,
         profileCacheKey("server-config", userId, profileId)!,
         `zoku_profile_pattern_v1_${profileId}`,
         `zoku_last_search_query_v2_${profileId}`,
         selectedServerStorageKey(userId, profileId, "tmdb")!,
         selectedServerStorageKey(userId, profileId, "anime")!,
-        ...["tmdb", "anime"].flatMap(mode => [
-          `zoku_watch_history_seeded_${profileId}_${mode}`,
-          `zoku_cw_seeded_${profileId}_${mode}`,
-        ]),
+
       ]) localStorage.removeItem(key);
     } catch {
       // ignore storage errors

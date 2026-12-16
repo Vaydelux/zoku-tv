@@ -8,8 +8,7 @@ import {
   deleteDocument,
 } from "@/lib/firebase";
 import {
-  continueWatchingEntryKey,
-  getContinueWatchingItemId,
+  mergeContinueWatching,
   sanitizeContinueWatchingItems,
   writeLocalContinueWatching,
   type ContinueWatchingItem,
@@ -27,7 +26,6 @@ import {
   sanitizeWatchHistoryItems,
   upsertWatchHistoryEntry,
   watchHistoryEntryKey,
-  watchHistorySeededKey,
   writeLocalWatchHistory,
   type WatchHistoryItem,
   type WatchHistoryUpsertInput,
@@ -67,18 +65,10 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     }
 
     const profileId = profile.id;
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.removeItem(watchHistorySeededKey(profileId, "tmdb"));
-        localStorage.removeItem(watchHistorySeededKey(profileId, "anime"));
-      } catch {
-        // Ignore storage errors
-      }
-    }
 
     const colPath = `users/${user.uid}/profiles/${profileId}/watchHistory`;
     const isCurrent = captureProfileScope();
-    const localItems = readLocalWatchHistory(profileId);
+    const localItems = readLocalWatchHistory(profileId, user.uid);
     const cwItems = useContinueWatchingStore.getState().items;
 
     set({ items: mergeWatchHistory(localItems, [], cwItems) });
@@ -94,25 +84,15 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
           rawCloudItems.push(docSnap.data() as WatchHistoryItem);
         });
 
-        const { valid: cloudItems, removed: syntheticCloud } =
-          sanitizeWatchHistoryItems(rawCloudItems);
+        // Heuristic seed detection is not proof of ownership or fabrication.
+        // Never delete persisted documents during a read.
+        const { valid: cloudItems } = sanitizeWatchHistoryItems(rawCloudItems);
 
-        if (syntheticCloud.length > 0) {
-          void Promise.all(
-            syntheticCloud.map((entry) => {
-              const id = getWatchHistoryItemId(entry);
-              if (!id) return Promise.resolve();
-              const docRef = getDocRef(colPath, watchHistoryEntryKey(entry.media_type, id));
-              return deleteDocument(docRef);
-            })
-          ).catch(() => {});
-        }
-
-        const latestLocal = readLocalWatchHistory(profileId);
+        const latestLocal = readLocalWatchHistory(profileId, user.uid);
         const latestCw = useContinueWatchingStore.getState().items;
         const merged = mergeWatchHistory(latestLocal, cloudItems, latestCw);
         set({ items: merged });
-        writeLocalWatchHistory(profileId, merged);
+        writeLocalWatchHistory(profileId, merged, user.uid);
       }
     );
 
@@ -152,7 +132,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     const key = watchHistoryEntryKey(entry.media_type, itemId);
 
     set({ items: nextItems });
-    writeLocalWatchHistory(profile.id, nextItems);
+    writeLocalWatchHistory(profile.id, nextItems, user.uid);
 
     try {
       const docRef = getDocRef(`users/${user.uid}/profiles/${profile.id}/watchHistory`, key);
@@ -199,7 +179,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     const currentItems = get().items;
     const nextItems = removeWatchHistoryEntry(currentItems, media_type, id);
     set({ items: nextItems });
-    writeLocalWatchHistory(profile.id, nextItems);
+    writeLocalWatchHistory(profile.id, nextItems, user.uid);
 
     if (useContinueWatchingStore.getState().getEntry(media_type, id)) {
       void useContinueWatchingStore.getState().removeItem(media_type, id);
@@ -212,7 +192,10 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
       );
       await deleteDocument(docRef);
     } catch (e) {
-      if (isCurrent() && get().items === nextItems) set({ items: currentItems });
+      if (isCurrent() && get().items === nextItems) {
+        set({ items: currentItems });
+        writeLocalWatchHistory(profile.id, currentItems, user.uid);
+      }
       console.error("Failed to remove watch history entry", e);
     }
   },
@@ -242,9 +225,9 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
 
     set({ items: remaining });
     if (remaining.length === 0) {
-      clearLocalWatchHistory(profile.id);
+      clearLocalWatchHistory(profile.id, user.uid);
     } else {
-      writeLocalWatchHistory(profile.id, remaining);
+      writeLocalWatchHistory(profile.id, remaining, user.uid);
     }
 
     try {
@@ -302,44 +285,21 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
         rawCloudCw.push(docSnap.data() as ContinueWatchingItem);
       });
 
-      const { valid: cloudHistory, removed: removedHistory } =
-        sanitizeWatchHistoryItems(rawCloudHistory);
-      const { valid: cloudCw, removed: removedCw } =
-        sanitizeContinueWatchingItems(rawCloudCw);
-
-      if (removedHistory.length > 0 || removedCw.length > 0) {
-        void Promise.all([
-          ...removedHistory.map((entry) => {
-            const id = getWatchHistoryItemId(entry);
-            if (!id) return Promise.resolve();
-            const docRef = getDocRef(
-              `users/${user.uid}/profiles/${profile.id}/watchHistory`,
-              watchHistoryEntryKey(entry.media_type, id)
-            );
-            return deleteDocument(docRef);
-          }),
-          ...removedCw.map((entry) => {
-            const id = getContinueWatchingItemId(entry);
-            if (!id) return Promise.resolve();
-            const docRef = getDocRef(
-              `users/${user.uid}/profiles/${profile.id}/continueWatching`,
-              continueWatchingEntryKey(entry.media_type, id)
-            );
-            return deleteDocument(docRef);
-          }),
-        ]).catch(() => {});
-      }
-
-      const refreshed = mergeWatchHistory([], cloudHistory, cloudCw);
+      const { valid: cloudHistory } = sanitizeWatchHistoryItems(rawCloudHistory);
+      const { valid: cloudCw } = sanitizeContinueWatchingItems(rawCloudCw);
+      const localHistory = readLocalWatchHistory(profile.id, user.uid);
+      const localCw = useContinueWatchingStore.getState().items;
+      const mergedCw = mergeContinueWatching(localCw, cloudCw);
+      const refreshed = mergeWatchHistory(localHistory, cloudHistory, mergedCw);
       set({ items: refreshed });
-      useContinueWatchingStore.setState({ items: cloudCw });
-      writeLocalWatchHistory(profile.id, refreshed);
-      writeLocalContinueWatching(profile.id, cloudCw);
+      useContinueWatchingStore.setState({ items: mergedCw });
+      writeLocalWatchHistory(profile.id, refreshed, user.uid);
+      writeLocalContinueWatching(profile.id, mergedCw, user.uid);
     } catch (e) {
       console.error("Failed to re-sync watch history after clearing local cache", e);
     }
 
-    return { clearedKeys: Math.max(1, removedKeys.length) };
+    return { clearedKeys: removedKeys.length };
   },
 
   watchAgain: async (item) => {
@@ -358,7 +318,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
 
     const { entry, items: nextItems } = res;
     set({ items: nextItems });
-    writeLocalWatchHistory(profile.id, nextItems);
+    writeLocalWatchHistory(profile.id, nextItems, user.uid);
 
     const itemId = getWatchHistoryItemId(entry);
     const key = watchHistoryEntryKey(entry.media_type, itemId);

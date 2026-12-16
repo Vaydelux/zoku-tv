@@ -1,3 +1,4 @@
+import { profileCacheKey } from "./profile-cache-key";
 import type { ContinueWatchingDoc } from "@/lib/firestore-types";
 import type { MediaType } from "@/lib/media-types";
 import { watchlistEntryKey, getWatchlistItemId } from "@/lib/media-types";
@@ -77,42 +78,28 @@ export function sanitizeContinueWatchingItems(
   return { valid, removed };
 }
 
-export function readLocalContinueWatching(profileId: string): ContinueWatchingItem[] {
-  if (typeof window === "undefined") return [];
+export function readLocalContinueWatching(profileId: string, uid?: string | null): ContinueWatchingItem[] {
+  const key = profileCacheKey("continue-watching", uid, profileId);
+  if (typeof window === "undefined" || !key) return [];
   try {
-    const raw = localStorage.getItem(continueWatchingStorageKey(profileId));
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as ContinueWatchingItem[];
-    if (!Array.isArray(parsed)) return [];
-    const { valid, removed } = sanitizeContinueWatchingItems(parsed);
-    if (removed.length > 0) {
-      writeLocalContinueWatching(profileId, valid);
-    }
-    return valid;
-  } catch {
-    return [];
-  }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === "object") : [];
+  } catch { return []; }
 }
 
-export function writeLocalContinueWatching(profileId: string, items: ContinueWatchingItem[]) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(
-      continueWatchingStorageKey(profileId),
-      JSON.stringify(items.slice(0, MAX_CONTINUE_WATCHING_ITEMS))
-    );
-  } catch {
-    // Non-fatal when storage is blocked.
-  }
+export function writeLocalContinueWatching(profileId: string, items: ContinueWatchingItem[], uid?: string | null): void {
+  const key = profileCacheKey("continue-watching", uid, profileId);
+  if (typeof window === "undefined" || !key) return;
+  try { localStorage.setItem(key, JSON.stringify(items.slice(0, MAX_CONTINUE_WATCHING_ITEMS))); }
+  catch { /* optional cache */ }
 }
 
-export function clearLocalContinueWatching(profileId: string) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.removeItem(continueWatchingStorageKey(profileId));
-  } catch {
-    // Ignore storage failures.
-  }
+export function clearLocalContinueWatching(profileId: string, uid?: string | null): void {
+  const key = profileCacheKey("continue-watching", uid, profileId);
+  if (typeof window === "undefined" || !key) return;
+  try { localStorage.removeItem(key); } catch { /* optional cache */ }
 }
 
 export function mergeContinueWatching(

@@ -133,7 +133,7 @@ async function flushContinueWatchingRecord(
   ].slice(0, MAX_CONTINUE_WATCHING_ITEMS);
 
   set({ items: nextItems });
-  writeLocalContinueWatching(profileId, nextItems);
+  writeLocalContinueWatching(profileId, nextItems, user.uid);
 
   try {
     const docRef = getDocRef(colPath, key);
@@ -157,17 +157,9 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     }
 
     const profileId = profile.id;
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.removeItem(`zoku_cw_seeded_${profileId}_tmdb`);
-        localStorage.removeItem(`zoku_cw_seeded_${profileId}_anime`);
-      } catch {
-        // Ignore storage errors
-      }
-    }
 
     const colPath = `users/${user.uid}/profiles/${profileId}/continueWatching`;
-    const localItems = readLocalContinueWatching(profileId);
+    const localItems = readLocalContinueWatching(profileId, user.uid);
     const isCurrent = captureProfileScope();
     set({ items: localItems });
     let mergedOnInit = false;
@@ -175,7 +167,7 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     const mergeLocalIntoCloud = async (cloudItems: ContinueWatchingItem[]) => {
       if (!isCurrent() || mergedOnInit || localItems.length === 0) return;
       mergedOnInit = true;
-      const merged = mergeContinueWatching(readLocalContinueWatching(profileId), cloudItems);
+      const merged = mergeContinueWatching(readLocalContinueWatching(profileId, user.uid), cloudItems);
       set({ items: merged });
       try {
         await Promise.all(
@@ -204,25 +196,15 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
           rawCloudItems.push(docSnap.data() as ContinueWatchingItem);
         });
 
-        const { valid: cloudItems, removed: syntheticCloud } =
-          sanitizeContinueWatchingItems(rawCloudItems);
-
-        if (syntheticCloud.length > 0) {
-          void Promise.all(
-            syntheticCloud.map((entry) => {
-              const id = getContinueWatchingItemId(entry);
-              if (!id) return Promise.resolve();
-              const docRef = getDocRef(colPath, continueWatchingEntryKey(entry.media_type, id));
-              return deleteDocument(docRef);
-            })
-          ).catch(() => {});
-        }
+        // Heuristic seed detection is not proof of ownership or fabrication.
+        // Never delete persisted documents during a read.
+        const { valid: cloudItems } = sanitizeContinueWatchingItems(rawCloudItems);
 
         if (localItems.length > 0 && !mergedOnInit) {
           void mergeLocalIntoCloud(cloudItems);
         } else {
           set({ items: cloudItems });
-          writeLocalContinueWatching(profileId, cloudItems);
+          writeLocalContinueWatching(profileId, cloudItems, user.uid);
         }
       }
     );
@@ -276,7 +258,7 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
       (item) => !(item.media_type === media_type && getContinueWatchingItemId(item) === id)
     );
     set({ items: nextItems });
-    writeLocalContinueWatching(profile.id, nextItems);
+    writeLocalContinueWatching(profile.id, nextItems, user.uid);
 
     try {
       const docRef = getDocRef(
@@ -285,7 +267,10 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
       );
       await deleteDocument(docRef);
     } catch (e) {
-      if (isCurrent() && get().items === nextItems) set({ items: currentItems });
+      if (isCurrent() && get().items === nextItems) {
+        set({ items: currentItems });
+        writeLocalContinueWatching(profile.id, currentItems, user.uid);
+      }
       console.error("Failed to remove continue watching entry", e);
     }
   },
@@ -315,9 +300,9 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
 
     set({ items: remaining });
     if (remaining.length === 0) {
-      clearLocalContinueWatching(profile.id);
+      clearLocalContinueWatching(profile.id, user.uid);
     } else {
-      writeLocalContinueWatching(profile.id, remaining);
+      writeLocalContinueWatching(profile.id, remaining, user.uid);
     }
 
     try {

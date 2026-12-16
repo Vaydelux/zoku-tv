@@ -238,7 +238,7 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
     set({ collections: result.collections });
     writeLocalCollections(result.collections, profileId, session.user.uid);
     useWatchHistoryStore.setState({ items: result.watchHistory });
-    writeLocalWatchHistory(profileId, result.watchHistory);
+    writeLocalWatchHistory(profileId, result.watchHistory, session.user.uid);
     return { ok: true, summary: result.summary };
   },
 }));
