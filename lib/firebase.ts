@@ -4,6 +4,7 @@ import { selectedServerStorageKey } from "./playback-preferences";
 import { profileCacheKey } from "./profile-cache-key";
 import type { BackupWatchlistItem, CustomCollection } from "./custom-collections";
 import type { WatchHistoryItem } from "./watch-history";
+import { shouldWriteEpisodeProgress, type EpisodeProgressRecord } from "./episode-progress";
 import {
   getAuth,
   signInWithEmailAndPassword,
@@ -31,6 +32,7 @@ import {
   getDocs,
   getDocsFromServer,
   writeBatch,
+  runTransaction,
   type Firestore,
 } from "firebase/firestore";
 
@@ -659,6 +661,28 @@ export async function commitLibraryBackup(
       try { triggerDbChange(path); } catch (error) { console.warn("Library notification failed", error); }
     }
   }
+}
+
+/** Compare inside the transaction, not against the client's possibly stale snapshot.
+ * Scope is checked again on transaction retries. Client clock skew remains a limitation.
+ */
+export async function saveEpisodeProgressIfNewer(docRef: any, record: EpisodeProgressRecord, isCurrent: () => boolean): Promise<boolean> {
+  if (!isCurrent() || !shouldWriteEpisodeProgress(record, null)) return false;
+  if (realDb) {
+    return runTransaction(realDb, async transaction => {
+      if (!isCurrent()) return false;
+      const snapshot = await transaction.get(docRef);
+      if (!isCurrent() || !shouldWriteEpisodeProgress(record, snapshot.data())) return false;
+      transaction.set(docRef, record, { merge: true });
+      return true;
+    });
+  }
+  const dbData = getLocalDb();
+  if (!isCurrent() || !shouldWriteEpisodeProgress(record, dbData[docRef.path])) return false;
+  dbData[docRef.path] = { ...dbData[docRef.path], ...record };
+  setLocalDb(dbData);
+  triggerDbChange(docRef.path);
+  return true;
 }
 
 export async function setDocument(docRef: any, data: any) {

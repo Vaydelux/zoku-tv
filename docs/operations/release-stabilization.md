@@ -29,3 +29,7 @@ The current runtime has Node v22.16.0 and cannot resolve github.com or registry.
 ## Release decision
 
 Production operational, stabilization qualified for the observed public checks, not fully accepted or security-certified. Keep main as the sole development branch, retain prior known-good deployment, do not introduce speculative changes or paid tooling. Reopen source only for reproducible release-blocking defects. Use docs/operations/remaining-hardening.md for recovery and acceptance, with destructive tests only on disposable profiles.
+
+## Subsequent synchronization candidate
+
+The episode-progress conflict guard is a new application candidate after this checkpoint, not a certification of all multi-device behavior. Validate normal progress, completion, reset and older-event rejection on a disposable profile. A failed offline transaction retains account-qualified local data; cloud retry is not guaranteed. Prior known-good application remains the fallback until the candidate is qualified.

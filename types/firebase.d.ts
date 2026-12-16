@@ -123,6 +123,11 @@ declare module "firebase/firestore" {
     commit(): Promise<void>;
   }
   export function writeBatch(firestore: Firestore): WriteBatch;
+  export interface Transaction {
+    get<T = any>(reference: DocumentReference<T>): Promise<DocumentSnapshot<T>>;
+    set<T = any>(reference: DocumentReference<T>, data: T, options?: { merge?: boolean }): Transaction;
+  }
+  export function runTransaction<T>(firestore: Firestore, updateFunction: (transaction: Transaction) => Promise<T>): Promise<T>;
   export function onSnapshot<T = any>(
     reference: DocumentReference<T> | CollectionReference<T> | Query<T>,
     onNext: (snapshot: any) => void,

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import {
-  setDocument,
+  saveEpisodeProgressIfNewer,
   getCollectionRef,
   getDocRef,
   listenToCollection,
@@ -16,7 +16,14 @@ import {
   type EpisodeProgressUpsertInput,
 } from "@/lib/episode-progress";
 import { useSessionStore } from "./session.store";
-import { captureProfileScope } from "./profile-scope";
+import { captureProfileScope, profileScopeKey } from "./profile-scope";
+import { createProgressWriteWindow } from "@/lib/progress-write-window";
+import { RECORD_DEBOUNCE_MS } from "@/lib/continue-watching";
+
+const episodeWrites = createProgressWriteWindow<EpisodeProgressRecord>(RECORD_DEBOUNCE_MS);
+useSessionStore.subscribe((next, previous) => {
+  if (profileScopeKey(next) !== profileScopeKey(previous)) episodeWrites.clear();
+});
 
 export interface EpisodeProgressState {
   records: Record<string, EpisodeProgressRecord>;
@@ -105,21 +112,29 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
+    const isCurrent = captureProfileScope();
+    if (!isCurrent()) return;
     const res = upsertEpisodeProgressRecord(get().records, input);
     if (!res) return;
 
     const { key, record, records } = res;
+    const wasCompleted = get().records[key]?.completed === true;
     set({ records });
     writeLocalEpisodeProgress(profile.id, records, user.uid);
 
-    try {
-      const docRef = getDocRef(
-        `users/${user.uid}/profiles/${profile.id}/episodeProgress`,
-        key
-      );
-      await setDocument(docRef, record);
-    } catch (e) {
-      console.error("Failed to persist episode progress", e);
+    const docRef = getDocRef(`users/${user.uid}/profiles/${profile.id}/episodeProgress`, key);
+    const save = async (value: EpisodeProgressRecord) => {
+      if (!isCurrent()) return;
+      try { await saveEpisodeProgressIfNewer(docRef, value, isCurrent); }
+      catch (e) { console.error("Failed to persist episode progress; local cache retained", e); }
+    };
+    // Terminal/reset events are immediate; ordinary progress shares a bounded write window.
+    if ((record.completed && !wasCompleted) || (record.progress_percent === 0 && input.completed === false)) {
+      episodeWrites.drop(key);
+      await save(record);
+    } else {
+      episodeWrites.push(key, record, value => void save(value), (old, next) =>
+        Date.parse(next.updated_at) >= Date.parse(old.updated_at) ? next : old);
     }
   },
 
@@ -129,7 +144,10 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
+    const isCurrent = captureProfileScope();
+    if (!isCurrent()) return;
     const res = resetEpisodeProgressRecord(get().records, media_type, id, season, episode);
+    episodeWrites.drop(res.key);
     set({ records: res.records });
     writeLocalEpisodeProgress(profile.id, res.records, user.uid);
 
@@ -138,7 +156,7 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
         `users/${user.uid}/profiles/${profile.id}/episodeProgress`,
         res.key
       );
-      await setDocument(docRef, res.record);
+      await saveEpisodeProgressIfNewer(docRef, res.record, isCurrent);
     } catch (e) {
       console.error("Failed to reset episode progress", e);
     }

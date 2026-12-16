@@ -5,6 +5,7 @@ import {
   upsertEpisodeProgressRecord,
   resetEpisodeProgressRecord,
   mergeEpisodeProgress,
+  shouldWriteEpisodeProgress,
   type EpisodeProgressRecord,
 } from "./episode-progress";
 
@@ -139,4 +140,18 @@ describe("episode-progress pure domain logic", () => {
     assert.equal(merged["tv_100_s1_e2"].progress_percent, 75);
     assert.equal(merged["tv_100_s1_e2"].completed, false);
   });
+});
+
+it("rejects older or equal episode writes and permits newer resets", () => {
+  const stored = { updated_at: "2026-12-17T10:00:00.000Z" };
+  assert.equal(shouldWriteEpisodeProgress({ updated_at: "2026-12-17T09:59:59.000Z" }, stored), false);
+  assert.equal(shouldWriteEpisodeProgress(stored, stored), false);
+  assert.equal(shouldWriteEpisodeProgress({ updated_at: "2026-12-17T10:00:01.000Z" }, stored), true);
+  assert.equal(shouldWriteEpisodeProgress({ updated_at: "invalid" }, null), false);
+  assert.equal(shouldWriteEpisodeProgress(stored, null), true);
+});
+it("rejects malformed episode measurements before persistence", () => {
+  const input = { media_type: "tv" as const, tmdbId: 100, season: 1, episode: 1 };
+  for (const progress_percent of [NaN, Infinity, -1]) assert.equal(upsertEpisodeProgressRecord({}, { ...input, progress_percent }), null);
+  assert.equal(upsertEpisodeProgressRecord({}, { ...input, episode: 0 }), null);
 });

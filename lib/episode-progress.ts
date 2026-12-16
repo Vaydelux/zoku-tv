@@ -60,6 +60,15 @@ export function writeLocalEpisodeProgress(profileId: string, items: Record<strin
   catch { /* optional cache */ }
 }
 
+/** Last observed event wins; on equal timestamps the stored value wins. */
+export function shouldWriteEpisodeProgress(incoming: Pick<EpisodeProgressRecord, "updated_at">, stored: { updated_at?: unknown } | null | undefined): boolean {
+  const next = Date.parse(incoming.updated_at);
+  if (!Number.isFinite(next)) return false;
+  if (!stored) return true;
+  const previous = typeof stored.updated_at === "string" ? Date.parse(stored.updated_at) : NaN;
+  return !Number.isFinite(previous) || next > previous;
+}
+
 export function upsertEpisodeProgressRecord(
   existingRecords: Record<string, EpisodeProgressRecord>,
   input: EpisodeProgressUpsertInput,
@@ -70,7 +79,13 @@ export function upsertEpisodeProgressRecord(
   records: Record<string, EpisodeProgressRecord>;
 } | null {
   const id = input.media_type === "anime" ? input.anilistId : input.tmdbId;
-  if (!id) return null;
+  if (!id || !Number.isSafeInteger(id) || id <= 0 ||
+      !Number.isSafeInteger(input.season) || input.season < 1 ||
+      !Number.isSafeInteger(input.episode) || input.episode < 1) return null;
+  for (const value of [input.progress_percent, input.current_time_sec, input.duration_sec]) {
+    if (value != null && (!Number.isFinite(value) || value < 0)) return null;
+  }
+  if (!Number.isFinite(Date.parse(input.updated_at ?? nowIso))) return null;
 
   const key = episodeProgressKey(input.media_type, id, input.season, input.episode);
   const previous = existingRecords[key];
@@ -156,7 +171,7 @@ export function mergeEpisodeProgress(
 
   for (const entry of cloud) {
     const id = entry.media_type === "anime" ? entry.anilistId : entry.tmdbId;
-    if (!id) continue;
+    if (!id || !Number.isFinite(Date.parse(entry.updated_at))) continue;
     const key = episodeProgressKey(entry.media_type, id, entry.season, entry.episode);
     const existing = merged[key];
 
