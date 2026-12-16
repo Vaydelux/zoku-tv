@@ -1,0 +1,1266 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "defaultTmdbIds": [
+    "cinesrc",
+    "vidsrc",
+    "vidfast",
+    "vidlink",
+    "embed-su",
+    "autoembed",
+    "cinezo",
+    "fmov",
+    "cinetaro",
+    "vidy",
+    "stellar"
+  ],
+  "defaultAnimeIds": [
+    "embed-heaven",
+    "filmu",
+    "fmov",
+    "cinetaro",
+    "vidy",
+    "anisrc",
+    "anthra",
+    "tryembed",
+    "xxiku",
+    "zoryvax"
+  ],
+  "fallback": {
+    "maxAttempts": 3,
+    "connectionTimeoutMs": 12000
+  },
+  "tmdb": [
+    {
+      "id": "111movies",
+      "name": "111Movies",
+      "domains": [
+        "111movies.net"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://111movies.net/movie/{id}",
+      "tvTemplate": "https://111movies.net/tv/{id}/{season}/{episode}",
+      "docs": "https://111movies.net/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "1embed",
+      "name": "1Embed",
+      "domains": [
+        "1embed.cc"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://1embed.cc/embed/movie/{id}",
+      "tvTemplate": "https://1embed.cc/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://1embed.cc/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "2embed",
+      "name": "2Embed",
+      "domains": [
+        "www.2embed.cc",
+        "www.2embed.skin",
+        "2embed.stream",
+        "2embed.skin"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://www.2embed.cc/embed/{id}",
+      "tvTemplate": "https://www.2embed.cc/embedtv/{id}?s={season}&e={episode}",
+      "docs": "https://www.2embed.cc/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "autoembed",
+      "name": "AutoEmbed",
+      "domains": [
+        "player.autoembed.app",
+        "autoembed.app"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://player.autoembed.app/embed/movie/{id}",
+      "tvTemplate": "https://player.autoembed.app/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://autoembed.app/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "cinemaos",
+      "name": "CinemaOS",
+      "domains": [
+        "cinemaos.tech"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://cinemaos.tech/player/{tmdbId}",
+      "tvTemplate": "https://cinemaos.tech/player/{tmdbId}/{season}/{episode}",
+      "docs": "https://cinemaos.tech/embed",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "cinesrc",
+      "name": "CineSrc",
+      "domains": [
+        "cinesrc.st"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://cinesrc.st/embed/movie/{tmdbId}",
+      "tvTemplate": "https://cinesrc.st/embed/tv/{tmdbId}?s={season}&e={episode}",
+      "docs": "https://cinesrc.st/",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "icefy",
+      "name": "Icefy",
+      "domains": [
+        "embed.icefy.top"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://embed.icefy.top/movie/{id}",
+      "tvTemplate": "https://embed.icefy.top/tv/{id}/{season}/{episode}",
+      "docs": "https://embed.icefy.top/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "mapple",
+      "name": "MappleTV",
+      "domains": [
+        "mapple.fun",
+        "mappletv.uk",
+        "mapple.uk"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://mapple.fun/watch/movie/{tmdbId}",
+      "tvTemplate": "https://mapple.fun/watch/tv/{tmdbId}-{season}-{episode}",
+      "docs": "https://mappletv.uk/",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "nontongo",
+      "name": "NontonGo",
+      "domains": [
+        "nontongo.win"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://nontongo.win/embed/movie/{id}",
+      "tvTemplate": "https://nontongo.win/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://nontongo.win/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "nxsha",
+      "name": "Nxsha",
+      "domains": [
+        "web.nxsha.app"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://web.nxsha.app/embed/movie/{id}",
+      "tvTemplate": "https://web.nxsha.app/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://web.nxsha.app/embed",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "peachify",
+      "name": "Peachify",
+      "domains": [
+        "peachify.top"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://peachify.top/embed/movie/{id}",
+      "tvTemplate": "https://peachify.top/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://peachify.top/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": true
+    },
+    {
+      "id": "primesrc",
+      "name": "PrimeSrc",
+      "domains": [
+        "primesrc.me"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://primesrc.me/embed/movie?tmdb={tmdbId}",
+      "tvTemplate": "https://primesrc.me/embed/tv?tmdb={tmdbId}&season={season}&episode={episode}",
+      "docs": "https://primesrc.me/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": true
+    },
+    {
+      "id": "smashystream",
+      "name": "SmashyStream",
+      "domains": [
+        "player.smashystream.com",
+        "player.smashy.stream"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://player.smashystream.com/movie/{id}",
+      "tvTemplate": "https://player.smashystream.com/tv/{id}?s={season}&e={episode}",
+      "docs": "https://player.smashystream.com/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "streamvault",
+      "name": "StreamVault",
+      "domains": [
+        "streamvaultsrc.click"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://streamvaultsrc.click/embed/movie/{id}",
+      "tvTemplate": "https://streamvaultsrc.click/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://streamvaultsrc.click/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "superembed",
+      "name": "SuperEmbed",
+      "domains": [
+        "multiembed.mov",
+        "www.superembed.stream"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://multiembed.mov/?video_id={id}&tmdb=1",
+      "tvTemplate": "https://multiembed.mov/?video_id={id}&tmdb=1&s={season}&e={episode}",
+      "docs": "https://www.superembed.stream/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "thisiscinema",
+      "name": "ThisIsCinema",
+      "domains": [
+        "thisiscinema.pages.dev"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://thisiscinema.pages.dev/embed/movie/{id}",
+      "tvTemplate": "https://thisiscinema.pages.dev/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://thisiscinema.pages.dev/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidapi",
+      "name": "VidAPI",
+      "domains": [
+        "vidapi.xyz",
+        "vidapi.ru"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidapi.xyz/embed/movie/{id}",
+      "tvTemplate": "https://vidapi.xyz/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://vidapi.xyz/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidfast",
+      "name": "VidFast",
+      "domains": [
+        "player.vidfast.vc",
+        "vidfast.vc"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://player.vidfast.vc/movie/{id}",
+      "tvTemplate": "https://player.vidfast.vc/tv/{id}/{season}/{episode}",
+      "docs": "https://vidfast.vc/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {
+        "autoPlay": "true"
+      },
+      "fallbackRoutes": [
+        {
+          "movieTemplate": "https://vidfast.vc/movie/{id}",
+          "tvTemplate": "https://vidfast.vc/tv/{id}/{season}/{episode}"
+        }
+      ],
+      "startAt": true
+    },
+    {
+      "id": "vidjoy",
+      "name": "VidJoy",
+      "domains": [
+        "vidjoy.pro"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidjoy.pro/embed/movie/{tmdbId}",
+      "tvTemplate": "https://vidjoy.pro/embed/tv/{tmdbId}/{season}/{episode}",
+      "docs": "https://vidjoy.pro/embed/doc",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidking",
+      "name": "VidKing",
+      "domains": [
+        "www.vidking.net",
+        "vidking.net"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://www.vidking.net/embed/movie/{id}",
+      "tvTemplate": "https://www.vidking.net/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://www.vidking.net/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidlink",
+      "name": "VidLink",
+      "domains": [
+        "vidlink.pro"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidlink.pro/movie/{tmdbId}",
+      "tvTemplate": "https://vidlink.pro/tv/{tmdbId}/{season}/{episode}",
+      "docs": "https://vidlink.pro/",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidplays",
+      "name": "VidPlays",
+      "domains": [
+        "vidplays.fun"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidplays.fun/embed/movie/{tmdbId}",
+      "tvTemplate": "https://vidplays.fun/embed/tv/{tmdbId}/{season}/{episode}",
+      "docs": "https://vidplays.fun/",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidrock",
+      "name": "VidRock",
+      "domains": [
+        "vidrock.net"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidrock.net/movie/{id}",
+      "tvTemplate": "https://vidrock.net/tv/{id}/{season}/{episode}",
+      "docs": "https://vidrock.net/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidsrc",
+      "name": "VidSrc",
+      "domains": [
+        "vidsrc.sh",
+        "vidsrc2.ru",
+        "vidsrc.ir"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidsrc.sh/embed/movie/{id}",
+      "tvTemplate": "https://vidsrc.sh/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://vidsrc.sh/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "fallbackRoutes": [
+        {
+          "movieTemplate": "https://vidsrc2.ru/embed/movie/{id}",
+          "tvTemplate": "https://vidsrc2.ru/embed/tv/{id}/{season}/{episode}"
+        },
+        {
+          "movieTemplate": "https://vidsrc.ir/embed/movie/{id}",
+          "tvTemplate": "https://vidsrc.ir/embed/tv/{id}/{season}/{episode}"
+        }
+      ],
+      "startAt": false
+    },
+    {
+      "id": "vidsrc-embed",
+      "name": "VidSrc Embed",
+      "domains": [
+        "vidsrc-embed.ru"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidsrc-embed.ru/embed/movie?tmdb={tmdbId}",
+      "tvTemplate": "https://vidsrc-embed.ru/embed/tv?tmdb={tmdbId}&season={season}&episode={episode}",
+      "docs": "https://vidsrc-embed.ru/",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidsync",
+      "name": "VidSync",
+      "domains": [
+        "vidsync.xyz"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidsync.xyz/embed/movie/{id}",
+      "tvTemplate": "https://vidsync.xyz/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://vidsync.xyz/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidup",
+      "name": "VidUp",
+      "domains": [
+        "vidup.to"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidup.to/embed/{id}",
+      "tvTemplate": "https://vidup.to/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://vidup.to/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidzee",
+      "name": "VidZee",
+      "domains": [
+        "player.vidzee.wtf",
+        "vidzee.wtf"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://player.vidzee.wtf/embed/movie/{tmdbId}",
+      "tvTemplate": "https://player.vidzee.wtf/embed/tv/{tmdbId}/{season}/{episode}",
+      "docs": "https://vidzee.wtf/",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidzen",
+      "name": "VidZen",
+      "domains": [
+        "vidzen.fun"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidzen.fun/movie/{tmdbId}",
+      "tvTemplate": "https://vidzen.fun/tv/{tmdbId}/{season}/{episode}",
+      "docs": "https://vidzen.fun/",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidcore",
+      "name": "VidCore",
+      "domains": [
+        "vidcore.net",
+        "vidcore.io"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidcore.net/embed/movie/{id}",
+      "tvTemplate": "https://vidcore.net/embed/tv/{id}/{season}/{episode}",
+      "docs": "https://vidcore.io/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vixsrc",
+      "name": "VixSrc",
+      "domains": [
+        "vixsrc.to"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vixsrc.to/movie/{id}",
+      "tvTemplate": "https://vixsrc.to/tv/{id}/{season}/{episode}",
+      "docs": "https://vixsrc.to/",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vsembed",
+      "name": "VSEmbed",
+      "domains": [
+        "vsembed.ru"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vsembed.ru/embed/movie?tmdb={tmdbId}",
+      "tvTemplate": "https://vsembed.ru/embed/tv?tmdb={tmdbId}&season={season}&episode={episode}",
+      "docs": "https://vsembed.ru/",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "embed-su",
+      "name": "Embed SU (High Quality)",
+      "domains": [
+        "embed.filmu.in"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://embed.filmu.in/movie/{tmdbId}",
+      "tvTemplate": "https://embed.filmu.in/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "testedOnAndroidTV": true,
+      "startAt": false
+    },
+    {
+      "id": "anthra",
+      "name": "Anthra",
+      "domains": [
+        "player.anthra.to"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://player.anthra.to/movie/{tmdbId}",
+      "tvTemplate": "https://player.anthra.to/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "color": "F0F1F3",
+        "autoplay": "1"
+      },
+      "startAt": false
+    },
+    {
+      "id": "streamflix",
+      "name": "StreamFlix",
+      "domains": [
+        "embed.streamflix.one"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://embed.streamflix.one/embed/movie/{tmdbId}",
+      "tvTemplate": "https://embed.streamflix.one/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidcine",
+      "name": "VidCine",
+      "domains": [
+        "player.vidcine.net"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://player.vidcine.net/embed/movie/{tmdbId}",
+      "tvTemplate": "https://player.vidcine.net/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "vidgold",
+      "name": "VidGold",
+      "domains": [
+        "player.vidgold.net"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://player.vidgold.net/embed/movie/{tmdbId}",
+      "tvTemplate": "https://player.vidgold.net/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "zoryvax",
+      "name": "ZoryvaX",
+      "domains": [
+        "zoryva.me"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://zoryva.me/embed/movie/{tmdbId}",
+      "tvTemplate": "https://zoryva.me/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "color": "#ff0a43"
+      },
+      "startAt": true,
+      "maxStartAt": 86400
+    },
+    {
+      "id": "ovidads",
+      "name": "OVIDADS",
+      "domains": [
+        "0vidads.top"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://0vidads.top/embed/movie/{tmdbId}",
+      "tvTemplate": "https://0vidads.top/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "branding": "bousy",
+        "server": "orion",
+        "subtitle": "English",
+        "color": "FF0000",
+        "loading": "2",
+        "back": "true"
+      },
+      "startAt": false
+    },
+    {
+      "id": "atlantic",
+      "name": "Atlantic",
+      "domains": [
+        "atlantic.st"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://atlantic.st/embed/movie/{tmdbId}",
+      "tvTemplate": "https://atlantic.st/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "cinetaro",
+      "name": "Cinetaro",
+      "domains": [
+        "cinextream.cc"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://cinextream.cc/api/embed/movie/{tmdbId}",
+      "tvTemplate": "https://cinextream.cc/api/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "color": "e91e63"
+      },
+      "startAt": false
+    },
+    {
+      "id": "cinezo",
+      "name": "Cinezo",
+      "domains": [
+        "player.cinezo.live"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://player.cinezo.live/embed/movie/{tmdbId}",
+      "tvTemplate": "https://player.cinezo.live/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "autoplay": "true",
+        "poster": "true",
+        "chromecast": "false",
+        "servericon": "true",
+        "setting": "true",
+        "pip": "false",
+        "download": "false",
+        "font": "Roboto",
+        "fontcolor": "6f63ff",
+        "fontsize": "20",
+        "opacity": "0.5",
+        "primarycolor": "e8b86d",
+        "secondarycolor": "0a0a12",
+        "iconcolor": "ffffff"
+      },
+      "startAt": false
+    },
+    {
+      "id": "fmov",
+      "name": "FMOV",
+      "domains": [
+        "fmov.my"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://fmov.my/embed/movie/{tmdbId}",
+      "tvTemplate": "https://fmov.my/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {},
+      "startAt": false
+    },
+    {
+      "id": "framextv",
+      "name": "FrameXTV",
+      "domains": [
+        "framextv.fun",
+        "framextv.xyz"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://framextv.fun/embed/{tmdbId}",
+      "tvTemplate": "https://framextv.fun/embed/{tmdbId}/{season}/{episode}",
+      "docs": "https://framextv.fun/api",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "autoplay": "1",
+        "muted": "0"
+      },
+      "startAt": false
+    },
+    {
+      "id": "stellar",
+      "name": "Stellar",
+      "domains": [
+        "stellar.rip"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://stellar.rip/en/watch/embed/movie/{tmdbId}",
+      "tvTemplate": "https://stellar.rip/en/watch/embed/tv/{tmdbId}-{season}-{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "theme": "9B8CFF",
+        "title": "true",
+        "poster": "true",
+        "autoPlay": "false",
+        "startAt": "0",
+        "nextButton": "true",
+        "autoNext": "false"
+      },
+      "startAt": false
+    },
+    {
+      "id": "velarium",
+      "name": "Velarium",
+      "domains": [
+        "velarium.cc"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://velarium.cc/en/watch/movie/{tmdbId}",
+      "tvTemplate": "https://velarium.cc/en/watch/tv/{tmdbId}-{season}-{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "autoPlay": "false",
+        "theme": "A8E6CF",
+        "title": "true",
+        "poster": "true",
+        "startAt": "0",
+        "nextButton": "true",
+        "autoNext": "false",
+        "autoSkipIntro": "false",
+        "autoSkipOutro": "false"
+      },
+      "startAt": false
+    },
+    {
+      "id": "viduki-1",
+      "name": "Viduki (Multi Server)",
+      "domains": [
+        "viduki.net"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://viduki.net/1/movie/{id}",
+      "tvTemplate": "https://viduki.net/1/tv/{id}/{season}/{episode}",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {
+        "color": "DC2626"
+      },
+      "startAt": false
+    },
+    {
+      "id": "viduki-2",
+      "name": "Viduki (Multi Language)",
+      "domains": [
+        "viduki.net"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://viduki.net/2/movie/{id}",
+      "tvTemplate": "https://viduki.net/2/tv/{id}/{season}/{episode}",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {
+        "color": "DC2626"
+      },
+      "startAt": false
+    },
+    {
+      "id": "viduki-3",
+      "name": "Viduki (Multi Embeds)",
+      "domains": [
+        "viduki.net"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://viduki.net/3/movie/{id}",
+      "tvTemplate": "https://viduki.net/3/tv/{id}/{season}/{episode}",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {
+        "color": "DC2626"
+      },
+      "startAt": false
+    },
+    {
+      "id": "viduki-4",
+      "name": "Viduki (Premium)",
+      "domains": [
+        "viduki.net"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://viduki.net/4/movie/{id}",
+      "tvTemplate": "https://viduki.net/4/tv/{id}/{season}/{episode}",
+      "idTypes": [
+        "tmdb",
+        "imdb"
+      ],
+      "defaultParams": {
+        "color": "DC2626"
+      },
+      "startAt": false
+    },
+    {
+      "id": "vidy",
+      "name": "Vidy",
+      "domains": [
+        "vidy.st"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "movieTemplate": "https://vidy.st/movie/{tmdbId}",
+      "tvTemplate": "https://vidy.st/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "defaultParams": {
+        "color": "DC2626"
+      },
+      "startAt": false
+    },
+    {
+      "id": "xxiku",
+      "name": "XXIKU",
+      "domains": [
+        "player.xxiku.com"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "defaultParams": {},
+      "movieTemplate": "https://player.xxiku.com/embed/movie/{tmdbId}",
+      "tvTemplate": "https://player.xxiku.com/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "startAt": false
+    },
+    {
+      "id": "embed-heaven",
+      "name": "EmbedHeaven",
+      "domains": [
+        "player.embedheaven.st"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "defaultParams": {},
+      "movieTemplate": "https://player.embedheaven.st/movie/{tmdbId}",
+      "tvTemplate": "https://player.embedheaven.st/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "startAt": false
+    },
+    {
+      "id": "wfs",
+      "name": "WatchFreeStreams",
+      "domains": [
+        "embed.wfs.lol"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "defaultParams": {},
+      "movieTemplate": "https://embed.wfs.lol/embed/movie/{tmdbId}",
+      "tvTemplate": "https://embed.wfs.lol/embed/tv/{tmdbId}/{season}/{episode}",
+      "idTypes": [
+        "tmdb"
+      ],
+      "startAt": false
+    }
+  ],
+  "anime": [
+    {
+      "id": "filmu",
+      "name": "Filmu",
+      "domains": [
+        "embed.filmu.in"
+      ],
+      "category": "default",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "template": "https://embed.filmu.in/anime/{anilistId}/{season}/{episode}",
+      "defaultParams": {}
+    },
+    {
+      "id": "cinezo",
+      "name": "Cinezo",
+      "domains": [
+        "player.cinezo.live"
+      ],
+      "category": "new",
+      "enabled": false,
+      "distributionStatus": "unverified",
+      "template": "https://player.cinezo.live/embed/anime/{anilistId}",
+      "defaultParams": {
+        "autoplay": "true",
+        "poster": "true",
+        "chromecast": "true",
+        "servericon": "true",
+        "setting": "true",
+        "pip": "true",
+        "download": "true",
+        "font": "Roboto",
+        "fontcolor": "6f63ff",
+        "fontsize": "20",
+        "opacity": "0.5",
+        "primarycolor": "e8b86d",
+        "secondarycolor": "0a0a12",
+        "iconcolor": "ffffff"
+      }
+    },
+    {
+      "id": "fmov",
+      "name": "FMOV",
+      "domains": [
+        "fmov.my"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "template": "https://fmov.my/embed/anime/{anilistId}/{season}/{episode}",
+      "defaultParams": {}
+    },
+    {
+      "id": "cinetaro",
+      "name": "Cinetaro",
+      "domains": [
+        "cinextream.cc"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "template": "https://cinextream.cc/api/embed/anime/sub/{anilistId}/{episode}",
+      "defaultParams": {
+        "color": "e91e63"
+      }
+    },
+    {
+      "id": "vidy",
+      "name": "Vidy",
+      "domains": [
+        "vidy.st"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "template": "https://vidy.st/anime/{anilistId}/{episode}",
+      "defaultParams": {
+        "color": "DC2626"
+      }
+    },
+    {
+      "id": "anisrc",
+      "name": "AniSrc",
+      "domains": [
+        "anisrc.ru"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "template": "https://anisrc.ru/embed/anime/{anilistId}/{episode}",
+      "defaultParams": {}
+    },
+    {
+      "id": "anthra",
+      "name": "Anthra",
+      "domains": [
+        "player.anthra.to"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "template": "https://player.anthra.to/anime/{anilistId}/{episode}",
+      "defaultParams": {
+        "color": "F0F1F3",
+        "autoplay": "1"
+      }
+    },
+    {
+      "id": "tryembed",
+      "name": "TryEmbed",
+      "domains": [
+        "tryembed.us.cc"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "template": "https://tryembed.us.cc/embed/anime/{anilistId}/{episode}/sub",
+      "defaultParams": {}
+    },
+    {
+      "id": "xxiku",
+      "name": "XXIKU",
+      "domains": [
+        "player.xxiku.com"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "defaultParams": {},
+      "template": "https://player.xxiku.com/embed/anime/{anilistId}/{episode}"
+    },
+    {
+      "id": "embed-heaven",
+      "name": "EmbedHeaven",
+      "domains": [
+        "player.embedheaven.st"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "defaultParams": {},
+      "template": "https://player.embedheaven.st/anime/{anilistId}/{episode}"
+    },
+    {
+      "id": "zoryvax",
+      "name": "ZoryvaX",
+      "domains": [
+        "zoryva.me"
+      ],
+      "category": "new",
+      "enabled": true,
+      "distributionStatus": "unverified",
+      "template": "https://zoryva.me/embed/anime/{anilistId}/{season}/{episode}",
+      "defaultParams": {
+        "color": "#ff0a43"
+      }
+    }
+  ]
+}

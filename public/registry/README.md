@@ -1,0 +1,3 @@
+# Shared provider registry
+
+Edit `providers.json`, increment its integer version and commit to main. Zoku consumes this file at build time; Android consumers can fetch the deployed HTTPS path. Never include credentials, scripts, or tokens. `enabled` is configuration availability, not proof of licensing; existing external records are unverified. Use only authorized content. Disabled Cinezo anime lacks an episode selector. Existing preferences can override default selection/order. Runtime validation rejects malformed routes. The public HTTPS origin is the distribution trust boundary; no independent signing key is configured.

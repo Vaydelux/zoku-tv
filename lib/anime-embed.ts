@@ -1,3 +1,4 @@
+import { PROVIDER_REGISTRY } from "./provider-registry";
 export type AnimeEmbedServerCategory = "default" | "new";
 
 export interface AnimeEmbedServer {
@@ -11,96 +12,11 @@ export interface AnimeEmbedServer {
   docs?: string;
 }
 
-const CINEZO_PLAYER_PARAMS: Record<string, string> = {
-  autoplay: "true",
-  poster: "true",
-  chromecast: "true",
-  servericon: "true",
-  setting: "true",
-  pip: "true",
-  download: "true",
-  font: "Roboto",
-  fontcolor: "6f63ff",
-  fontsize: "20",
-  opacity: "0.5",
-  primarycolor: "e8b86d",
-  secondarycolor: "0a0a12",
-  iconcolor: "ffffff",
-};
+export const DEFAULT_ANIME_SERVER_ID = PROVIDER_REGISTRY.defaultAnimeIds[0];
 
-export const DEFAULT_ANIME_SERVER_ID = "filmu";
-
-export const ANIME_EMBED_SERVER_CATALOG: AnimeEmbedServer[] = [
-  {
-    id: "filmu",
-    name: "Filmu",
-    domains: ["embed.filmu.in"],
-    template: "https://embed.filmu.in/anime/{anilistId}/{season}/{episode}",
-    category: "default",
-  },
-  {
-    id: "cinezo",
-    name: "Cinezo",
-    domains: ["player.cinezo.live"],
-    template: "https://player.cinezo.live/embed/anime/{anilistId}",
-    defaultParams: CINEZO_PLAYER_PARAMS,
-    category: "new",
-  },
-  {
-    id: "fmov",
-    name: "FMOV",
-    domains: ["fmov.my"],
-    template: "https://fmov.my/embed/anime/{anilistId}/{season}/{episode}",
-    category: "new",
-  },
-  {
-    id: "cinetaro",
-    name: "Cinetaro",
-    domains: ["cinextream.cc"],
-    template: "https://cinextream.cc/api/embed/anime/sub/{anilistId}/{episode}",
-    defaultParams: { color: "e91e63" },
-    category: "new",
-  },
-  {
-    id: "vidy",
-    name: "Vidy",
-    domains: ["vidy.st"],
-    template: "https://vidy.st/anime/{anilistId}/{episode}",
-    defaultParams: { color: "DC2626" },
-    category: "new",
-  },
-  {
-    "id": "anisrc",
-    "name": "AniSrc",
-    "domains": [
-      "anisrc.ru"
-    ],
-    "template": "https://anisrc.ru/embed/anime/{anilistId}/{episode}",
-    "category": "new"
-  },
-  {
-    "id": "anthra",
-    "name": "Anthra",
-    "domains": [
-      "player.anthra.to"
-    ],
-    "template": "https://player.anthra.to/anime/{anilistId}/{episode}",
-    "defaultParams": {
-      "color": "F0F1F3",
-      "autoplay": "1"
-    },
-    "category": "new"
-  },
-  {
-    "id": "tryembed",
-    "name": "TryEmbed",
-    "domains": [
-      "tryembed.us.cc"
-    ],
-    "template": "https://tryembed.us.cc/embed/anime/{anilistId}/{episode}/sub",
-    "category": "new"
-  },
-];
+export const ANIME_EMBED_SERVER_CATALOG: AnimeEmbedServer[] = PROVIDER_REGISTRY.anime
+  .filter((p) => p.enabled)
+  .map((p) => ({ ...p, template: p.template! }));
 
 /** @deprecated Prefer ANIME_EMBED_SERVER_CATALOG domains via selected server */
 export const FILMU_ANIME_DOMAINS = ["embed.filmu.in"];

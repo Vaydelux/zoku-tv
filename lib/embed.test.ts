@@ -139,14 +139,14 @@ describe("External Player Embed URLs & Server Catalog (Immutable Contract)", () 
     );
 
     const defaultServer = getAnimeServerById(DEFAULT_ANIME_SERVER_ID);
-    assert.equal(defaultServer.id, "filmu");
+    assert.equal(defaultServer.id, "embed-heaven");
     assert.equal(
       getAnimeEmbedUrl(defaultServer, 16498, 1, 4),
-      "https://embed.filmu.in/anime/16498/1/4"
+      "https://player.embedheaven.st/anime/16498/4"
     );
     assert.equal(
       getAnimeEmbedUrl(16498, 1, 4),
-      "https://embed.filmu.in/anime/16498/1/4"
+      "https://player.embedheaven.st/anime/16498/4"
     );
   });
 });

@@ -1,3 +1,4 @@
+import { PROVIDER_REGISTRY } from "./provider-registry";
 import { EMBED_SERVER_CATALOG, getEmbedUrl, type EmbedServer } from "@/lib/embed";
 import { ANIME_EMBED_SERVER_CATALOG, getAnimeEmbedUrl, type AnimeEmbedServer } from "@/lib/anime-embed";
 
@@ -59,26 +60,13 @@ const BUILTIN_ANIME_MAP = new Map<string, AnimeEmbedServer>(
   ANIME_EMBED_SERVER_CATALOG.map((s) => [s.id, s])
 );
 
-const PREFERRED_DEFAULT_TMDB_IDS = [
-  "vidsrc",
-  "vidfast",
-  "vidlink",
-  "embed-su",
-  "autoembed",
-  "cinezo",
-  "fmov",
-  "cinetaro",
-  "vidy",
-  "stellar",
-];
+const PREFERRED_DEFAULT_TMDB_IDS = PROVIDER_REGISTRY.defaultTmdbIds;
 
 export const DEFAULT_ACTIVE_TMDB_SERVER_IDS: string[] = PREFERRED_DEFAULT_TMDB_IDS.filter(
   (id) => BUILTIN_TMDB_MAP.has(id)
 );
 
-export const DEFAULT_ACTIVE_ANIME_SERVER_IDS: string[] = ANIME_EMBED_SERVER_CATALOG.map(
-  (s) => s.id
-);
+export const DEFAULT_ACTIVE_ANIME_SERVER_IDS: string[] = [...PROVIDER_REGISTRY.defaultAnimeIds];
 
 export function createDefaultServerConfig(): DynamicServerConfig {
   return {
