@@ -2,7 +2,6 @@ import { profileCacheKey } from "./profile-cache-key";
 import type { MediaType } from "@/lib/media-types";
 import { watchlistEntryKey } from "@/lib/media-types";
 import {
-  sanitizeWatchHistoryItems,
   mergeWatchHistory,
   type WatchHistoryItem,
 } from "@/lib/watch-history";
@@ -235,6 +234,18 @@ export function exportLibraryBackupJson(payload: {
   );
 }
 
+function isValidBackupHistoryItem(item: unknown): item is WatchHistoryItem {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    const row = item as Record<string, unknown>;
+    const id = row.media_type === "anime" ? row.anilistId : row.tmdbId;
+    return !( !["movie", "tv", "anime"].includes(String(row.media_type)) ||
+      typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0 ||
+      typeof row.title !== "string" || typeof row.last_watched_at !== "string" ||
+      !Number.isFinite(Date.parse(row.last_watched_at)) ||
+      typeof row.completed !== "boolean" || typeof row.watch_count !== "number" ||
+      !Number.isSafeInteger(row.watch_count) || row.watch_count < 1 );
+}
+
 export function importLibraryBackupJson(
   rawJson: string,
   current: {
@@ -290,17 +301,9 @@ export function importLibraryBackupJson(
   if (Array.isArray(obj.collections) && (obj.collections.length > MAX_COLLECTIONS_PER_PROFILE || obj.collections.some(item => !sanitizeCustomCollection(item)))) {
     return { ok: false, error: "Backup contains invalid or too many collections." };
   }
-  if (Array.isArray(obj.watchHistory) && obj.watchHistory.some(item => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return true;
-    const row = item as Record<string, unknown>;
-    const id = row.media_type === "anime" ? row.anilistId : row.tmdbId;
-    return !["movie", "tv", "anime"].includes(String(row.media_type)) ||
-      typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0 ||
-      typeof row.title !== "string" || typeof row.last_watched_at !== "string" ||
-      !Number.isFinite(Date.parse(row.last_watched_at)) ||
-      typeof row.completed !== "boolean" || typeof row.watch_count !== "number" ||
-      !Number.isSafeInteger(row.watch_count) || row.watch_count < 1;
-  })) return { ok: false, error: "Backup contains an invalid watch-history record." };
+  if (Array.isArray(obj.watchHistory) && obj.watchHistory.some(item => !isValidBackupHistoryItem(item))) {
+    return { ok: false, error: "Backup contains an invalid watch-history record." };
+  }
 
   const incomingWatchlist = Array.isArray(obj.watchlist)
     ? obj.watchlist
@@ -308,15 +311,9 @@ export function importLibraryBackupJson(
         .filter((x): x is BackupWatchlistItem => x !== null)
     : [];
   const incomingCollections = sanitizeCustomCollections(obj.collections);
-  const incomingHistory = sanitizeWatchHistoryItems(
-    Array.isArray(obj.watchHistory) ? (obj.watchHistory as WatchHistoryItem[]) : []
-  ).valid;
+  const incomingHistory = Array.isArray(obj.watchHistory) ? obj.watchHistory.filter(isValidBackupHistoryItem) : [];
 
   if (mode === "replace") {
-    // Never silently discard records while replacing the user's saved library.
-    if (Array.isArray(obj.watchHistory) && incomingHistory.length !== obj.watchHistory.length) {
-      return { ok: false, error: "Some history records failed cleanup checks. Use Merge or review the backup before replacing." };
-    }
     const dedupWatchlist = new Map<string, BackupWatchlistItem>();
     for (const item of incomingWatchlist) {
       const id = item.media_type === "anime" ? item.anilistId! : item.tmdbId!;
@@ -359,25 +356,29 @@ export function importLibraryBackupJson(
   for (const col of incomingCollections) {
     const existing = mergedCollections.get(col.id);
     if (existing) {
+      const mergedKeys = [...new Set([...existing.itemKeys, ...col.itemKeys])];
+      if (mergedKeys.length > MAX_ITEMS_PER_COLLECTION) return { ok: false, error: "Merged collection exceeds its item limit." };
+      const description = col.description ?? existing.description;
+      if (existing.name === col.name && existing.description === description &&
+          mergedKeys.length === existing.itemKeys.length) continue;
       mergedCollections.set(col.id, {
         ...existing,
         name: col.name,
-        description: col.description ?? existing.description,
-        itemKeys: [...new Set([...existing.itemKeys, ...col.itemKeys])].slice(
-          0,
-          MAX_ITEMS_PER_COLLECTION
-        ),
+        description,
+        itemKeys: mergedKeys,
         updatedAt: new Date().toISOString(),
       });
     } else if (mergedCollections.size < MAX_COLLECTIONS_PER_PROFILE) {
       mergedCollections.set(col.id, col);
+    } else {
+      return { ok: false, error: "Merged library exceeds the collection limit." };
     }
   }
 
   const nextWatchlist = [...mergedWatchlist.values()];
   const nextCollections = [...mergedCollections.values()];
   // The display history cap must not truncate backup restoration.
-  const nextHistory = mergeWatchHistory(current.watchHistory, incomingHistory, [], Number.POSITIVE_INFINITY);
+  const nextHistory = mergeWatchHistory(current.watchHistory.filter(isValidBackupHistoryItem), incomingHistory, [], Number.POSITIVE_INFINITY, false);
 
   return {
     ok: true,

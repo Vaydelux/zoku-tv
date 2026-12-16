@@ -303,11 +303,12 @@ export function mergeWatchHistory(
   local: WatchHistoryItem[],
   cloud: WatchHistoryItem[],
   continueWatching: ContinueWatchingDoc[] = [],
-  maxItems = MAX_WATCH_HISTORY_ITEMS
+  maxItems = MAX_WATCH_HISTORY_ITEMS,
+  filterSynthetic = true
 ): WatchHistoryItem[] {
   const merged = new Map<string, WatchHistoryItem>();
-  const cleanCloud = sanitizeWatchHistoryItems(cloud).valid;
-  const cleanLocal = sanitizeWatchHistoryItems(local).valid;
+  const cleanCloud = filterSynthetic ? sanitizeWatchHistoryItems(cloud).valid : cloud;
+  const cleanLocal = filterSynthetic ? sanitizeWatchHistoryItems(local).valid : local;
   const cleanCw = sanitizeContinueWatchingItems(continueWatching).valid;
 
   for (const entry of cleanCloud) {

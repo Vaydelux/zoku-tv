@@ -637,7 +637,8 @@ export async function commitLibraryBackup(
       }
     }
   }
-  if (changes.size > 400) throw new Error("Library import exceeds the safe atomic limit of 400 document changes. Use a smaller merge backup.");
+  if (changes.size > 400) throw new Error("Library import exceeds the safe atomic limit of 400 document changes. Split the backup into smaller files and use Merge.");
+  if (changes.size === 0) return;
   if (!isCurrent()) throw new Error("Profile changed before import.");
   if (realDb) {
     const batch = writeBatch(realDb);

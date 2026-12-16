@@ -24,10 +24,14 @@ import {
 import {
   getWatchHistoryItemId,
   watchHistoryEntryKey,
+  writeLocalWatchHistory,
+  MAX_WATCH_HISTORY_ITEMS,
 } from "@/lib/watch-history";
 import { useSessionStore } from "./session.store";
 import { captureProfileScope } from "./profile-scope";
 import { getWatchlistItemId, watchlistEntryKey } from "@/lib/media-types";
+import { useWatchlistStore } from "./watchlist.store";
+import { useWatchHistoryStore } from "./watch-history.store";
 
 export interface CustomCollectionsState {
   collections: CustomCollection[];
@@ -232,7 +236,18 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
         watchHistory: historyChanges.map(entry => ({ id: historyKey(entry), data: entry })),
       }, mode === "replace", isCurrent);
       if (!isCurrent()) return { ok: false, error: "Import committed to the original profile; the active profile has changed." };
-      // Existing subscription callbacks publish confirmed data; do not overwrite a newer UI snapshot.
+      // Merge leaves publication to listeners. Replace explicitly resets the old local
+      // history cache, which otherwise merges deleted records back into the UI.
+      if (mode === "replace") {
+        const history = [...result.watchHistory]
+          .sort((a, b) => Date.parse(b.last_watched_at) - Date.parse(a.last_watched_at))
+          .slice(0, MAX_WATCH_HISTORY_ITEMS);
+        writeLocalWatchHistory(profileId, history, uid);
+        useWatchHistoryStore.setState({ items: history });
+        useWatchlistStore.setState({ items: result.watchlist });
+        writeLocalCollections(result.collections, profileId, uid);
+        set({ collections: result.collections });
+      }
       return { ok: true, summary: result.summary };
     } catch (error) {
       console.error("Library import failed", error);
