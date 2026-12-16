@@ -293,11 +293,11 @@ export function TheaterPlayerShell({
   };
 
   return (
-    <div className="zoku-cinematic-player min-h-[100dvh] bg-[#0B0B0F] text-[#F5F5F7]">
+    <div className="zoku-cinematic-player min-h-[100dvh] bg-background text-on-surface">
       {!isExpanded && <Navbar />}
 
       {/* Full-Bleed Obsidian Theater Stage */}
-      <section className="w-full bg-[#060609]">
+      <section className="w-full bg-background">
         <div
           ref={stageRef}
           data-testid="external-player-frame-wrapper"
@@ -314,7 +314,7 @@ export function TheaterPlayerShell({
 
           {/* Seamless Key-Art Loading Curtain (embed mode only) */}
           {!isDirectMode && (!iframeReady || isLoadingMetadata) && !suppressFrame && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden bg-[#0B0B0F] p-6 text-center">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden bg-background p-6 text-center">
               {backdropUrl && (
                 <img
                   src={backdropUrl}
@@ -334,10 +334,10 @@ export function TheaterPlayerShell({
               <div className="relative z-10 flex flex-col items-center gap-3.5 max-w-md">
                 <Loader2 className="h-9 w-9 animate-spin text-primary" aria-hidden="true" />
                 <div className="space-y-1">
-                  <p className="font-display text-base font-semibold text-[#F5F5F7]">
+                  <p className="font-display text-base font-semibold text-on-surface">
                     {isLoadingMetadata ? "Preparing stream..." : title}
                   </p>
-                  <p className="text-xs text-[#A1A1AA]">
+                  <p className="text-xs text-on-surface-variant">
                     Connecting to {currentServerName}
                   </p>
                 </div>
@@ -346,7 +346,7 @@ export function TheaterPlayerShell({
                     <button
                       type="button"
                       onClick={onRetryFrame}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-[#14141A] px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition-colors hover:bg-[#1C1C24]"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 bg-surface px-3.5 py-1.5 text-xs font-medium text-on-surface transition-colors hover:bg-surface-hover"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       Retry
@@ -401,7 +401,7 @@ export function TheaterPlayerShell({
 
           {/* Auto-Hiding Top iOS 27/28 Liquid Glass Cinema HUD */}
           <div
-            className={`pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-3 pb-10 sm:px-5 sm:pt-4 transition-opacity duration-200 ${
+            className={`pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 sm:px-5 sm:pt-4 transition-opacity duration-200 ${
               hudVisible ? "opacity-100" : "opacity-0"
             }`}
             style={{
@@ -411,7 +411,7 @@ export function TheaterPlayerShell({
           >
             <div className="flex items-center justify-between gap-3">
               {/* Left: Back + Title + Frosted Status Pill */}
-              <div className="pointer-events-auto flex min-w-0 items-center gap-2.5">
+              <div className={`flex min-w-0 items-center gap-2.5 ${hudVisible ? "pointer-events-auto" : "pointer-events-none"}`}>
                 <button
                   type="button"
                   onClick={() => {
@@ -423,7 +423,7 @@ export function TheaterPlayerShell({
                   }}
                   aria-label={isExpanded ? "Exit fullscreen" : backLabel}
                   data-tv-focusable="true"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-xl transition-colors hover:border-white/30 hover:bg-black/75"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white transition-colors hover:border-white/30 hover:bg-black/75"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -435,7 +435,7 @@ export function TheaterPlayerShell({
                     </h1>
                     <span
                       data-testid="player-container-status"
-                      className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/55 border border-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-white/80 backdrop-blur-xl"
+                      className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/55 border border-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-white/80"
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
@@ -458,7 +458,7 @@ export function TheaterPlayerShell({
               </div>
 
               {/* Right: Quick Liquid Glass Theater Controls */}
-              <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/50 p-1 backdrop-blur-xl">
+              <div className={`flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/50 p-1 ${hudVisible ? "pointer-events-auto" : "pointer-events-none"}`}>
                 {quickEpisodes && quickEpisodes.length > 0 && (
                   <button
                     type="button"
@@ -469,7 +469,7 @@ export function TheaterPlayerShell({
                     aria-label="Open episodes drawer"
                     title="Episodes (E)"
                     data-tv-focusable="true"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-white/90 transition-colors hover:bg-white/15"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-white/90 transition-colors hover:bg-white/15"
                   >
                     <ListVideo className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="hidden md:inline">Episodes</span>
@@ -486,7 +486,7 @@ export function TheaterPlayerShell({
                   aria-label="Stream server and player controls"
                   title="Servers & Controls (E)"
                   data-tv-focusable="true"
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+                  className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
                     drawerOpen
                       ? "bg-primary text-primary-contrast"
                       : "text-white/90 hover:bg-white/15"
@@ -506,7 +506,7 @@ export function TheaterPlayerShell({
                   title="Keyboard shortcuts (?)"
                   data-testid="watch-shortcuts-toggle-btn"
                   data-tv-focusable="true"
-                  className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                  className={`hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                     showShortcutsHelp
                       ? "bg-primary text-primary-contrast"
                       : "text-white/85 hover:bg-white/15"
@@ -523,7 +523,7 @@ export function TheaterPlayerShell({
                   title="Theater mode (T)"
                   data-testid="theater-mode-toggle-btn"
                   data-tv-focusable="true"
-                  className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                  className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                     isViewportTheater
                       ? "bg-primary text-primary-contrast"
                       : "text-white/85 hover:bg-white/15"
@@ -540,7 +540,7 @@ export function TheaterPlayerShell({
                   title="Fullscreen (F)"
                   data-testid="theater-fullscreen-toggle-btn"
                   data-tv-focusable="true"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15"
                 >
                   {isExpanded ? (
                     <Minimize className="h-3.5 w-3.5" aria-hidden="true" />
@@ -558,17 +558,17 @@ export function TheaterPlayerShell({
               role="dialog"
               aria-label="Stream controls and episodes"
               data-testid="theater-controls-drawer"
-              className="absolute inset-y-0 right-0 z-30 flex w-[min(350px,90vw)] flex-col border-l border-white/15 bg-[#080c17]/90 text-[#F5F8FF] shadow-2xl backdrop-blur-2xl"
+              className="absolute inset-y-0 right-0 z-30 flex w-[min(350px,90vw)] flex-col border-l border-white/15 bg-[var(--glass-bg-elevated)] text-on-surface shadow-2xl backdrop-blur-2xl pb-[env(safe-area-inset-bottom)]"
             >
               <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
-                <div className="flex items-center gap-1 rounded-lg bg-[#0B0B0F] p-0.5">
+                <div className="flex items-center gap-1 rounded-lg bg-background/80 p-0.5">
                   <button
                     type="button"
                     onClick={() => setDrawerTab("controls")}
                     className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                       drawerTab === "controls"
                         ? "bg-primary text-primary-contrast"
-                        : "text-[#A1A1AA] hover:text-[#F5F5F7]"
+                        : "text-on-surface-variant hover:text-on-surface"
                     }`}
                   >
                     Stream
@@ -580,7 +580,7 @@ export function TheaterPlayerShell({
                       className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                         drawerTab === "episodes"
                           ? "bg-primary text-primary-contrast"
-                          : "text-[#A1A1AA] hover:text-[#F5F5F7]"
+                          : "text-on-surface-variant hover:text-on-surface"
                       }`}
                     >
                       Episodes
@@ -592,7 +592,7 @@ export function TheaterPlayerShell({
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close drawer"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#A1A1AA] hover:bg-white/10 hover:text-[#F5F5F7]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-on-surface-variant hover:bg-white/10 hover:text-on-surface"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -603,7 +603,7 @@ export function TheaterPlayerShell({
                   <>
                     {/* Embed Servers */}
                     <div className="space-y-2">
-                      <label className="flex items-center gap-1.5 text-xs font-semibold text-[#A1A1AA]">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
                         <Server className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                         Embed Server
                       </label>
@@ -625,7 +625,7 @@ export function TheaterPlayerShell({
                             setActiveDirectStreamUrl(null);
                             onRetryFrame();
                           }}
-                          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#0B0B0F] text-xs font-medium text-[#F5F5F7] hover:bg-[#1C1C24]"
+                          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-background text-xs font-medium text-on-surface hover:bg-surface-hover"
                         >
                           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                           Retry
@@ -636,7 +636,7 @@ export function TheaterPlayerShell({
                             setActiveDirectStreamUrl(null);
                             onNextServer();
                           }}
-                          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#0B0B0F] text-xs font-medium text-[#F5F5F7] hover:bg-[#1C1C24]"
+                          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-background text-xs font-medium text-on-surface hover:bg-surface-hover"
                         >
                           <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
                           Next Server
@@ -651,7 +651,7 @@ export function TheaterPlayerShell({
                     >
                       <label
                         htmlFor="zoku-direct-stream-url"
-                        className="flex items-center gap-1.5 text-xs font-semibold text-[#A1A1AA]"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant"
                       >
                         <Link2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                         Direct Video Stream (HTML5 HUD)
@@ -665,7 +665,7 @@ export function TheaterPlayerShell({
                           setDirectStreamError(null);
                         }}
                         placeholder="https://.../video.mp4 or .webm"
-                        className="w-full rounded-lg border border-white/10 bg-[#0B0B0F] px-3 py-2 text-xs text-[#F5F5F7] placeholder:text-[#A1A1AA]/60 focus:border-primary focus:outline-none"
+                        className="w-full rounded-lg border border-white/10 bg-background px-3 py-2 text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
                       />
                       {directStreamError && (
                         <p className="text-[11px] text-red-400">{directStreamError}</p>
@@ -685,7 +685,7 @@ export function TheaterPlayerShell({
                               setActiveDirectStreamUrl(null);
                               setDirectStreamInput("");
                             }}
-                            className="inline-flex h-9 items-center justify-center rounded-lg border border-white/10 bg-[#0B0B0F] px-3 text-xs text-[#A1A1AA] hover:text-[#F5F5F7]"
+                            className="inline-flex h-9 items-center justify-center rounded-lg border border-white/10 bg-background px-3 text-xs text-on-surface-variant hover:text-on-surface"
                           >
                             Use Embed
                           </button>
@@ -701,14 +701,14 @@ export function TheaterPlayerShell({
                         className={`flex min-h-10 w-full items-center justify-between rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                           useSandbox
                             ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
-                            : "border-white/10 bg-[#0B0B0F] text-[#F5F5F7] hover:bg-[#1C1C24]"
+                            : "border-white/10 bg-background text-on-surface hover:bg-surface-hover"
                         }`}
                       >
                         <span className="inline-flex items-center gap-2">
                           {useSandbox ? (
                             <Shield className="h-4 w-4 text-emerald-400" aria-hidden="true" />
                           ) : (
-                            <ShieldOff className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
+                            <ShieldOff className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
                           )}
                           {sandboxLabel}
                         </span>
@@ -725,7 +725,7 @@ export function TheaterPlayerShell({
                           className={`flex min-h-10 w-full items-center justify-between rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                             autoNextEnabled
                               ? "border-primary/45 bg-primary/15 text-primary"
-                              : "border-white/10 bg-[#0B0B0F] text-[#F5F5F7] hover:bg-[#1C1C24]"
+                              : "border-white/10 bg-background text-on-surface hover:bg-surface-hover"
                           }`}
                         >
                           <span className="inline-flex items-center gap-2">
@@ -751,8 +751,8 @@ export function TheaterPlayerShell({
                         }}
                         className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors ${
                           ep.isCurrent
-                            ? "border-primary bg-primary/15 text-[#F5F5F7] font-semibold"
-                            : "border-white/8 bg-[#0B0B0F] text-[#A1A1AA] hover:border-white/20 hover:text-[#F5F5F7]"
+                            ? "border-primary bg-primary/15 text-on-surface font-semibold"
+                            : "border-white/8 bg-background text-on-surface-variant hover:border-white/20 hover:text-on-surface"
                         }`}
                       >
                         <span className="truncate">
@@ -794,7 +794,7 @@ export function TheaterPlayerShell({
                 type="button"
                 onClick={onRetryFrame}
                 aria-label="Retry loading current server"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#14141A] px-3.5 text-xs font-medium text-[#F5F5F7] transition-colors hover:border-white/25 hover:bg-[#1C1C24]"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-surface px-3.5 text-xs font-medium text-on-surface transition-colors hover:border-white/25 hover:bg-surface-hover"
               >
                 <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Retry</span>
@@ -804,7 +804,7 @@ export function TheaterPlayerShell({
                 type="button"
                 onClick={onNextServer}
                 aria-label="Switch to next server"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#14141A] px-3.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-white/25 hover:bg-[#1C1C24] hover:text-[#F5F5F7]"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-surface px-3.5 text-xs font-medium text-on-surface-variant transition-colors hover:border-white/25 hover:bg-surface-hover hover:text-on-surface"
               >
                 <SkipForward className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Next Server</span>
@@ -818,7 +818,7 @@ export function TheaterPlayerShell({
                 className={`flex-1 sm:flex-initial inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold transition-colors ${
                   isWatched
                     ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/20"
-                    : "border-white/10 bg-[#14141A] text-[#F5F5F7] hover:border-white/25 hover:bg-[#1C1C24]"
+                    : "border-white/10 bg-surface text-on-surface hover:border-white/25 hover:bg-surface-hover"
                 }`}
               >
                 {isWatched ? (
@@ -834,7 +834,7 @@ export function TheaterPlayerShell({
                   type="button"
                   disabled={!hasPrevEpisode}
                   onClick={onPrevEpisode}
-                  className="flex-1 sm:flex-initial inline-flex h-10 items-center justify-center rounded-lg border border-white/10 bg-[#14141A] px-4 text-xs font-semibold text-[#F5F5F7] transition-colors hover:border-white/25 hover:bg-[#1C1C24] disabled:pointer-events-none disabled:opacity-40"
+                  className="flex-1 sm:flex-initial inline-flex h-10 items-center justify-center rounded-lg border border-white/10 bg-surface px-4 text-xs font-semibold text-on-surface transition-colors hover:border-white/25 hover:bg-surface-hover disabled:pointer-events-none disabled:opacity-40"
                 >
                   Previous
                 </button>

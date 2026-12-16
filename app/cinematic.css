@@ -368,7 +368,7 @@
 .zoku-settings-content {
   width: 100%;
   min-height: 360px;
-  border-radius: 26px;
+  border-radius: var(--radius-sheet);
   padding: clamp(20px, 3vw, 36px);
 }
 
@@ -431,8 +431,8 @@
 
 /* Theater & Full-Screen Player Stage */
 .zoku-theater-stage {
-  background-color: #060913;
-  color: #f5f8ff;
+  background-color: var(--background);
+  color: var(--on-surface);
 }
 
 .zoku-theater-stage:fullscreen,

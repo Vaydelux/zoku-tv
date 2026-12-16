@@ -62,19 +62,24 @@ export function CommandPalette() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (open) {
       previousFocusRef.current = document.activeElement as HTMLElement | null;
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
       setQuery("");
       setTmdbResults([]);
       setAnimeResults([]);
       setActiveIndex(0);
       requestAnimationFrame(() => inputRef.current?.focus());
-    } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus?.();
-      previousFocusRef.current = null;
+      return () => {
+        document.body.style.overflow = previousOverflow;
+        previousFocusRef.current?.focus?.();
+        previousFocusRef.current = null;
+      };
     }
   }, [open]);
 
@@ -277,6 +282,29 @@ export function CommandPalette() {
       if (e.key === "Escape") {
         e.preventDefault();
         setOpen(false);
+      } else if (e.key === "Tab") {
+        // Trap focus inside the palette dialog
+        const container = dialogRef.current;
+        if (!container) return;
+        const focusables = Array.from(
+          container.querySelectorAll<HTMLElement>(
+            "button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex='-1'])"
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        e.preventDefault();
+        const current = focusables.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey
+          ? current <= 0
+            ? focusables.length - 1
+            : current - 1
+          : current === -1 || current === focusables.length - 1
+            ? 0
+            : current + 1;
+        focusables[next].focus();
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         setActiveIndex((prev) => (items.length ? (prev + 1) % items.length : 0));
@@ -325,7 +353,8 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-end sm:items-start justify-center sm:pt-[11vh] bg-black/55 backdrop-blur-md p-0 sm:p-4"
+      ref={dialogRef}
+      className="fixed inset-0 z-[90] flex items-end sm:items-start justify-center sm:pt-[11vh] bg-black/55 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Quick jump command palette"
@@ -345,7 +374,7 @@ export function CommandPalette() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Spotlight Search: movies, TV shows, anime, or jump anywhere..."
             aria-label="Search titles or commands"
-            className="flex-1 bg-transparent text-sm sm:text-base text-on-surface placeholder:text-on-surface-variant !outline-none focus:!outline-none focus-visible:!outline-none !ring-0"
+            className="flex-1 bg-transparent text-sm sm:text-base text-on-surface placeholder:text-on-surface-variant/80 focus:outline-none"
           />
           {searching && (
             <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" aria-hidden="true" />
@@ -355,7 +384,7 @@ export function CommandPalette() {
             onClick={() => setOpen(false)}
             aria-label="Close command palette"
             data-tv-focusable="true"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] text-on-surface-variant hover:text-on-surface transition-colors"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] text-on-surface-variant hover:text-on-surface transition-colors"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

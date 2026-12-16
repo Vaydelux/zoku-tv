@@ -225,7 +225,6 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
 
             <h1
               className="font-display font-bold tracking-tight text-on-surface line-clamp-2 drop-shadow-[0_2px_18px_rgba(0,0,0,0.32)]"
-              aria-live="polite"
             >
               {heroName}
             </h1>
