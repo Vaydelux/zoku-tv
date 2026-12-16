@@ -137,9 +137,20 @@ function contrastOn(color: string): string {
 }
 
 /** Gently enrich dark shells while preserving the substantial hue of each theme */
-function tuneDarkTokens(tokens: SolidTokens): SolidTokens {
+function tuneDarkTokens(tokens: SolidTokens, id: ThemeId): SolidTokens {
+  // Nocturne is the shared canvas for most themes. Keep two intentionally
+  // distinct cinema/metal palettes, and retain every theme's accent identity.
+  const independentCanvas = id === "theme-crimson" || id === "theme-platinum";
   return {
     ...tokens,
+    ...(!independentCanvas ? {
+      background: "#10121B",
+      surface: "#202431",
+      surfaceHover: "#2B3040",
+      onSurface: "#F6F3F5",
+      onSurfaceVariant: "rgba(232, 224, 234, 0.78)",
+      borderColor: "rgba(255, 255, 255, 0.12)",
+    } : {}),
     primaryContrast: contrastOn(tokens.primary),
     accentContrast: contrastOn(tokens.accent),
   };
@@ -155,14 +166,14 @@ function withGradient(tokens: SolidTokens, mode: AppearanceMode): ThemeTokens {
   const backgroundGradient =
     mode === "dark"
       ? [
-          `radial-gradient(ellipse 115% 78% at 8% -12%, color-mix(in srgb, ${primary} 30%, transparent) 0%, transparent 62%)`,
-          `radial-gradient(ellipse 95% 68% at 96% 6%, color-mix(in srgb, ${accent} 24%, transparent) 0%, transparent 58%)`,
-          `radial-gradient(ellipse 90% 64% at 50% 108%, color-mix(in srgb, ${primary} 20%, ${surface}) 0%, transparent 64%)`,
-          `linear-gradient(165deg, color-mix(in srgb, ${bg} 82%, ${primary} 18%) 0%, ${bg} 46%, color-mix(in srgb, ${bg} 80%, ${accent} 20%) 100%)`,
+          `radial-gradient(ellipse 115% 78% at 8% -12%, color-mix(in srgb, ${primary} 20%, transparent) 0%, transparent 62%)`,
+          `radial-gradient(ellipse 95% 68% at 96% 6%, color-mix(in srgb, ${accent} 16%, transparent) 0%, transparent 58%)`,
+          `radial-gradient(ellipse 90% 64% at 50% 108%, color-mix(in srgb, ${primary} 12%, ${surface}) 0%, transparent 64%)`,
+          `linear-gradient(165deg, color-mix(in srgb, ${bg} 90%, ${primary} 10%) 0%, ${bg} 46%, color-mix(in srgb, ${bg} 90%, ${accent} 10%) 100%)`,
         ].join(", ")
       : [
-          `radial-gradient(ellipse 110% 70% at 6% -8%, color-mix(in srgb, ${primary} 22%, transparent) 0%, transparent 58%)`,
-          `radial-gradient(ellipse 90% 60% at 96% 12%, color-mix(in srgb, ${accent} 18%, transparent) 0%, transparent 55%)`,
+          `radial-gradient(ellipse 110% 70% at 6% -8%, color-mix(in srgb, ${primary} 18%, transparent) 0%, transparent 58%)`,
+          `radial-gradient(ellipse 90% 60% at 96% 12%, color-mix(in srgb, ${accent} 14%, transparent) 0%, transparent 55%)`,
           `radial-gradient(ellipse 85% 55% at 50% 106%, color-mix(in srgb, ${primary} 14%, transparent) 0%, transparent 60%)`,
           `linear-gradient(168deg, color-mix(in srgb, ${bg} 88%, ${primary} 12%) 0%, ${bg} 52%, color-mix(in srgb, ${surface} 90%, ${accent} 10%) 100%)`,
         ].join(", ");
@@ -177,7 +188,7 @@ function withGradient(tokens: SolidTokens, mode: AppearanceMode): ThemeTokens {
   const orbA =
     mode === "dark"
       ? `radial-gradient(circle, color-mix(in srgb, ${primary} 48%, transparent) 0%, transparent 70%)`
-      : `radial-gradient(circle, color-mix(in srgb, ${primary} 30%, transparent) 0%, transparent 70%)`;
+      : `radial-gradient(circle, color-mix(in srgb, ${primary} 20%, transparent) 0%, transparent 70%)`;
 
   const orbB =
     mode === "dark"
@@ -773,7 +784,7 @@ const THEME_CATEGORY_MAP: Record<ThemeId, ThemeCategory> = {
 };
 
 function enrichTheme(seed: ThemeSeed): ThemeOption {
-  const dark = withGradient(tuneDarkTokens(seed.tokens), "dark");
+  const dark = withGradient(tuneDarkTokens(seed.tokens, seed.id), "dark");
   return {
     id: seed.id,
     name: seed.name,

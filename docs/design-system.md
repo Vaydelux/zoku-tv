@@ -20,3 +20,6 @@ CinematicMediaCard and CinematicContinueWatchingCard share card radius and restr
 
 ## Qualification
 Targets: 320/390/768/1024/1440/1920 widths and short landscape, light/dark, representative themes, keyboard/D-pad, reduced motion, PWA and real authentication. Contrast targets WCAG AA (4.5:1 normal text, 3:1 large text and essential controls). Do not claim measured compliance or device acceptance without evidence. See AGENTS.md for actual build and browser verification status.
+
+## Visual acceptance correction
+Hero copy uses explicit local cinematic foreground regardless of root appearance, and Tailwind semantic color aliases are inline so local token overrides resolve correctly. Patterns use a visible 48px ribbon lattice and stronger responsive opacity, including in 60fps/TV performance mode; explicit none still disables the layer. Twenty-three dark palettes share Nocturne ink/graphite foundations, retaining their own accents; Crimson Cinema and Platinum Frost retain specialized bases. All 25 use the pearl light canvas.

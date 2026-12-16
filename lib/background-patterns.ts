@@ -25,8 +25,8 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
     id: "zoku-ribbon",
     name: "Zoku Ribbon",
     hint: "Angled signal strokes derived from the Zoku brand",
-    previewImage: "repeating-linear-gradient(135deg, transparent 0 38px, color-mix(in srgb, var(--primary) 18%, transparent) 38px 39px, transparent 39px 44px, color-mix(in srgb, var(--accent) 10%, transparent) 44px 45px, transparent 45px 88px)",
-    previewSize: "auto",
+    previewImage: "linear-gradient(135deg, transparent 36%, color-mix(in srgb, var(--primary) 38%, transparent) 37% 40%, transparent 41% 48%, color-mix(in srgb, var(--accent) 28%, transparent) 49% 52%, transparent 53%), linear-gradient(45deg, transparent 36%, color-mix(in srgb, var(--primary) 38%, transparent) 37% 40%, transparent 41% 48%, color-mix(in srgb, var(--accent) 28%, transparent) 49% 52%, transparent 53%)",
+    previewSize: "48px 48px",
   },
   {
     id: "none",
@@ -40,7 +40,7 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
     name: "Studio Dots",
     hint: "Fine radial dot matrix softly tinted to your theme",
     previewImage:
-      "radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--primary) 34%, var(--on-surface) 18%) 1.2px, transparent 0)",
+      "radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--primary) 34%, var(--on-surface) 18%) 1.6px, transparent 0)",
     previewSize: "18px 18px",
   },
   {
@@ -48,8 +48,8 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
     name: "Cinema Grid",
     hint: "Crisp architectural hairlines with subtle accent cadence",
     previewImage: [
-      "linear-gradient(to right, color-mix(in srgb, var(--primary) 20%, var(--on-surface) 10%) 1px, transparent 1px)",
-      "linear-gradient(to bottom, color-mix(in srgb, var(--accent) 18%, var(--on-surface) 10%) 1px, transparent 1px)",
+      "linear-gradient(to right, color-mix(in srgb, var(--primary) 34%, transparent) 1.5px, transparent 1.5px)",
+      "linear-gradient(to bottom, color-mix(in srgb, var(--accent) 30%, transparent) 1.5px, transparent 1.5px)",
     ].join(", "),
     previewSize: "28px 28px",
   },
@@ -58,7 +58,7 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
     name: "Film Weave",
     hint: "Tailored 45-degree pinstripes matched to your palette",
     previewImage:
-      "repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, transparent) 0px, color-mix(in srgb, var(--primary) 22%, transparent) 1px, transparent 1px, transparent 14px)",
+      "repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 34%, transparent) 0px, color-mix(in srgb, var(--primary) 34%, transparent) 1.5px, transparent 1.5px, transparent 14px)",
     previewSize: "auto",
   },
   {
@@ -66,8 +66,8 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
     name: "Editorial Linen",
     hint: "Woven dual-diagonal texture inspired by print monographs",
     previewImage: [
-      "repeating-linear-gradient(45deg, color-mix(in srgb, var(--primary) 16%, transparent) 0px, color-mix(in srgb, var(--primary) 16%, transparent) 1px, transparent 1px, transparent 16px)",
-      "repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 14%, transparent) 0px, color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1px, transparent 16px)",
+      "repeating-linear-gradient(45deg, color-mix(in srgb, var(--primary) 16%, transparent) 0px, color-mix(in srgb, var(--primary) 16%, transparent) 1.5px, transparent 1.5px, transparent 16px)",
+      "repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 14%, transparent) 0px, color-mix(in srgb, var(--accent) 14%, transparent) 1.5px, transparent 1.5px, transparent 16px)",
     ].join(", "),
     previewSize: "auto",
   },
@@ -76,7 +76,7 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
     name: "Lens Aperture",
     hint: "Concentric cinema-lens arcs echoing your accent hue",
     previewImage:
-      "repeating-radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 22%, transparent) 0px, color-mix(in srgb, var(--primary) 22%, transparent) 1px, transparent 1px, transparent 22px)",
+      "repeating-radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 34%, transparent) 0px, color-mix(in srgb, var(--primary) 34%, transparent) 1.5px, transparent 1.5px, transparent 22px)",
     previewSize: "auto",
   },
   {
@@ -84,8 +84,8 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
     name: "Diamond Lattice",
     hint: "Staggered micro-diamonds that catch light gently",
     previewImage: [
-      "radial-gradient(circle at 0 0, color-mix(in srgb, var(--primary) 28%, transparent) 1.5px, transparent 1.6px)",
-      "radial-gradient(circle at 11px 11px, color-mix(in srgb, var(--accent) 26%, transparent) 1.5px, transparent 1.6px)",
+      "radial-gradient(circle at 0 0, color-mix(in srgb, var(--primary) 38%, transparent) 1.5px, transparent 1.6px)",
+      "radial-gradient(circle at 11px 11px, color-mix(in srgb, var(--accent) 36%, transparent) 1.5px, transparent 1.6px)",
     ].join(", "),
     previewSize: "22px 22px",
   },
@@ -94,7 +94,7 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
     name: "Signal Trace",
     hint: "Ultra-fine horizontal monitor lines for theater depth",
     previewImage:
-      "repeating-linear-gradient(0deg, color-mix(in srgb, var(--on-surface) 14%, var(--primary) 12%) 0px, color-mix(in srgb, var(--on-surface) 14%, var(--primary) 12%) 1px, transparent 1px, transparent 6px)",
+      "repeating-linear-gradient(0deg, color-mix(in srgb, var(--on-surface) 14%, var(--primary) 12%) 0px, color-mix(in srgb, var(--on-surface) 14%, var(--primary) 12%) 1.5px, transparent 1.5px, transparent 6px)",
     previewSize: "auto",
   },
 ];

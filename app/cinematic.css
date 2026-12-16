@@ -583,10 +583,15 @@
   color: var(--zoku-hero-foreground);
   background-color: var(--zoku-hero-ink);
 }
-.zoku-hero .hero-copy { position: relative; isolation: isolate; }
+.zoku-hero .hero-copy { position: relative; isolation: isolate; color: var(--zoku-hero-foreground); }
+/* Do not depend on root-bound Tailwind aliases for cinematic foreground. */
+.zoku-hero .hero-copy h1 { color: #F6F3F5; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.zoku-hero .hero-copy .hero-overview { color: #E5DFE7; }
+.zoku-hero .zoku-hero-secondary, .zoku-hero .zoku-hero-secondary svg { color: #F6F3F5; }
+.zoku-hero .zoku-hero-secondary svg.text-amber-400 { color: #FBBF24; }
 .zoku-hero .hero-copy::before {
-  content: ""; position: absolute; inset: -12px -8px; z-index: -1; pointer-events: none;
-  background: rgba(16,18,27,.76); box-shadow: 0 0 32px 18px rgba(16,18,27,.76); border-radius: 16px;
+  content: ""; position: absolute; inset: -14px -12px; z-index: -1; pointer-events: none;
+  background: rgba(16,18,27,.82); box-shadow: 0 0 32px 24px rgba(16,18,27,.82); border-radius: 16px;
 }
 .zoku-hero-secondary { background: rgba(32,36,49,.92); color: #F6F3F5; border: 1px solid rgba(246,243,245,.34); }
 .zoku-hero-primary { background: var(--button-gradient); color: var(--primary-contrast); border: 1px solid transparent; }

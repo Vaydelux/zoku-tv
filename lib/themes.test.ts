@@ -37,6 +37,16 @@ describe("themes token system", () => {
     assert.equal(seenButtonGradients.size, 25);
   });
 
+  it("shares the Nocturne canvas across 23 palettes while preserving signature exceptions", () => {
+    for (const theme of THEME_OPTIONS) {
+      if (theme.id !== "theme-crimson" && theme.id !== "theme-platinum") {
+        assert.equal(theme.tokens.background, "#10121B");
+        assert.equal(theme.tokens.surface, "#202431");
+      }
+      assert.equal(theme.lightTokens.background, "#F2EFF3");
+    }
+  });
+
   it("normalizes legacy and new theme names and falls back safely to flagship Liquid Glass default", () => {
     assert.equal(normalizeThemeId("iOS Liquid Glass"), "theme-liquid-glass");
     assert.equal(normalizeThemeId("Zoku Nocturne"), "theme-liquid-glass");
