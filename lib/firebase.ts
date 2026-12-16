@@ -2,6 +2,7 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { selectedServerStorageKey } from "./playback-preferences";
 import { profileCacheKey } from "./profile-cache-key";
+import { purgeEpisodeOutbox } from "./episode-progress-outbox";
 import type { BackupWatchlistItem, CustomCollection } from "./custom-collections";
 import type { WatchHistoryItem } from "./watch-history";
 import { shouldWriteEpisodeProgress, type EpisodeProgressRecord } from "./episode-progress";
@@ -801,6 +802,7 @@ export async function purgeProfileData(userId: string, profileId: string) {
         selectedServerStorageKey(userId, profileId, "anime")!,
 
       ]) localStorage.removeItem(key);
+      purgeEpisodeOutbox(localStorage, userId, profileId);
     } catch {
       // ignore storage errors
     }

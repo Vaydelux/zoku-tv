@@ -29,3 +29,7 @@ Fix reproducible release-blocking defects, preserve known-good deployment, and c
 ## Current evidence
 
 See [release-stabilization.md](./release-stabilization.md) for the verified production baseline and open gates. Do not repeat speculative hardening passes after public production qualification; use the outstanding acceptance checks and log reproducible defects instead.
+
+## Episode synchronization retry acceptance
+
+On a disposable profile, disconnect network during episode progress or reset, reload, reconnect, and verify the latest event reaches Firestore. A newer event must remain queued when an older in-flight acknowledgment completes. Switch accounts and confirm no pending records are sent to another account. Delete the disposable profile and confirm its pending keys are removed. Simulate storage quota failure; memory-only retry is not durable across reload. Real clock skew and concurrent tabs are not fully resolved. Watch History and Continue Watching still use their existing persistence paths.
