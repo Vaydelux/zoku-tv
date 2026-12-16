@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const themeId = getManifestThemeId(request.cookies.get(PWA_THEME_COOKIE)?.value,searchParams.get("theme"));
   const mode = normalizeAppearance(searchParams.get("appearance") ?? request.cookies.get(PWA_APPEARANCE_COOKIE)?.value);
   const svg = buildTvLogoSvg(resolveThemeTokens(themeId,mode),size,{maskable});
-  const cache = searchParams.has("theme") && searchParams.has("appearance") ? "public, max-age=86400" : "private, no-store";
+  const cache = Boolean(searchParams.get("theme")) && Boolean(searchParams.get("appearance")) ? "public, max-age=86400" : "private, no-store";
   if (searchParams.get("format") === "png") {
     return new ImageResponse(createElement("img",{src:`data:image/svg+xml;base64,${btoa(svg)}`,width:size,height:size,alt:"Zoku TV"}),{width:size,height:size,headers:{"Cache-Control":cache}});
   }

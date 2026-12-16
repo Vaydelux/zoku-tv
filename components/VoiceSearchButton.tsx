@@ -13,8 +13,9 @@ interface VoiceSearchButtonProps {
 
 interface DropdownPosition {
   top: number;
-  right: number;
-  isMobile: boolean;
+  left: number;
+  width: number;
+  maxHeight: number;
 }
 
 const SAMPLE_PROMPTS = [
@@ -45,8 +46,9 @@ export function VoiceSearchButton({
   const [isSupported, setIsSupported] = useState(true);
   const [position, setPosition] = useState<DropdownPosition>({
     top: 70,
-    right: 16,
-    isMobile: false,
+    left: 16,
+    width: 288,
+    maxHeight: 360,
   });
 
   // Client-only check for hydration safety
@@ -65,23 +67,16 @@ export function VoiceSearchButton({
   const updatePosition = useCallback(() => {
     if (!triggerRef.current || typeof window === "undefined") return;
     const rect = triggerRef.current.getBoundingClientRect();
-    const isMobile = window.innerWidth < 640;
-
-    if (isMobile) {
-      setPosition({
-        top: Math.max(rect.bottom + 10, 60),
-        right: 16,
-        isMobile: true,
-      });
-    } else {
-      // Align dropdown to the right edge of the search container or button
-      const rightOffset = Math.max(16, window.innerWidth - rect.right);
-      setPosition({
-        top: rect.bottom + 10,
-        right: rightOffset,
-        isMobile: false,
-      });
-    }
+    const visual = window.visualViewport;
+    const vw = visual?.width ?? window.innerWidth;
+    const vh = visual?.height ?? window.innerHeight;
+    const x = visual?.offsetLeft ?? 0;
+    const y = visual?.offsetTop ?? 0;
+    const edge = Math.min(16, Math.floor(Math.min(vw, vh) / 2));
+    const width = Math.min(380, Math.max(0, vw - edge * 2));
+    const maxHeight = Math.max(0, vh - edge * 2);
+    const top = Math.max(edge, Math.min(rect.bottom - y + 10, vh - edge - Math.min(maxHeight, 440)));
+    setPosition({ top: y + top, left: x + Math.max(edge, Math.min(vw - edge - width, rect.right - x - width)), width, maxHeight: Math.max(0, vh - edge - top) });
   }, []);
 
   // Update position on open and on window resize/scroll
@@ -94,9 +89,13 @@ export function VoiceSearchButton({
 
     window.addEventListener("resize", handleResize);
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.visualViewport?.addEventListener("resize", handleResize);
+    window.visualViewport?.addEventListener("scroll", handleScroll);
     return () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
+      window.visualViewport?.removeEventListener("resize", handleResize);
+      window.visualViewport?.removeEventListener("scroll", handleScroll);
     };
   }, [isOpen, updatePosition]);
 
@@ -136,6 +135,15 @@ export function VoiceSearchButton({
     };
   }, [isOpen]);
 
+  useEffect(() => () => {
+    const active = recognitionRef.current;
+    recognitionRef.current = null;
+    if (active) {
+      active.onstart = active.onresult = active.onerror = active.onend = null;
+      try { active.abort(); } catch { /* already stopped */ }
+    }
+  }, []);
+
   const startListening = () => {
     setErrorMessage(null);
     setTranscript("");
@@ -152,12 +160,11 @@ export function VoiceSearchButton({
     }
 
     try {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.abort();
-        } catch {
-          // ignore abort
-        }
+      const previous = recognitionRef.current;
+      recognitionRef.current = null;
+      if (previous) {
+        previous.onstart = previous.onresult = previous.onerror = previous.onend = null;
+        try { previous.abort(); } catch { /* already stopped */ }
       }
 
       const recognition = new SpeechRec();
@@ -166,18 +173,21 @@ export function VoiceSearchButton({
       recognition.lang = "en-US";
 
       recognition.onstart = () => {
+        if (recognitionRef.current !== recognition) return;
         setIsListening(true);
       };
 
       recognition.onresult = (event: any) => {
+        if (recognitionRef.current !== recognition) return;
         let currentTranscript = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
+        for (let i = 0; i < event.results.length; i++) {
           currentTranscript += event.results[i][0].transcript;
         }
         setTranscript(currentTranscript);
       };
 
       recognition.onerror = (event: any) => {
+        if (recognitionRef.current !== recognition) return;
         console.warn("Speech recognition error:", event.error);
         if (event.error === "not-allowed") {
           setErrorMessage("Microphone permission was denied. Please allow microphone access.");
@@ -190,6 +200,8 @@ export function VoiceSearchButton({
       };
 
       recognition.onend = () => {
+        if (recognitionRef.current !== recognition) return;
+        recognitionRef.current = null;
         setIsListening(false);
       };
 
@@ -203,12 +215,11 @@ export function VoiceSearchButton({
   };
 
   const stopListening = () => {
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        // Ignore stop error
-      }
+    const active = recognitionRef.current;
+    recognitionRef.current = null;
+    if (active) {
+      active.onstart = active.onresult = active.onerror = active.onend = null;
+      try { active.abort(); } catch { /* already stopped */ }
     }
     setIsListening(false);
   };
@@ -221,10 +232,8 @@ export function VoiceSearchButton({
       setIsOpen(true);
       setTranscript("");
       setErrorMessage(null);
-      // Small timeout to allow state to settle before starting speech
-      setTimeout(() => {
-        startListening();
-      }, 50);
+      // Start from the explicit user gesture; no delayed microphone activation.
+      startListening();
     }
   };
 
@@ -295,20 +304,10 @@ export function VoiceSearchButton({
             <div
               ref={dropdownRef}
               data-testid="voice-search-dropdown"
-              style={
-                position.isMobile
-                  ? {
-                      top: `${position.top}px`,
-                      left: "16px",
-                      right: "16px",
-                    }
-                  : {
-                      top: `${position.top}px`,
-                      right: `${position.right}px`,
-                      width: "380px",
-                    }
-              }
-              className="pointer-events-auto absolute z-[101] max-w-[calc(100vw-2rem)] rounded-2xl border border-border-custom bg-surface/95 p-5 text-on-surface shadow-2xl backdrop-blur-2xl transition-all duration-200 animate-scale-up"
+              role="dialog"
+              aria-label="Voice search"
+              style={{ top: position.top, left: position.left, width: position.width, maxHeight: position.maxHeight }}
+              className="pointer-events-auto absolute z-[101] overflow-y-auto overscroll-contain rounded-2xl border border-border-custom bg-surface/95 p-5 text-on-surface shadow-2xl backdrop-blur-2xl transition-all duration-200 animate-scale-up"
             >
               {/* Header */}
               <div className="flex items-center justify-between border-b border-border-custom pb-3">

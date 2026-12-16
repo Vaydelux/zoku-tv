@@ -51,8 +51,9 @@ export function SearchAutocompleteDropdown({
   // Debounced real-time fetch from TMDB & AniList
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setSuggestions([]);
+    setSuggestions([]);
+    setHighlightedIndex(-1);
+    if (!isDropdownVisible || trimmed.length < 2) {
       setLoading(false);
       return;
     }
@@ -80,7 +81,7 @@ export function SearchAutocompleteDropdown({
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [query, maxResults, kidMode]);
+  }, [query, maxResults, kidMode, isDropdownVisible]);
 
   const handleItemClick = useCallback(
     (suggestion: AutocompleteSuggestion) => {
@@ -99,6 +100,7 @@ export function SearchAutocompleteDropdown({
     if (!isDropdownVisible) return;
 
     function handleKeyDown(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing || !(e.target instanceof HTMLInputElement) || !anchorRef.current?.contains(e.target)) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setHighlightedIndex((prev) =>

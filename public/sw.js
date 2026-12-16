@@ -1,14 +1,16 @@
 // Only cache public, static resources. Personalized HTML, auth and API responses
 // must never be persisted in CacheStorage (including for offline navigation).
-const SHELL_CACHE_NAME = "zoku-tv-public-v8";
-const IMAGE_CACHE_NAME = "zoku-tv-images-v8";
+const SHELL_CACHE_NAME = "zoku-tv-public-v9";
+const IMAGE_CACHE_NAME = "zoku-tv-images-v9";
 const ACTIVE_CACHES = [SHELL_CACHE_NAME, IMAGE_CACHE_NAME];
 const MAX_IMAGE_ENTRIES = 120;
+const MAX_PUBLIC_ENTRIES = 96;
 const PUBLIC_IMAGE_HOSTS = new Set(["image.tmdb.org", "s4.anilist.co"]);
 const PRECACHE_URLS = ["/favicon.ico"];
 
 function cacheable(response) {
-  if (!response || response.status !== 200) return false;
+  if (!response || response.status !== 200 || response.redirected) return false;
+  if (!/^image\//i.test(response.headers.get("Content-Type") || "")) return false;
   const policy = response.headers.get("Cache-Control") || "";
   return !/(?:^|,)\s*(?:no-store|private)\b/i.test(policy) &&
     !response.headers.has("Set-Cookie");
@@ -52,6 +54,10 @@ async function networkFirstPublicAsset(request) {
       try {
         const cache = await caches.open(SHELL_CACHE_NAME);
         await cache.put(request, response.clone());
+        const entries = await cache.keys();
+        if (entries.length > MAX_PUBLIC_ENTRIES) {
+          await Promise.all(entries.slice(0, entries.length - MAX_PUBLIC_ENTRIES).map(entry => cache.delete(entry)));
+        }
       } catch {
         // Never turn a successful network response into an error.
       }
@@ -85,6 +91,7 @@ self.addEventListener("activate", (event) => {
         names.filter((name) => name.startsWith("zoku-tv-") && !ACTIVE_CACHES.includes(name))
           .map((name) => caches.delete(name))
       ))
+      .catch(() => { /* storage unavailable: network remains usable */ })
       .then(() => self.clients.claim())
   );
 });
