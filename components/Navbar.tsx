@@ -77,7 +77,7 @@ export function Navbar() {
   const toggleAppearance = () => {
     if (!currentProfile) return;
     const next = appearance === "dark" ? "light" : "dark";
-    pushActivity(next === "light" ? "Light Glass Mode" : "Dark Obsidian Glass", {
+    pushActivity(next === "light" ? "Light appearance" : "Dark appearance", {
       detail: "Appearance updated",
       tone: "accent",
     });
@@ -93,13 +93,13 @@ export function Navbar() {
           isHeroOverlayRoute ? "fixed top-0 inset-x-0" : "sticky top-0 w-full"
         } z-40 shrink-0 transition-[background-color,border-color,box-shadow] duration-300 ${
           isScrolled || !isHeroOverlayRoute
-            ? "border-b border-[var(--glass-border)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow)] backdrop-blur-2xl"
-            : "border-b border-transparent bg-gradient-to-b from-background/80 via-background/35 to-transparent"
+            ? "border-b border-[var(--glass-border)] bg-surface shadow-sm"
+            : "border-b border-[var(--glass-border)] bg-surface"
         }`}
       >
         <div className="mx-auto w-full px-3 sm:px-5 lg:px-[var(--cinematic-gutter)]">
-          <div className="grid h-16 sm:h-[70px] grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
-            {/* Left: Brand + Frosted Segmented Pill Nav */}
+          <div className="zoku-header-grid grid h-16 sm:h-[70px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-3">
+            {/* Left: Brand + Primary navigation */}
             <div className="flex min-w-0 items-center gap-3 xl:gap-5">
               <Link
                 href="/home"
@@ -112,7 +112,7 @@ export function Navbar() {
 
               <nav
                 aria-label="Primary navigation"
-                className="zoku-primary-nav hidden lg:inline-flex items-center gap-0.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-1 backdrop-blur-xl"
+                className="zoku-primary-nav hidden lg:inline-flex items-center gap-1"
               >
                 {desktopNavLinks.map((link) => {
                   const isActive = activeNav === link.href;
@@ -121,9 +121,9 @@ export function Navbar() {
                       key={link.href}
                       href={link.href}
                       aria-current={isActive ? "page" : undefined}
-                      className={`zoku-nav-link rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                      className={`zoku-nav-link inline-flex min-h-11 items-center rounded-lg px-2.5 xl:px-3.5 text-xs font-semibold transition-colors ${
                         isActive
-                          ? "bg-primary text-primary-contrast shadow-sm"
+                          ? "bg-primary/10 text-on-surface zoku-nav-active"
                           : "text-on-surface-variant hover:text-on-surface hover:bg-on-surface/[0.06]"
                       }`}
                     >
@@ -134,20 +134,20 @@ export function Navbar() {
               </nav>
             </div>
 
-            {/* Center: Signature Floating iOS 27/28 Dynamic Island */}
-            <div className="flex items-center justify-center">
+            {/* Center: Zoku Live activity controls */}
+            <div className="flex min-w-0 items-center justify-center">
               <DynamicIsland />
             </div>
 
             {/* Right: Search + ⌘K Spotlight Pill, Theme Toggle, Profile Glass Capsule */}
             <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
               {/* Desktop Search + Spotlight Capsule */}
-              <div className="hidden sm:inline-flex items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-0.5 backdrop-blur-xl">
+              <div className="hidden sm:inline-flex items-center rounded-lg border border-[var(--glass-border)] p-0.5">
                 <Link
                   href="/search"
                   aria-label="Search titles"
                   data-tv-focusable="true"
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
                     activeNav === "/search"
                       ? "bg-primary text-primary-contrast"
                       : "text-on-surface-variant hover:text-on-surface"
@@ -159,10 +159,10 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => useCommandPaletteStore.getState().setOpen(true)}
-                  aria-label="Open Spotlight Command Palette"
+                  aria-label="Open command palette"
                   data-testid="navbar-spotlight-trigger"
                   data-tv-focusable="true"
-                  className="inline-flex h-8 items-center gap-1 rounded-full px-2 font-mono text-[10px] font-semibold text-on-surface-variant hover:bg-on-surface/10 hover:text-on-surface transition-colors"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg px-2 font-mono text-[10px] font-semibold text-on-surface-variant hover:bg-on-surface/10 hover:text-on-surface transition-colors"
                 >
                   <Command className="h-3 w-3" aria-hidden="true" />
                   <span>K</span>
@@ -174,7 +174,7 @@ export function Navbar() {
                 href="/search"
                 aria-label="Search titles"
                 data-tv-focusable="true"
-                className="sm:hidden liquid-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface"
+                className="sm:hidden liquid-glass-pill inline-flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -185,10 +185,10 @@ export function Navbar() {
                   type="button"
                   onClick={toggleAppearance}
                   aria-label={`Switch to ${appearance === "dark" ? "light" : "dark"} mode`}
-                  title={`Switch to ${appearance === "dark" ? "light" : "dark"} glass mode`}
+                  title={`Switch to ${appearance === "dark" ? "light" : "dark"} mode`}
                   data-testid="navbar-appearance-toggle"
                   data-tv-focusable="true"
-                  className="hidden md:inline-flex liquid-glass-pill h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:text-primary"
+                  className="hidden md:inline-flex liquid-glass-pill h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant hover:text-primary"
                 >
                   {appearance === "dark" ? (
                     <Sun className="h-4 w-4" aria-hidden="true" />
@@ -209,7 +209,7 @@ export function Navbar() {
                     aria-controls="zoku-profile-popover"
                     aria-expanded={isDropdownOpen}
                     data-tv-focusable="true"
-                    className={`zoku-dropdown-trigger liquid-glass-pill inline-flex h-9 sm:h-10 items-center gap-2 rounded-full p-1 pr-2 sm:pr-3 ${
+                    className={`zoku-dropdown-trigger liquid-glass-pill inline-flex h-11 items-center gap-2 rounded-lg p-1 pr-2 sm:pr-3 ${
                       isDropdownOpen ? "ring-2 ring-primary/45 border-primary" : ""
                     }`}
                   >
@@ -334,7 +334,7 @@ export function Navbar() {
                       >
                         <span className="inline-flex items-center gap-2.5">
                           <Command className="h-4 w-4 text-primary/85" aria-hidden="true" />
-                          <span>Spotlight Jump</span>
+                          <span>Quick Jump</span>
                         </span>
                         <kbd className="rounded-md border border-[var(--glass-border)] bg-background/60 px-1.5 py-0.5 font-mono text-[10px] text-on-surface-variant">
                           ⌘K

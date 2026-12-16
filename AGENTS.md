@@ -21,9 +21,9 @@ Implement and finalize the approved **Zoku Cinematic** native branding refactor,
 |---|---|---|---|
 | P0 | Source audit and frozen design specification | Complete | baseline files inspected; plan committed with this handoff |
 | P0 | Tokens, pattern defaults, naming and metadata | Implemented; qualification pending | Zoku Nocturne, shared canvas, 9 patterns, legacy aliases, source tests updated. Vercel and browser checks pending. |
-| P1 | Header/mobile navigation/Zoku Live | Next | preserve all routes and controls; migrate remaining visible terminology |
-| P1 | Movie/anime hero and browse controls | Pending | remove pale wash; actual responsive screenshots |
-| P2 | Cross-route UI consistency | Pending | preserve functional and security boundaries |
+| P1 | Header/mobile navigation/Zoku Live | Implemented; qualification pending | edge-anchored nav, live trigger, structured header; route and control contracts preserved |
+| P1 | Movie/anime hero and browse controls | Implemented; qualification pending | dark scoped artwork scrim, shared CTA, structured catalog and filter controls |
+| P2 | Cross-route UI consistency | Next | preserve functional and security boundaries; audit remaining visible iOS names and pill styling |
 | P3 | Build, browser smoke, Vercel production and freeze | Pending | record actual results and limitations |
 
 ## Completion gates
@@ -37,3 +37,6 @@ Functional integrated app, installable PWA, production build ready, critical use
 
 ### P0 checkpoint
 - Parent 1602ab1; this source batch changes theme and material foundation, root canvas, pattern defaults, metadata and theme studio. Existing stored `none` and all original theme/pattern IDs remain valid. Default palette changes by approved direction; existing default-ID users receive Zoku Nocturne. Tests updated but not run locally. Remaining UI naming and component styles proceed in P1/P2. Do not claim visual acceptance before browser evidence.
+
+### P1 checkpoint
+- Parent e8c58e3; source batch applies structured header, anchored mobile nav, Zoku Live and both active hero components, dark local contrast zone, browse control styling. Internal component names/test IDs remain compatible. No browser evidence yet; build pending. Next P2 cross-route consistency and P3 qualification.

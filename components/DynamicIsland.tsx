@@ -207,7 +207,7 @@ export function DynamicIsland() {
   const handleAppearanceToggle = async () => {
     if (!currentProfile) return;
     const next = appearance === "dark" ? "light" : "dark";
-    pushActivity(next === "light" ? "Light Glass Mode" : "Dark Obsidian Glass", {
+    pushActivity(next === "light" ? "Light appearance" : "Dark appearance", {
       detail: "Appearance updated",
       tone: "accent",
     });
@@ -251,12 +251,12 @@ export function DynamicIsland() {
         onClick={toggleExpanded}
         aria-expanded={expanded}
         aria-haspopup="dialog"
-        aria-label={`Dynamic Island: ${display.label}, ${display.sublabel}. Click for quick controls`}
+        aria-label={`Zoku Live: ${display.label}, ${display.sublabel}. Click for quick controls`}
         data-testid="zoku-dynamic-island"
         data-island-mode={display.mode}
         data-tv-focusable="true"
-        className={`dynamic-island-capsule group inline-flex h-10 max-w-[230px] sm:max-w-[300px] items-center gap-2 rounded-full px-3 sm:px-3.5 text-xs font-medium select-none active:scale-[0.97] ${
-          display.mode === "activity" ? "scale-[1.03] ring-1 ring-sky-400/40" : ""
+        className={`dynamic-island-capsule zoku-live-trigger group inline-flex h-11 max-w-full min-w-0 items-center gap-2 rounded-lg px-2.5 text-xs font-medium select-none ${
+          display.mode === "activity" ? "ring-1 ring-primary/40" : ""
         }`}
       >
         {/* Left live status glyph or SVG progress ring */}
@@ -298,12 +298,13 @@ export function DynamicIsland() {
 
         {/* Primary concise label */}
         <span className="truncate font-semibold tracking-tight text-white/95">
-          {display.label}
+          <span className="2xl:hidden">Zoku Live</span>
+          <span className="hidden 2xl:inline">{display.label}</span>
         </span>
 
         {/* Hairline separator & contextual sublabel */}
-        <span className="hidden sm:inline h-3 w-px shrink-0 bg-white/15" aria-hidden="true" />
-        <span className={`hidden sm:inline shrink-0 font-mono text-[10px] font-semibold tracking-wide ${toneTextClass}`}>
+        <span className="hidden 2xl:inline h-3 w-px shrink-0 bg-white/15" aria-hidden="true" />
+        <span className={`hidden 2xl:inline shrink-0 font-mono text-[10px] font-semibold tracking-wide ${toneTextClass}`}>
           {display.sublabel}
         </span>
 
@@ -322,7 +323,7 @@ export function DynamicIsland() {
           <div
             ref={popoverRef}
             role="dialog"
-            aria-label="Dynamic Island Live Controls"
+            aria-label="Zoku Live controls"
             data-testid="zoku-dynamic-island-sheet"
             style={{
               position: "fixed",
@@ -333,14 +334,14 @@ export function DynamicIsland() {
               overflowY: "auto",
               zIndex: 85,
             }}
-            className="dynamic-island-popover dynamic-island-capsule custom-scrollbar overflow-x-hidden rounded-[26px] p-3.5 text-white"
+            className="dynamic-island-popover dynamic-island-capsule custom-scrollbar overflow-x-hidden rounded-[var(--radius-sheet)] p-3.5 text-white"
           >
             {/* Header Status Strip */}
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
               <div className="flex items-center gap-2 min-w-0">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${toneDotClass}`} />
                 <span className="text-[11px] font-semibold tracking-tight text-white/90 truncate">
-                  {currentProfile ? `${currentProfile.name} · Live Island` : "Zoku Live Island"}
+                  {currentProfile ? `${currentProfile.name} · Zoku Live` : "Zoku Live"}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">

@@ -205,20 +205,20 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
             key={current.id}
             className="hero-copy flex w-full flex-col items-start gap-3 sm:gap-4 animate-[fade-in_0.35s_ease-out]"
           >
-            {/* iOS 27/28 Frosted Glass Metadata Capsules */}
+            {/* Cinematic metadata */}
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
               {heroRating && (
-                <span className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold text-on-surface tabular-nums">
+                <span className="zoku-hero-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1 font-semibold text-on-surface tabular-nums">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                   {heroRating}
                 </span>
               )}
               {heroYear && (
-                <span className="liquid-glass-pill rounded-full px-3 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
+                <span className="zoku-hero-secondary rounded-xl px-3 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
                   {heroYear}
                 </span>
               )}
-              <span className="liquid-glass-pill rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
+              <span className="zoku-hero-secondary rounded-xl px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-on-surface">
                 {heroMediaType === "tv" ? "Series" : "Film"}
               </span>
             </div>
@@ -240,7 +240,7 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                 type="button"
                 data-tv-focusable="true"
                 onClick={() => router.push(`/watch/${heroMediaType}/${current.id}`)}
-                className="liquid-glass-cta inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
+                className="zoku-hero-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold"
               >
                 <Play className="h-4 w-4 fill-current shrink-0" aria-hidden="true" />
                 <span>Play Now</span>
@@ -262,9 +262,9 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                   })
                 }
                 aria-label="Inspect"
-              className="liquid-glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-on-surface"
+              className="zoku-hero-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-on-surface"
               >
-                <SlidersHorizontal className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <SlidersHorizontal className="h-4 w-4 shrink-0 text-on-surface" aria-hidden="true" />
                 <span>Inspect</span>
               </button>
 
@@ -273,7 +273,7 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                 data-tv-focusable="true"
                 onClick={() => router.push(`/title/${heroMediaType}/${current.id}`)}
                 aria-label="More Info"
-              className="liquid-glass-pill inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-on-surface"
+              className="zoku-hero-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-on-surface"
               >
                 <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">More Info</span>
@@ -286,7 +286,7 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                 aria-pressed={isInWatchlist}
                 aria-label={isInWatchlist ? "Remove from watchlist" : "Add to watchlist"}
                 title={isInWatchlist ? "In My List" : "Add to My List"}
-                className={`liquid-glass-pill inline-flex h-11 w-11 items-center justify-center rounded-full ${
+                className={`zoku-hero-secondary inline-flex h-11 w-11 items-center justify-center rounded-xl ${
                   isInWatchlist ? "!border-primary !bg-primary/20 text-primary" : "text-on-surface"
                 }`}
               >
