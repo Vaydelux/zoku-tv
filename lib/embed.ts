@@ -6,8 +6,8 @@ export interface EmbedServer {
   name: string;
   domains: string[];
   idTypes: ("tmdb" | "imdb")[];
-  movieTemplate: string; // e.g. "https://vidsrc.to/embed/movie/{tmdbId}"
-  tvTemplate: string;    // e.g. "https://vidsrc.to/embed/tv/{tmdbId}/{season}/{episode}"
+  movieTemplate: string; // e.g. "https://vidsrc.sh/embed/movie/{tmdbId}"
+  tvTemplate: string;    // e.g. "https://vidsrc.sh/embed/tv/{tmdbId}/{season}/{episode}"
   defaultParams?: Record<string, string>;
   docs?: string;
   category?: EmbedServerCategory;
@@ -256,11 +256,11 @@ const EMBED_SERVER_INPUTS: EmbedServerInput[] = [
   {
     id: "vidsrc",
     name: "VidSrc",
-    domains: ["vidsrc.to", "vidsrc.su", "vidsrc.rip", "www.vidsrc.wtf", "vidsrcme.ru", "vidsrc-me.ru", "vidsrc-me.su", "vsembed.ru"],
+    domains: ["vidsrc.sh", "vidsrc.su", "vidsrc.rip", "www.vidsrc.wtf", "vidsrcme.ru", "vidsrc-me.ru", "vidsrc-me.su", "vsembed.ru"],
     idTypes: ["tmdb", "imdb"],
-    movieTemplate: "https://vidsrc.to/embed/movie/{id}",
-    tvTemplate: "https://vidsrc.to/embed/tv/{id}/{season}/{episode}",
-    docs: "https://vidsrc.to/",
+    movieTemplate: "https://vidsrc.sh/embed/movie/{id}",
+    tvTemplate: "https://vidsrc.sh/embed/tv/{id}/{season}/{episode}",
+    docs: "https://vidsrc.sh/",
   },
   {
     id: "vidsrc-embed",
