@@ -168,6 +168,7 @@
   --zoku-pattern-neutral: color-mix(in srgb, var(--on-surface) 60%, var(--primary));
   --zoku-pattern-image: none;
   --zoku-pattern-size: cover;
+  --zoku-pattern-position: center;
 }
 
 html {
@@ -217,25 +218,40 @@ body {
   pointer-events: none;
   background-image: var(--zoku-pattern-image);
   background-size: var(--zoku-pattern-size);
-  /* Subtle texture, never a competing foreground. Keep mobile even quieter. */
+  background-position: var(--zoku-pattern-position);
+  background-repeat: no-repeat;
+  /* One full-canvas composition, never a tiled foreground. */
   opacity: .60;
 }
-/* Swatches use the same pattern inks and independent sample geometry.
-   The live canvas preview follows the actual viewport opacity. */
+/* Entry screens keep a quiet center behind the form, even when artwork is selected.
+   The mask is static and the outer artwork retains the user's opacity preference. */
+.zoku-ambient-aura[data-canvas-context="entry"] .zoku-pattern-layer {
+  -webkit-mask-image: radial-gradient(ellipse 44% 75% at 50% 50%, transparent 0 62%, #000 100%);
+  mask-image: radial-gradient(ellipse 44% 75% at 50% 50%, transparent 0 62%, #000 100%);
+}
+.splash-shell .zoku-auth-form {
+  background: var(--surface);
+}
+/* Gallery artwork uses the same single-canvas layout, never a tiled miniature. */
 .zoku-pattern-preview-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: .85;
+  background-repeat: no-repeat;
+  opacity: .60;
 }
 .zoku-pattern-preview-layer[data-live="true"] { opacity: .60; }
 html[data-bg-pattern="none"] .zoku-pattern-layer { display: none; }
 html.appearance-light .zoku-pattern-layer,
-html.appearance-light .zoku-pattern-preview-layer[data-live="true"] { opacity: .65; }
+html.appearance-light .zoku-pattern-preview-layer { opacity: .65; }
 @media (max-width: 767px) {
-  .zoku-pattern-layer, .zoku-pattern-preview-layer[data-live="true"] { opacity: .40; }
+  .zoku-pattern-layer, .zoku-pattern-preview-layer { opacity: .40; }
   html.appearance-light .zoku-pattern-layer,
-  html.appearance-light .zoku-pattern-preview-layer[data-live="true"] { opacity: .45; }
+  html.appearance-light .zoku-pattern-preview-layer { opacity: .45; }
+  .zoku-ambient-aura[data-canvas-context="entry"] .zoku-pattern-layer {
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 22%, transparent 78%, #000);
+    mask-image: linear-gradient(to bottom, #000, transparent 22%, transparent 78%, #000);
+  }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .zoku-pattern-layer, .zoku-pattern-preview-layer { display: none; }

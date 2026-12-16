@@ -243,13 +243,13 @@ export function ThemeStudioSection({
               Background Texture ({BACKGROUND_PATTERN_OPTIONS.length})
             </p>
             <p className="text-xs text-on-surface-variant mt-0.5">
-              Pure Canvas is the quiet default. Eight curated compositions use appearance-aware inks matched to your palette.
+              Pure Canvas is the quiet default. Five seamless compositions use appearance-aware inks matched to your palette.
             </p>
           </div>
           <span className="text-xs font-semibold text-primary">{activePatternOption.name}</span>
         </div>
 
-        <div data-testid="settings-pattern-grid" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div data-testid="settings-pattern-grid" className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {BACKGROUND_PATTERN_OPTIONS.map((pattern) => {
             const isSelected = localPattern === pattern.id;
             return (
@@ -265,7 +265,7 @@ export function ThemeStudioSection({
                 }`}
               >
                 <div
-                  className="relative mb-2 h-14 w-full overflow-hidden rounded-xl border border-[var(--glass-border)] bg-background"
+                  className="relative mb-2 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--glass-border)] bg-background"
                   style={{
                     backgroundImage: activeThemeTokens.backgroundGradient,
                     backgroundSize: "cover",

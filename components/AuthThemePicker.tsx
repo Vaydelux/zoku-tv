@@ -265,7 +265,7 @@ export function AuthThemePicker({ compact = false }: AuthThemePickerProps) {
                   </span>
                   <span className="text-[11px] font-medium text-primary">{activePattern.name}</span>
                 </div>
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {BACKGROUND_PATTERN_OPTIONS.map((pattern) => {
                     const selected = pref.patternId === pattern.id;
                     return (
@@ -282,7 +282,7 @@ export function AuthThemePicker({ compact = false }: AuthThemePickerProps) {
                         }`}
                       >
                         <div
-                          className="relative h-8 w-full overflow-hidden rounded-lg border border-border-custom bg-background"
+                          className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-border-custom bg-background"
                           style={{
                             backgroundImage: activeTokens.backgroundGradient,
                             backgroundSize: "cover",
@@ -296,7 +296,7 @@ export function AuthThemePicker({ compact = false }: AuthThemePickerProps) {
                           )}
                         </div>
                         <span className="w-full truncate text-[10px] font-medium text-on-surface">
-                          {pattern.name.split(" ")[0]}
+                          {pattern.name}
                         </span>
                       </button>
                     );

@@ -16,8 +16,9 @@ export interface BackgroundPatternOption {
   /** CSS background-image snippet using live theme custom properties */
   previewImage: string;
   previewSize: string;
-  /** Smaller swatch scale; full-page geometry keeps generous spacing. */
+  /** Gallery uses the same composition at its actual container size. */
   sampleSize: string;
+  previewPosition: string;
 }
 
 export const DEFAULT_PATTERN_ID: BackgroundPatternId = "none";
@@ -42,85 +43,79 @@ const ink = (role: InkRole, alpha: number) =>
   `color-mix(in srgb, var(--zoku-pattern-${role}) ${alpha}%, transparent)`;
 const join = (...layers: string[]) => layers.join(", ");
 
-/** Eight distinct static compositions plus the pattern-free canvas.
- * Legacy IDs stay stable; saved choices now render their redesigned geometry.
+/** A curated collection of five single-canvas compositions. Nothing tiles.
+ * Each layer is sized and placed once, using relative geometry rather than
+ * fixed pixel tiles. The same artwork scales into the gallery swatch.
  */
 export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
   {
     id: "none", name: "Pure Canvas",
-    hint: "Uninterrupted atmospheric gradient",
-    previewImage: "none", previewSize: "cover", sampleSize: "cover",
+    hint: "The uninterrupted theme gradient",
+    previewImage: "none", previewSize: "cover", sampleSize: "cover", previewPosition: "center",
   },
   {
-    id: "zoku-ribbon", name: "Zoku Origami",
-    hint: "Interlocking folded ribbons with two-tone cinematic edges",
+    id: "diagonal-weave", name: "Silk",
+    hint: "A broad diagonal fold, with a soft tinted edge and open central space",
     previewImage: join(
-      `linear-gradient(135deg, transparent 24%, ${ink("main",16)} 25% 31%, ${ink("blend",7)} 32% 39%, transparent 40% 100%)`,
-      `linear-gradient(315deg, transparent 24%, ${ink("accent",14)} 25% 31%, ${ink("blend",6)} 32% 39%, transparent 40% 100%)`,
-      `linear-gradient(45deg, transparent 48%, ${ink("neutral",11)} 49% 50%, transparent 51%)`
-    ), previewSize: "176px 176px", sampleSize: "68px 68px",
+      `linear-gradient(139deg, ${ink("main",18)} 0%, ${ink("main",7)} 19%, transparent 35%)`,
+      `linear-gradient(139deg, transparent 0 22%, ${ink("blend",15)} 22.2%, ${ink("blend",4)} 23.4%, transparent 25%)`,
+      `linear-gradient(139deg, transparent 64%, ${ink("accent",9)} 79%, ${ink("accent",19)} 100%)`,
+      `radial-gradient(ellipse at 100% 100%, ${ink("accent",13)}, transparent 70%)`
+    ), previewSize: "100% 100%", sampleSize: "100% 100%", previewPosition: "center",
   },
   {
-    id: "dot-matrix", name: "Studio Dots",
-    hint: "Constellations of three differently sized, softly tinted points",
+    id: "aurora-rings", name: "Orbit",
+    hint: "Two oversized off-canvas orbits framing an uncluttered center",
     previewImage: join(
-      `radial-gradient(circle at 20% 22%, ${ink("main",22)} 0 1.6px, transparent 2.4px)`,
-      `radial-gradient(circle at 72% 48%, ${ink("accent",18)} 0 1.1px, transparent 2px)`,
-      `radial-gradient(circle at 43% 82%, ${ink("blend",13)} 0 .8px, transparent 1.6px)`
-    ), previewSize: "104px 112px", sampleSize: "54px 58px",
+      `radial-gradient(ellipse 78% 94% at -13% 106%, transparent 0 75%, ${ink("main",20)} 75.2% 75.5%, transparent 75.8% 91%, ${ink("blend",12)} 91.2% 91.5%, transparent 91.8%)`,
+      `radial-gradient(ellipse 63% 84% at 112% -12%, transparent 0 68%, ${ink("accent",18)} 68.2% 68.5%, transparent 68.8% 92%, ${ink("neutral",10)} 92.2% 92.5%, transparent 92.8%)`,
+      `radial-gradient(ellipse at 0% 100%, ${ink("main",14)}, transparent 53%)`,
+      `radial-gradient(ellipse at 100% 0%, ${ink("accent",12)}, transparent 48%)`
+    ), previewSize: "100% 100%", sampleSize: "100% 100%", previewPosition: "center",
   },
   {
-    id: "architect-grid", name: "Architect Blueprint",
-    hint: "Spacious asymmetric architectural bays and accent junctions",
+    id: "architect-grid", name: "Editorial Frame",
+    hint: "Precisely placed corner rules and subtle corner light; no grid",
     previewImage: join(
-      `linear-gradient(90deg, ${ink("main",18)} 0 1px, transparent 1px 68%, ${ink("neutral",10)} 68% 69%, transparent 69%)`,
-      `linear-gradient(0deg, ${ink("accent",15)} 0 1px, transparent 1px 75%, ${ink("neutral",8)} 75% 76%, transparent 76%)`,
-      `radial-gradient(circle at 68% 25%, ${ink("blend",20)} 0 2px, transparent 3px)`
-    ), previewSize: "168px 136px", sampleSize: "78px 64px",
+      `linear-gradient(90deg, ${ink("main",22)}, transparent)`,
+      `linear-gradient(180deg, ${ink("main",22)}, transparent)`,
+      `linear-gradient(270deg, ${ink("accent",22)}, transparent)`,
+      `linear-gradient(0deg, ${ink("accent",22)}, transparent)`,
+      `radial-gradient(ellipse at 0 0, ${ink("main",10)}, transparent 45%)`,
+      `radial-gradient(ellipse at 100% 100%, ${ink("accent",10)}, transparent 45%)`
+    ), previewSize: "30% 1px, 1px 27%, 30% 1px, 1px 27%, 100% 100%, 100% 100%",
+    sampleSize: "30% 1px, 1px 27%, 30% 1px, 1px 27%, 100% 100%, 100% 100%",
+    previewPosition: "8% 10%, 8% 10%, 92% 90%, 92% 90%, center, center",
   },
   {
-    id: "diagonal-weave", name: "Silk Ribbons",
-    hint: "Broad, fading diagonal bands with a delicate colored seam",
+    id: "micro-lattice", name: "Prism",
+    hint: "Large, asymmetrical cut-glass planes anchored at opposite corners",
     previewImage: join(
-      `linear-gradient(135deg, transparent 12%, ${ink("main",8)} 30%, ${ink("blend",12)} 40%, transparent 57%)`,
-      `linear-gradient(135deg, transparent 65%, ${ink("accent",12)} 76%, transparent 91%)`,
-      `linear-gradient(135deg, transparent 48%, ${ink("neutral",13)} 49%, transparent 50%)`
-    ), previewSize: "240px 240px", sampleSize: "96px 96px",
+      `linear-gradient(146deg, ${ink("main",16)} 0 17%, transparent 17.2%)`,
+      `linear-gradient(118deg, ${ink("blend",11)} 0 13%, transparent 13.2%)`,
+      `linear-gradient(146deg, transparent 0 81%, ${ink("accent",17)} 81.2% 100%)`,
+      `linear-gradient(118deg, transparent 0 87%, ${ink("blend",10)} 87.2% 100%)`
+    ), previewSize: "100% 100%", sampleSize: "100% 100%", previewPosition: "center",
   },
   {
-    id: "crosshatch", name: "Art Deco",
-    hint: "Nested fan-shaped arches inspired by engraved cinema ornament",
+    id: "scanlines", name: "Stillwater",
+    hint: "A quiet horizon of soft, overlapping washes at the foot of the canvas",
     previewImage: join(
-      `radial-gradient(ellipse at 50% 100%, transparent 0 21%, ${ink("main",18)} 22% 23%, transparent 24% 34%, ${ink("accent",14)} 35% 36%, transparent 37% 47%, ${ink("blend",12)} 48% 49%, transparent 50%)`,
-      `radial-gradient(ellipse at 0% 0%, transparent 0 32%, ${ink("neutral",10)} 33% 34%, transparent 35%)`,
-      `radial-gradient(ellipse at 100% 0%, transparent 0 32%, ${ink("neutral",10)} 33% 34%, transparent 35%)`
-    ), previewSize: "192px 132px", sampleSize: "84px 58px",
-  },
-  {
-    id: "aurora-rings", name: "Orbital Atlas",
-    hint: "Oversized off-center orbital contours, not dense concentric rings",
-    previewImage: join(
-      `radial-gradient(ellipse at 0% 100%, transparent 0 30%, ${ink("main",19)} 31% 31.6%, transparent 32% 53%, ${ink("blend",13)} 54% 54.6%, transparent 55%)`,
-      `radial-gradient(ellipse at 100% 0%, transparent 0 43%, ${ink("accent",17)} 44% 44.6%, transparent 45% 67%, ${ink("neutral",9)} 68% 68.6%, transparent 69%)`
-    ), previewSize: "100% 100%", sampleSize: "100% 100%",
-  },
-  {
-    id: "micro-lattice", name: "Prism Inlay",
-    hint: "Offset diamond facets with distinct primary and accent planes",
-    previewImage: join(
-      `conic-gradient(from 45deg at 50% 50%, transparent 0deg 90deg, ${ink("main",14)} 90deg 180deg, transparent 180deg 270deg, ${ink("accent",12)} 270deg 360deg)`,
-      `linear-gradient(45deg, transparent 49%, ${ink("neutral",10)} 49.5% 50.5%, transparent 51%)`
-    ), previewSize: "164px 164px", sampleSize: "62px 62px",
-  },
-  {
-    id: "scanlines", name: "Horizon Layers",
-    hint: "Slow visual rhythm of broad horizontal washes and fine horizon accents",
-    previewImage: join(
-      `linear-gradient(0deg, transparent 0 18%, ${ink("main",10)} 27%, transparent 46%, ${ink("accent",9)} 70%, transparent 88%)`,
-      `linear-gradient(0deg, transparent 32%, ${ink("neutral",14)} 33%, transparent 34% 75%, ${ink("blend",14)} 76%, transparent 77%)`
-    ), previewSize: "100% 196px", sampleSize: "100% 72px",
+      `radial-gradient(ellipse 100% 42% at 16% 112%, ${ink("main",20)} 0%, ${ink("blend",10)} 54%, transparent 100%)`,
+      `radial-gradient(ellipse 92% 37% at 92% 108%, ${ink("accent",20)} 0%, transparent 100%)`,
+      `radial-gradient(ellipse 78% 33% at 50% -12%, ${ink("blend",12)} 0%, transparent 100%)`
+    ), previewSize: "100% 100%", sampleSize: "100% 100%", previewPosition: "center",
   },
 ];
+
+/** Retired redundant textures map to the closest curated backdrop.
+ * Preserve existing storage values; normalize at the same read/write boundary.
+ */
+const LEGACY_PATTERNS: Partial<Record<BackgroundPatternId, BackgroundPatternId>> = {
+  "zoku-ribbon": "diagonal-weave",
+  "dot-matrix": "none",
+  "crosshatch": "architect-grid",
+};
 
 /** Preview inks are derived from the preview's own palette, not stale root state. */
 export function getPatternPreviewStyle(option: BackgroundPatternOption, theme: PatternTheme, appearance: PatternAppearance, sample = true) {
@@ -128,11 +123,13 @@ export function getPatternPreviewStyle(option: BackgroundPatternOption, theme: P
     ...getPatternPalette(theme, appearance),
     backgroundImage: option.id === "none" ? "none" : option.previewImage,
     backgroundSize: sample ? option.sampleSize : option.previewSize,
+    backgroundPosition: option.previewPosition,
+    backgroundRepeat: "no-repeat",
   };
 }
 
 const VALID_PATTERN_IDS = new Set<BackgroundPatternId>(
-  BACKGROUND_PATTERN_OPTIONS.map((option) => option.id)
+  [...BACKGROUND_PATTERN_OPTIONS.map((option) => option.id), ...Object.keys(LEGACY_PATTERNS) as BackgroundPatternId[]]
 );
 
 const PATTERN_MAP = new Map<BackgroundPatternId, BackgroundPatternOption>(
@@ -144,7 +141,7 @@ export function isValidPatternId(value: unknown): value is BackgroundPatternId {
 }
 
 export function normalizePatternId(value: unknown): BackgroundPatternId {
-  return isValidPatternId(value) ? value : DEFAULT_PATTERN_ID;
+  return isValidPatternId(value) ? LEGACY_PATTERNS[value] ?? value : DEFAULT_PATTERN_ID;
 }
 
 export function getPatternOption(id: unknown): BackgroundPatternOption {
@@ -159,6 +156,7 @@ export function applyBackgroundPattern(patternId: unknown): BackgroundPatternId 
     root.setAttribute("data-bg-pattern", normalized);
     root.style.setProperty("--zoku-pattern-image", normalized === "none" ? "none" : option.previewImage);
     root.style.setProperty("--zoku-pattern-size", option.previewSize);
+    root.style.setProperty("--zoku-pattern-position", option.previewPosition);
   }
   return normalized;
 }

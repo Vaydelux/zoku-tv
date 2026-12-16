@@ -81,7 +81,7 @@ function LoginPageContent() {
       <AuthThemePicker />
 
       <div className="flex min-h-[100dvh] items-center justify-center px-4 pt-20 pb-10 sm:px-6 sm:py-16 lg:px-8">
-        <div className="liquid-glass-elevated relative z-10 w-full max-w-md overflow-hidden rounded-[var(--radius-sheet)] p-6 sm:p-8 animate-slide-up">
+        <div className="zoku-auth-form liquid-glass-elevated relative z-10 w-full max-w-md overflow-hidden rounded-[var(--radius-sheet)] p-6 sm:p-8 animate-slide-up">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-8 top-0 h-[2px] rounded-full opacity-90"

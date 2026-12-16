@@ -34,15 +34,15 @@ function createMemoryStorage(): StorageLike {
 }
 
 describe("background patterns & pre-auth theme persistence", () => {
-  it("provides 9 theme-reactive background patterns with safe fallback normalization", () => {
-    assert.equal(BACKGROUND_PATTERN_OPTIONS.length, 9);
+  it("provides six curated backdrop options with safe fallback normalization", () => {
+    assert.equal(BACKGROUND_PATTERN_OPTIONS.length, 6);
     const ids = new Set(BACKGROUND_PATTERN_OPTIONS.map((p) => p.id));
-    assert.equal(ids.size, 9);
+    assert.equal(ids.size, 6);
     assert.equal(normalizePatternId("architect-grid"), "architect-grid");
     assert.equal(DEFAULT_PATTERN_ID, "none");
     assert.equal(normalizePatternId("none"), "none");
     assert.equal(normalizePatternId("unknown-pattern"), DEFAULT_PATTERN_ID);
-    assert.equal(getPatternOption("dot-matrix").name, "Studio Dots");
+    assert.equal(getPatternOption("dot-matrix").name, "Pure Canvas");
   });
 
   it("preserves explicit Pure Canvas selections", () => {
@@ -166,15 +166,27 @@ describe("theme-aware pattern gallery", () => {
         const preview=getPatternPreviewStyle(pattern,theme.lightTokens,"light");
         assert.equal(preview.backgroundImage,pattern.previewImage);
         assert.equal(preview.backgroundSize,pattern.sampleSize);
+        assert.equal(preview.backgroundRepeat,"no-repeat");
+        assert.equal(preview.backgroundPosition,pattern.previewPosition);
         assert.equal(preview["--zoku-pattern-main"],light["--zoku-pattern-main"]);
         assert.equal(getPatternPreviewStyle(pattern,theme.tokens,"dark",false).backgroundSize,pattern.previewSize);
       }
     }
   });
-  it("keeps eight distinct compositions and no dense repeating stripes",()=>{
+  it("keeps five distinct compositions with explicitly nonrepeating layers",()=>{
     const patterns=BACKGROUND_PATTERN_OPTIONS.filter(p=>p.id!=="none");
-    assert.equal(new Set(patterns.map(p=>p.previewImage)).size,8);
+    assert.equal(new Set(patterns.map(p=>p.previewImage)).size,5);
     assert.ok(patterns.every(p=>!p.previewImage.includes("repeating-linear-gradient")));
     assert.equal(getPatternOption("none").previewImage,"none");
   });
+});
+
+  
+it("maps retired redundant pattern IDs to stable curated choices", () => {
+  assert.equal(normalizePatternId("zoku-ribbon"), "diagonal-weave");
+  assert.equal(normalizePatternId("dot-matrix"), "none");
+  assert.equal(normalizePatternId("crosshatch"), "architect-grid");
+  const store=createMemoryStorage();
+  store.setItem("zoku_profile_pattern_v1_existing", "zoku-ribbon");
+  assert.equal(readProfilePatternPreference("existing",store), "diagonal-weave");
 });
