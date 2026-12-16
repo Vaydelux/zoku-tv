@@ -202,15 +202,13 @@ export const useEpisodeProgressStore = create<EpisodeProgressState>((set, get) =
     writeLocalEpisodeProgress(profile.id, records, user.uid);
 
     const retry = activeRetry?.scope === profileScopeKey(session) ? activeRetry : null;
-    if (retry) {
-      if (!retry.outbox.enqueue(record)) console.warn("Episode pending write is memory-only; durable storage unavailable");
-    }
-    const save = async (value: EpisodeProgressRecord) => {
+    // Persist even during the short interval before the listener is initialized.
+    const outbox = retry?.outbox ?? createEpisodeOutbox(storageForOutbox(), user.uid, profile.id);
+    if (!outbox.enqueue(record)) console.warn("Episode pending write is memory-only; durable storage unavailable");
+    const save = async (_value: EpisodeProgressRecord) => {
       if (!isCurrent()) return;
-      if (retry) { await retry.drain(); return; }
-      // Rare initialization window: still stage the event for the next profile initialization.
-      const outbox = createEpisodeOutbox(storageForOutbox(), user.uid, profile.id);
-      if (!outbox.enqueue(value)) console.warn("Episode pending write could not be durably staged");
+      const currentRetry = activeRetry?.scope === profileScopeKey(session) ? activeRetry : null;
+      if (currentRetry) { await currentRetry.drain(); return; }
       const pending = outbox.list().find(entry => entry.key === key);
       if (!pending) return;
       try {

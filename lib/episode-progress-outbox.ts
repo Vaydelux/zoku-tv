@@ -28,8 +28,9 @@ function parsePending(key: string, raw: string, prefix: string): Pending | null 
 
 /** Only unacknowledged episode changes are replayed, never ordinary cache records. */
 export function createEpisodeOutbox(storage: OutboxStorage, uid: string, profileId: string) {
-  const prefix = prefixFor(uid, profileId);
-  if (!prefix) throw new Error("Episode outbox requires an account and profile.");
+  const scopedPrefix = prefixFor(uid, profileId);
+  if (!scopedPrefix) throw new Error("Episode outbox requires an account and profile.");
+  const prefix: string = scopedPrefix;
   const memory = new Map<string, Pending>();
 
   function get(key: string): Pending | null {
