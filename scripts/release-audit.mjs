@@ -25,3 +25,18 @@ function audit(scope, args) {
 
 audit("production",["--omit=dev"]);
 audit("all",[]);
+
+/** Temporary registry evidence for the precise websocket-driver security patch.
+ * Fetch from the canonical public registry, not a third-party lockfile.
+ */
+function patchMetadata() {
+  const npm=process.env.npm_execpath;
+  const command=npm?process.execPath:(process.platform==="win32"?"npm.cmd":"npm");
+  const result=spawnSync(command,[...(npm?[npm]:[]),"view","websocket-driver@0.8.3","version","dist","dependencies","engines","license","--json","--registry=https://registry.npmjs.org","--fetch-retries=0","--fetch-timeout=10000"],{encoding:"utf8",timeout:15000,maxBuffer:1024*1024,shell:!npm&&process.platform==="win32",windowsHide:true});
+  try {
+    const m=JSON.parse(result.stdout||"");
+    if(result.status!==0||m.version!=="0.8.3"||!m.dist?.integrity?.startsWith("sha512-")||m.dist.tarball!=="https://registry.npmjs.org/websocket-driver/-/websocket-driver-0.8.3.tgz")throw Error("Registry metadata invalid");
+    console.log("RELEASE_PATCH_METADATA "+JSON.stringify({version:m.version,resolved:m.dist.tarball,integrity:m.dist.integrity,license:m.license,dependencies:m.dependencies,engines:m.engines}));
+  } catch {console.log("RELEASE_PATCH_METADATA unavailable");}
+}
+patchMetadata();
