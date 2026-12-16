@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Film, ShieldAlert } from "lucide-react";
 import { getTitleDetails, TMDBTitle } from "@/lib/tmdb";
-import { groupEmbedServers, getEmbedUrl } from "@/lib/embed";
+import { groupEmbedServers, getEmbedCandidates } from "@/lib/embed";
 import { resolveActiveTmdbServers } from "@/lib/dynamic-servers";
 import {
   useSessionStore,
@@ -51,6 +51,7 @@ export default function WatchMoviePage({
   const [detailError, setDetailError] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [loadAttempts, setLoadAttempts] = useState(0);
+  const [mirrorSelection, setMirrorSelection] = useState<{ key: string; index: number }>({ key: "", index: 0 });
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
 
   const theaterControlsRef = useRef<{
@@ -130,24 +131,38 @@ export default function WatchMoviePage({
 
   const currentServerObj =
     activeServers.find((s) => s.id === selectedServerId) || activeServers[0];
+  const playbackKey = `movie:${numericId}`;
+  const mirrorKey = `${playbackKey}:${currentServerObj.id}`;
+  const candidates = getEmbedCandidates(currentServerObj, "movie", numericId, undefined, undefined, { startAtSec });
+  const mirrorIndex = mirrorSelection.key === mirrorKey ? Math.min(mirrorSelection.index, candidates.length - 1) : 0;
+  const embedUrl = candidates[mirrorIndex];
 
   const handleServerChange = useCallback(
     (newServerId: string) => {
+      setMirrorSelection({ key: "", index: 0 });
       setServerId(newServerId);
       setIframeReady(false);
+      setLoadAttempts((prev) => prev + 1);
     },
     [setServerId]
   );
 
   const handleNextServer = useCallback(() => {
     if (!currentServerObj) return;
+    // Try a declared mirror before advancing to another provider.
+    if (mirrorIndex + 1 < candidates.length) {
+      setMirrorSelection({ key: mirrorKey, index: mirrorIndex + 1 });
+      setIframeReady(false);
+      setLoadAttempts((prev) => prev + 1);
+      return;
+    }
     markServerFailing(currentServerObj.id);
     const idx = activeServers.findIndex((s) => s.id === currentServerObj.id);
     const next = activeServers[(idx + 1) % activeServers.length];
     if (next) {
       handleServerChange(next.id);
     }
-  }, [activeServers, currentServerObj, markServerFailing, handleServerChange]);
+  }, [activeServers, currentServerObj, markServerFailing, handleServerChange, mirrorKey, mirrorIndex, candidates.length]);
 
   const handleRetryFrame = useCallback(() => {
     setIframeReady(false);
@@ -283,15 +298,6 @@ export default function WatchMoviePage({
     );
   }
 
-  const embedUrl = getEmbedUrl(
-    currentServerObj,
-    "movie",
-    numericId,
-    undefined,
-    undefined,
-    { startAtSec }
-  );
-
   const useSandbox = iframeMode === "Strict" && currentServerObj.supportsSandbox;
   const isMovieCompleted = isCompletedInHistory("movie", numericId);
   const backdropUrl = details.backdrop_path
@@ -308,7 +314,7 @@ export default function WatchMoviePage({
       onBack={() => router.push(`/title/movie/${id}`)}
       backLabel="Back to movie details"
       embedUrl={embedUrl}
-      iframeKey={`${currentServerObj.id}-${useSandbox ? "sb" : "nosb"}-${loadAttempts}`}
+      iframeKey={`${embedUrl}-${useSandbox ? "sb" : "nosb"}-${loadAttempts}`}
       iframeTitle={`${displayTitle} video player`}
       iframeReady={iframeReady}
       onIframeLoad={() => setIframeReady(true)}
@@ -322,7 +328,8 @@ export default function WatchMoviePage({
       hasConfirmedPlayback={hasConfirmedPlayback}
       isLoadingMetadata={detailsLoading}
       currentServerId={currentServerObj.id}
-      currentServerName={currentServerObj.name}
+      currentServerName={mirrorIndex > 0 ? `${currentServerObj.name} · Mirror ${mirrorIndex}` : currentServerObj.name}
+      autoFallbackKey={playbackKey}
       newServers={newServers}
       defaultServers={defaultServers}
       serverHealth={serverHealth}
