@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": 2,
+  "version": 3,
   "defaultTmdbIds": [
     "cinesrc",
     "vidsrc",
@@ -54,17 +54,16 @@
       "id": "1embed",
       "name": "1Embed",
       "domains": [
-        "1embed.cc"
+        "1embed.lol"
       ],
       "category": "default",
       "enabled": true,
       "distributionStatus": "unverified",
-      "movieTemplate": "https://1embed.cc/embed/movie/{id}",
-      "tvTemplate": "https://1embed.cc/embed/tv/{id}/{season}/{episode}",
-      "docs": "https://1embed.cc/",
+      "movieTemplate": "https://1embed.lol/movie/{id}",
+      "tvTemplate": "https://1embed.lol/tv/{id}/{season}/{episode}",
+      "docs": "https://1embed.lol/",
       "idTypes": [
-        "tmdb",
-        "imdb"
+        "tmdb"
       ],
       "defaultParams": {},
       "startAt": false

@@ -13,3 +13,7 @@ Generate a P-256 signing key on the owner's trusted machine outside the reposito
 ## Registry v2 — VidCore route migration
 
 The existing `vidcore` ID is preserved. The primary host is vidcore.io, with the /movie and /tv routes reported in current third-party documentation (https://moviestreamingapi.com/vidcore/). The old vidcore.net remains an identity alias, not a declared fallback route. vidcore.org is not assumed to be a mirror. Direct playback, service identity and distribution rights are not independently established. 1Embed stays unchanged pending confirmation of its replacement route contract. No private key provisioned; no signed artifact generated.
+
+## Registry v3 — 1Embed migration
+
+Owner-supplied integration examples establish the `.lol` movie and TV path format without the old `/embed/` prefix. Preserve the `1embed` identity; no duplicate or old-host fallback. Use TMDB IDs; IMDb support has not been established for the replacement. Optional autoplay, autonext and color parameters are not forced on users. Live playback and distribution rights remain unverified.
