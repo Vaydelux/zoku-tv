@@ -53,9 +53,7 @@ export async function applyPwaBranding(themeId: unknown, appearance: unknown = D
   document.cookie = `${PWA_THEME_COOKIE}=${id};path=/;max-age=31536000;SameSite=Lax`;
   document.cookie = `${PWA_APPEARANCE_COOKIE}=${mode};path=/;max-age=31536000;SameSite=Lax`;
   const favicon = buildTvLogoSvg(tokens, 64, {transparent:true});
-  for (const link of Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]'))) {
-    if (link.getAttribute("type") === "image/svg+xml") link.remove();
-  }
+  // Update existing React-managed metadata in place; never detach those nodes.
   upsertLink("icon", {sizes:"any", type:"image/svg+xml", href:`data:image/svg+xml;charset=utf-8,${encodeURIComponent(favicon)}`});
   upsertLink("apple-touch-icon", {sizes:"180x180", type:"image/png", href:getPwaIconUrl(180,id,false,mode,"png")});
   upsertLink("manifest", {href:getManifestUrl(id,mode)});

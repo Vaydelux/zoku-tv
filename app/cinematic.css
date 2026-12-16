@@ -547,11 +547,7 @@
   .site-nav .dynamic-island-capsule > .truncate { min-width: 0; }
 }
 
-@media (max-width: 639px) {
-  .site-nav .zoku-brand-lockup .zoku-canonical-brand > span {
-    display: none;
-  }
-}
+/* BrandMark renders the symbol-only mobile variant and full tablet/desktop lockup. */
 
 @media (max-width: 1023px) {
   html {

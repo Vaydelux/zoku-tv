@@ -133,8 +133,11 @@ function generateSalt(): string {
 
 const getLocalUser = (): MockUser | null => {
   if (typeof window === "undefined") return null;
-  const data = localStorage.getItem(STORAGE_KEY_AUTH);
-  return data ? JSON.parse(data) : null;
+  try {
+    const data = localStorage.getItem(STORAGE_KEY_AUTH);
+    const user = data ? JSON.parse(data) : null;
+    return user && typeof user.uid === "string" && user.uid ? user : null;
+  } catch { return null; }
 };
 
 const setLocalUser = (user: MockUser | null) => {
@@ -525,15 +528,16 @@ export async function logout() {
   triggerAuthChange(null);
 }
 
-export function onAuthChanged(callback: (user: any) => void) {
+export function onAuthChanged(callback: (user: any) => void, onError?: (error: unknown) => void) {
   if (realAuth) {
-    return onAuthStateChanged(realAuth, callback);
+    return onAuthStateChanged(realAuth, callback, onError);
   }
   authListeners.push(callback);
-  setTimeout(() => {
+  const timer = setTimeout(() => {
     callback(mockAuth.currentUser);
   }, 0);
   return () => {
+    clearTimeout(timer);
     const idx = authListeners.indexOf(callback);
     if (idx !== -1) authListeners.splice(idx, 1);
   };

@@ -107,6 +107,7 @@ export interface SessionState {
   currentProfile: Profile | null;
   loading: boolean;
   initializing: boolean;
+  bootError: string | null;
   profilesReady: boolean;
   setProfile: (profile: Profile | null) => void;
   createProfile: (
@@ -126,12 +127,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   currentProfile: null,
   loading: false,
   initializing: true,
+  bootError: null,
   profilesReady: false,
 
   setProfile: (profile) => {
     set({ currentProfile: profile });
     if (profile && typeof window !== "undefined") {
-      localStorage.setItem(`zoku_active_profile_${get().user?.uid}`, JSON.stringify(profile));
+      try {
+        localStorage.setItem(`zoku_active_profile_${get().user?.uid}`, JSON.stringify(profile));
+      } catch { /* storage availability must not block profile selection */ }
       const pendingHandoff = readPendingLoginThemeHandoff();
       if (pendingHandoff) {
         applyTheme(pendingHandoff.themeId, pendingHandoff.appearance);
@@ -252,6 +256,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   initSession: () => {
     let unsubscribeProfiles: (() => void) | null = null;
     let profilesBootGeneration = 0;
+    let disposed = false;
+    let authReceived = false;
+    set({ bootError: null });
+    const reportAuthFailure = (error?: unknown) => {
+      if (disposed || authReceived) return;
+      if (error) console.error("Authentication initialization failed", error);
+      set({ bootError: "Could not verify your session. Check your connection and retry." });
+    };
+    const authTimeout = window.setTimeout(reportAuthFailure, 12000);
 
     const applyProfilesList = (
       uid: string,
@@ -288,7 +301,13 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       });
     };
 
-    const unsubscribeAuth = onAuthChanged((firebaseUser) => {
+    let unsubscribeAuth: () => void = () => {};
+    try {
+      unsubscribeAuth = onAuthChanged((firebaseUser) => {
+      if (disposed) return;
+      authReceived = true;
+      window.clearTimeout(authTimeout);
+      set({ bootError: null });
       if (unsubscribeProfiles) {
         unsubscribeProfiles();
         unsubscribeProfiles = null;
@@ -369,9 +388,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         applyTheme(preAuth.themeId, preAuth.appearance);
         applyBackgroundPattern(preAuth.patternId);
       }
-    });
+      }, reportAuthFailure);
+    } catch (error) {
+      reportAuthFailure(error);
+    }
 
     return () => {
+      disposed = true;
+      profilesBootGeneration += 1;
+      window.clearTimeout(authTimeout);
       if (unsubscribeProfiles) {
         unsubscribeProfiles();
       }

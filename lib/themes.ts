@@ -978,16 +978,18 @@ export function applyTheme(
     root.style.setProperty("--island-text", "#F5F8FF");
   }
 
-  if (typeof localStorage !== "undefined") {
-    localStorage.setItem(APPEARANCE_STORAGE_KEY, mode);
-  }
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(APPEARANCE_STORAGE_KEY, mode);
+  } catch { /* visual preferences are optional when storage is unavailable */ }
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     meta.setAttribute("content", tokens.background);
   }
 
-  void import("@/lib/pwa-brand").then(({ applyPwaBranding }) => applyPwaBranding(id, mode));
+  void import("@/lib/pwa-brand")
+    .then(({ applyPwaBranding }) => applyPwaBranding(id, mode))
+    .catch((error) => console.warn("Optional PWA branding update failed", error));
 
   return id;
 }

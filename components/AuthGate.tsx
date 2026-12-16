@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSessionStore } from "@/stores";
 import { getAuthRedirectTarget } from "@/lib/auth-routes";
@@ -11,7 +11,8 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { user, currentProfile, initializing } = useSessionStore();
+  const { user, currentProfile, initializing, bootError } = useSessionStore();
+  const [navigationSlow, setNavigationSlow] = useState(false);
 
   const search = searchParams.toString();
   const nextParam = searchParams.get("next");
@@ -30,17 +31,40 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    if (redirectTarget) {
-      router.replace(redirectTarget);
-    }
-  }, [redirectTarget, router]);
+    setNavigationSlow(false);
+    if (!redirectTarget || bootError) return;
+    router.replace(redirectTarget);
+    const timer = window.setTimeout(() => setNavigationSlow(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [redirectTarget, router, bootError]);
+
+  if (bootError || navigationSlow) {
+    return (
+      <BrandShell>
+        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
+          <BrandMark size="lg" />
+          <h1 className="text-xl font-semibold text-on-surface">Unable to finish starting Zoku TV</h1>
+          <p role="alert" className="text-sm leading-relaxed text-on-surface-variant">
+            {bootError || "Navigation is taking longer than expected. Retry to continue."}
+          </p>
+          <button type="button" onClick={() => {
+            if (navigationSlow && !bootError && redirectTarget) window.location.assign(redirectTarget);
+            else window.location.reload();
+          }} className="min-h-11 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-contrast">
+            Try again
+          </button>
+          <p className="text-xs text-on-surface-variant">Your profiles and saved library will not be cleared.</p>
+        </div>
+      </BrandShell>
+    );
+  }
 
   if (initializing || redirectTarget) {
     return (
       <BrandShell>
-        <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 animate-pulse px-4">
+        <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 px-4">
           <BrandMark size="lg" pulse />
-          <span className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant">
+          <span role="status" className="text-xs font-mono uppercase tracking-widest text-on-surface-variant">
             {user ? "Loading profiles…" : "Starting…"}
           </span>
         </div>

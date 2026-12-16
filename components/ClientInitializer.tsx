@@ -72,10 +72,11 @@ export function ClientInitializer() {
       debugWindow.__ZOKU_EPISODE_STORE__ = useEpisodeProgressStore;
       debugWindow.__ZOKU_WATCH_HISTORY_STORE__ = useWatchHistoryStore;
     }
-    hydrateDynamicServers();
-    hydrateCollections();
-    hydrateEmbedPreferences();
+    // Authentication must start even if optional persisted preferences fail.
     const unsubscribeSession = initSession();
+    for (const hydrate of [hydrateDynamicServers, hydrateCollections, hydrateEmbedPreferences]) {
+      try { hydrate(); } catch (error) { console.warn("Optional preference hydration failed", error); }
+    }
     return () => {
       unsubscribeSession();
     };

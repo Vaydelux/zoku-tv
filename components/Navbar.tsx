@@ -106,7 +106,8 @@ export function Navbar() {
                 aria-label="Zoku TV Home"
                 className="zoku-brand-lockup inline-flex shrink-0 items-center rounded-full py-1 pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <BrandMark size="md" />
+                <BrandMark size="md" className="hidden sm:block" />
+                <BrandMark size="md" symbolOnly className="sm:hidden" />
               </Link>
 
               <nav
