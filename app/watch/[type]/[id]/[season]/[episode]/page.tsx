@@ -16,7 +16,7 @@ import {
   TMDBTitle,
   TMDBEpisode,
 } from "@/lib/tmdb";
-import { groupEmbedServers, getEmbedUrl } from "@/lib/embed";
+import { groupEmbedServers, getEmbedCandidates } from "@/lib/embed";
 import { resolveActiveTmdbServers } from "@/lib/dynamic-servers";
 import {
   useSessionStore,
@@ -74,6 +74,7 @@ export default function WatchTvPage({
   const [detailError, setDetailError] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [loadAttempts, setLoadAttempts] = useState(0);
+  const [mirrorSelection, setMirrorSelection] = useState<{ key: string; index: number }>({ key: "", index: 0 });
   const [autoNextEnabled, setAutoNextEnabled] = useState(true);
   const [showAutoNext, setShowAutoNext] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
@@ -178,6 +179,11 @@ export default function WatchTvPage({
 
   const currentServerObj =
     activeServers.find((s) => s.id === selectedServerId) || activeServers[0];
+  const playbackKey = `tv:${numericId}:${seasonNum}:${episodeNum}`;
+  const mirrorKey = `${playbackKey}:${currentServerObj.id}`;
+  const candidates = getEmbedCandidates(currentServerObj, "tv", numericId, seasonNum, episodeNum, { startAtSec });
+  const mirrorIndex = mirrorSelection.key === mirrorKey ? Math.min(mirrorSelection.index, candidates.length - 1) : 0;
+  const embedUrl = candidates[mirrorIndex];
 
   const isCurrentWatched = isEpisodeCompleted(
     "tv",
@@ -203,21 +209,30 @@ export default function WatchTvPage({
 
   const handleServerChange = useCallback(
     (newServerId: string) => {
+      setMirrorSelection({ key: "", index: 0 });
       setServerId(newServerId);
       setIframeReady(false);
+      setLoadAttempts((prev) => prev + 1);
     },
     [setServerId]
   );
 
   const handleNextServer = useCallback(() => {
     if (!currentServerObj) return;
+    // Try a declared mirror before advancing to another provider.
+    if (mirrorIndex + 1 < candidates.length) {
+      setMirrorSelection({ key: mirrorKey, index: mirrorIndex + 1 });
+      setIframeReady(false);
+      setLoadAttempts((prev) => prev + 1);
+      return;
+    }
     markServerFailing(currentServerObj.id);
     const idx = activeServers.findIndex((s) => s.id === currentServerObj.id);
     const next = activeServers[(idx + 1) % activeServers.length];
     if (next) {
       handleServerChange(next.id);
     }
-  }, [activeServers, currentServerObj, markServerFailing, handleServerChange]);
+  }, [activeServers, currentServerObj, markServerFailing, handleServerChange, mirrorKey, mirrorIndex, candidates.length]);
 
   const handleRetryFrame = useCallback(() => {
     setIframeReady(false);
@@ -398,15 +413,6 @@ export default function WatchTvPage({
     );
   }
 
-  const embedUrl = getEmbedUrl(
-    currentServerObj,
-    "tv",
-    numericId,
-    seasonNum,
-    episodeNum,
-    { startAtSec }
-  );
-
   const useSandbox = iframeMode === "Strict" && currentServerObj.supportsSandbox;
   const backdropUrl = currentEp?.still_path
     ? `https://image.tmdb.org/t/p/w1280${currentEp.still_path}`
@@ -434,7 +440,7 @@ export default function WatchTvPage({
       onBack={() => router.push(`/title/tv/${id}`)}
       backLabel="Back to series details"
       embedUrl={embedUrl}
-      iframeKey={`${currentServerObj.id}-${useSandbox ? "sb" : "nosb"}-${loadAttempts}`}
+      iframeKey={`${embedUrl}-${useSandbox ? "sb" : "nosb"}-${loadAttempts}`}
       iframeTitle={`${displayTitle} S${seasonNum}E${episodeNum} video player`}
       iframeReady={iframeReady}
       onIframeLoad={() => setIframeReady(true)}
@@ -447,7 +453,8 @@ export default function WatchTvPage({
       }}
       hasConfirmedPlayback={hasConfirmedPlayback}
       currentServerId={currentServerObj.id}
-      currentServerName={currentServerObj.name}
+      currentServerName={mirrorIndex > 0 ? `${currentServerObj.name} · Mirror ${mirrorIndex}` : currentServerObj.name}
+      autoFallbackKey={playbackKey}
       newServers={newServers}
       defaultServers={defaultServers}
       serverHealth={serverHealth}
