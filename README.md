@@ -22,7 +22,7 @@ A cinematic, multi-profile entertainment discovery and streaming portal built wi
 
 ## Prerequisites
 
-- **Node.js 20+**
+- **Node.js 24.12+ (24.x)** — matches the Firebase SDK minimum and Vercel production runtime
 - **[TMDB API](https://www.themoviedb.org/settings/api)** v4 Read Access Token (required as the server-only `TMDB_API_READ_ACCESS_TOKEN`; missing credentials fail closed)
 - **(Optional) [Firebase](https://console.firebase.google.com/)** project for cloud authentication & cross-device sync
 
