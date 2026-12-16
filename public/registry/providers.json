@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": 1,
+  "version": 2,
   "defaultTmdbIds": [
     "cinesrc",
     "vidsrc",
@@ -609,14 +609,14 @@
       "id": "vidcore",
       "name": "VidCore",
       "domains": [
-        "vidcore.net",
-        "vidcore.io"
+        "vidcore.io",
+        "vidcore.net"
       ],
       "category": "default",
       "enabled": true,
       "distributionStatus": "unverified",
-      "movieTemplate": "https://vidcore.net/embed/movie/{id}",
-      "tvTemplate": "https://vidcore.net/embed/tv/{id}/{season}/{episode}",
+      "movieTemplate": "https://vidcore.io/movie/{id}",
+      "tvTemplate": "https://vidcore.io/tv/{id}/{season}/{episode}",
       "docs": "https://vidcore.io/",
       "idTypes": [
         "tmdb",

@@ -5,6 +5,12 @@ import { EMBED_SERVER_CATALOG, getEmbedUrl } from "./embed";
 import { ANIME_EMBED_SERVER_CATALOG } from "./anime-embed";
 
 describe("Canonical provider registry", () => {
+  it("keeps one VidCore identity and applies the migrated host and route shape", () => {
+    const providers = EMBED_SERVER_CATALOG.filter(p => p.id === "vidcore");
+    assert.equal(providers.length, 1);
+    assert.equal(getEmbedUrl(providers[0], "movie", 42), "https://vidcore.io/movie/42");
+    assert.equal(getEmbedUrl(providers[0], "tv", 42, 0, 3), "https://vidcore.io/tv/42/0/3");
+  });
   it("exposes only enabled provider records", () => {
     assert.deepEqual(EMBED_SERVER_CATALOG.map(p => p.id), PROVIDER_REGISTRY.tmdb.filter(p => p.enabled).map(p => p.id));
     assert.deepEqual(ANIME_EMBED_SERVER_CATALOG.map(p => p.id), PROVIDER_REGISTRY.anime.filter(p => p.enabled).map(p => p.id));
