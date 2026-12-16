@@ -17,6 +17,11 @@
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 
+  /* Radius scale — single source of truth for cards, sheets, and menus */
+  --radius-card: 20px;
+  --radius-menu: 22px;
+  --radius-sheet: 26px;
+
   --animate-fade-in: fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-scale-up: scale-up 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-slide-up: slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -97,7 +102,6 @@
 }
 
 .zoku-detail-backdrop .zoku-detail-backdrop-media {
-  will-change: transform;
   transform-origin: center center;
   backface-visibility: hidden;
   animation: zoku-ken-burns 32s ease-in-out infinite alternate;
@@ -109,16 +113,16 @@
   --background: #060913;
   --surface: #0f1524;
   --surface-hover: #182238;
-  --primary: #0a84ff;
+  --primary: #0071e3;
   --primary-contrast: #ffffff;
-  --primary-glow: rgba(10, 132, 255, 0.34);
+  --primary-glow: rgba(0, 113, 227, 0.36);
   --accent: #38bdf8;
   --accent-contrast: #06101f;
   --on-surface: #f5f8ff;
-  --on-surface-variant: rgba(218, 228, 248, 0.72);
+  --on-surface-variant: rgba(218, 228, 248, 0.78);
   --border-color: rgba(255, 255, 255, 0.12);
 
-  --shadow-glow: 0 8px 24px rgba(10, 132, 255, 0.32);
+  --shadow-glow: 0 8px 24px rgba(0, 113, 227, 0.32);
   --shadow-elevated: 0 24px 56px rgba(0, 0, 0, 0.65);
   --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.44);
   --shadow-card-hover: 0 20px 44px rgba(0, 0, 0, 0.72);
@@ -143,14 +147,14 @@
   --ios-scrollbar-track: transparent;
 
   --background-gradient:
-    radial-gradient(ellipse 115% 78% at 8% -12%, rgba(10, 132, 255, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse 115% 78% at 8% -12%, rgba(0, 113, 227, 0.26) 0%, transparent 62%),
     radial-gradient(ellipse 95% 68% at 96% 6%, rgba(56, 189, 248, 0.18) 0%, transparent 58%),
     linear-gradient(165deg, #091022 0%, #060913 50%, #081224 100%);
   --surface-gradient: linear-gradient(145deg, rgba(22, 32, 56, 0.76) 0%, rgba(12, 18, 32, 0.74) 100%);
-  --button-gradient: linear-gradient(135deg, #0a84ff 0%, #38bdf8 100%);
-  --orb-a: radial-gradient(circle, rgba(10, 132, 255, 0.34) 0%, transparent 70%);
+  --button-gradient: linear-gradient(135deg, #0064d2 0%, #0071e3 100%);
+  --orb-a: radial-gradient(circle, rgba(0, 113, 227, 0.34) 0%, transparent 70%);
   --orb-b: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, transparent 70%);
-  --orb-c: radial-gradient(circle, rgba(10, 132, 255, 0.2) 0%, transparent 72%);
+  --orb-c: radial-gradient(circle, rgba(0, 113, 227, 0.2) 0%, transparent 72%);
 }
 
 html {
@@ -322,6 +326,17 @@ html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
   .text-readable-muted {
     color: var(--on-surface-variant);
   }
+
+  /* Shared micro label (mono uppercase eyebrows) — replaces ad-hoc text-[10px]/[11px] drift */
+  .eyebrow {
+    font-family: var(--font-mono), monospace;
+    font-size: 10px;
+    line-height: 1.4;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--on-surface-variant);
+  }
 }
 
 /* ==========================================================================
@@ -394,9 +409,12 @@ html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
     filter 180ms ease;
 }
 
-.liquid-glass-cta:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+/* CTA lift only on hover-capable pointers (prevents sticky hover on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .liquid-glass-cta:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
 }
 
 .liquid-glass-cta:active {
