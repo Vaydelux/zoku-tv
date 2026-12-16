@@ -33,3 +33,9 @@ See [release-stabilization.md](./release-stabilization.md) for the verified prod
 ## Episode synchronization retry acceptance
 
 On a disposable profile, disconnect network during episode progress or reset, reload, reconnect, and verify the latest event reaches Firestore. A newer event must remain queued when an older in-flight acknowledgment completes. Switch accounts and confirm no pending records are sent to another account. Delete the disposable profile and confirm its pending keys are removed. Simulate storage quota failure; memory-only retry is not durable across reload. Real clock skew and concurrent tabs are not fully resolved. Watch History and Continue Watching still use their existing persistence paths.
+
+## M1/M2 checkpoint
+
+App db851fb0b4eccdb2c0ba85d91bd334aee3544061: build 40s, READY; 10 isolated journal checks. Watch History and Continue Watching now retry explicit pending operations, not entire caches. No permanent server-side tombstones or atomic cross-collection pair. Real offline/reload and two-device acceptance remain required. Build reported one high-severity npm vulnerability; run `npm run release:audit` for separate production/full reports, investigate advisory and apply only reviewed compatible patches. Report-only prebuild diagnostic has a bounded timeout; unavailable reports are not passes. No forced upgrades.
+
+Next build first-load JS estimates: shared 103 kB, home 428 kB, watchlist 417 kB, anime detail 403 kB, search 369 kB, settings 371 kB, episode watch 373 kB. These are static estimates, not field performance. Measure route navigation, interaction latency, long tasks and heap on representative device before changing rendering architecture.
