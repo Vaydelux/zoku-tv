@@ -137,6 +137,60 @@ describe("Dynamic Playback Servers & JSON Export/Import", () => {
     assert.equal(fallbackAnime.length, ANIME_EMBED_SERVER_CATALOG.length);
   });
 
+  it("deduplicates equivalent effective movie and TV endpoints across IDs without dropping distinct modes", () => {
+    const first = validateCustomTmdbServer({
+      id: "custom-tmdb-first",
+      name: "First provider",
+      movieTemplate: "https://video.example.org/movie/{tmdbId}?a=1&b=2",
+      tvTemplate: "https://video.example.org/tv/{tmdbId}/{season}/{episode}?a=1&b=2",
+    });
+    const alias = validateCustomTmdbServer({
+      id: "custom-tmdb-alias",
+      name: "Alias provider",
+      movieTemplate: "https://video.example.org/movie/{id}?b=2&a=1",
+      tvTemplate: "https://video.example.org/tv/{id}/{season}/{episode}?b=2&a=1",
+    });
+    const distinct = validateCustomTmdbServer({
+      id: "custom-tmdb-mode",
+      name: "Distinct mode",
+      movieTemplate: "https://video.example.org/movie/{id}?a=2&b=2",
+      tvTemplate: "https://video.example.org/tv/{id}/{season}/{episode}?a=2&b=2",
+    });
+    assert.ok(first.ok && alias.ok && distinct.ok);
+    if (!first.ok || !alias.ok || !distinct.ok) return;
+    const cfg = createDefaultServerConfig();
+    cfg.customTmdbServers = [first.server, alias.server, distinct.server];
+    cfg.tmdbActiveIds = [first.server.id, alias.server.id, distinct.server.id];
+    assert.deepEqual(resolveActiveTmdbServers(cfg).map((s) => s.id),
+      [first.server.id, distinct.server.id]);
+    assert.equal(cfg.tmdbActiveIds.length, 3, "saved choices are not mutated");
+  });
+
+  it("deduplicates anime endpoint aliases while preserving distinct episode or audio routes", () => {
+    const one = validateCustomAnimeServer({
+      id: "custom-anime-first",
+      name: "First anime player",
+      template: "https://video.example.org/anime/{anilistId}/{episode}/sub?a=1&b=2",
+    });
+    const alias = validateCustomAnimeServer({
+      id: "custom-anime-alias",
+      name: "Alias anime player",
+      template: "https://video.example.org/anime/{anilistId}/{episode}/sub?b=2&a=1",
+    });
+    const dub = validateCustomAnimeServer({
+      id: "custom-anime-dub",
+      name: "Dub anime player",
+      template: "https://video.example.org/anime/{anilistId}/{episode}/dub?a=1&b=2",
+    });
+    assert.ok(one.ok && alias.ok && dub.ok);
+    if (!one.ok || !alias.ok || !dub.ok) return;
+    const cfg = createDefaultServerConfig();
+    cfg.customAnimeServers = [one.server, alias.server, dub.server];
+    cfg.animeActiveIds = [one.server.id, alias.server.id, dub.server.id];
+    assert.deepEqual(resolveActiveAnimeServers(cfg).map((s) => s.id),
+      [one.server.id, dub.server.id]);
+  });
+
   it("exports and re-imports server configs cleanly in both merge and replace modes", () => {
     const base = createDefaultServerConfig();
     const customA = validateCustomTmdbServer({
