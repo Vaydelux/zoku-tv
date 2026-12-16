@@ -9,6 +9,8 @@ export interface EmbedServer {
   movieTemplate: string; // e.g. "https://vidsrc.sh/embed/movie/{tmdbId}"
   tvTemplate: string;    // e.g. "https://vidsrc.sh/embed/tv/{tmdbId}/{season}/{episode}"
   defaultParams?: Record<string, string>;
+  /** Explicit alternative routes for the same provider; never separate picker IDs. */
+  fallbackRoutes?: { movieTemplate: string; tvTemplate: string }[];
   docs?: string;
   category?: EmbedServerCategory;
   sandboxPolicy: string; // sandbox value
@@ -111,10 +113,10 @@ const EMBED_SERVER_INPUTS: EmbedServerInput[] = [
   {
     id: "mapple",
     name: "MappleTV",
-    domains: ["mappletv.uk", "mapple.uk"],
+    domains: ["mapple.fun", "mappletv.uk", "mapple.uk"],
     idTypes: ["tmdb"],
-    movieTemplate: "https://mappletv.uk/watch/movie/{tmdbId}",
-    tvTemplate: "https://mappletv.uk/watch/tv/{tmdbId}-{season}-{episode}",
+    movieTemplate: "https://mapple.fun/watch/movie/{tmdbId}",
+    tvTemplate: "https://mapple.fun/watch/tv/{tmdbId}-{season}-{episode}",
     docs: "https://mappletv.uk/",
   },
   {
@@ -201,12 +203,13 @@ const EMBED_SERVER_INPUTS: EmbedServerInput[] = [
   {
     id: "vidfast",
     name: "VidFast",
-    domains: ["vidfast.pro", "vidfast.xyz", "vidfast.pm", "vidfast.net", "vidfast.me", "vidfast.io", "vidfast.in"],
+    domains: ["player.vidfast.vc", "vidfast.vc"],
     idTypes: ["tmdb", "imdb"],
-    movieTemplate: "https://vidfast.pro/movie/{id}",
-    tvTemplate: "https://vidfast.pro/tv/{id}/{season}/{episode}",
+    movieTemplate: "https://player.vidfast.vc/movie/{id}",
+    tvTemplate: "https://player.vidfast.vc/tv/{id}/{season}/{episode}",
     defaultParams: { autoPlay: "true" },
-    docs: "https://vidfast.pro/",
+    docs: "https://vidfast.vc/",
+    fallbackRoutes: [{ movieTemplate: "https://vidfast.vc/movie/{id}", tvTemplate: "https://vidfast.vc/tv/{id}/{season}/{episode}" }],
   },
  {
     id: "vidjoy",
@@ -247,20 +250,24 @@ const EMBED_SERVER_INPUTS: EmbedServerInput[] = [
   {
     id: "vidrock",
     name: "VidRock",
-    domains: ["vidrock.ru"],
+    domains: ["vidrock.net"],
     idTypes: ["tmdb", "imdb"],
-    movieTemplate: "https://vidrock.ru/movie/{id}",
-    tvTemplate: "https://vidrock.ru/tv/{id}/{season}/{episode}",
-    docs: "https://vidrock.ru/",
+    movieTemplate: "https://vidrock.net/movie/{id}",
+    tvTemplate: "https://vidrock.net/tv/{id}/{season}/{episode}",
+    docs: "https://vidrock.net/",
   },
   {
     id: "vidsrc",
     name: "VidSrc",
-    domains: ["vidsrc.sh", "vidsrc.su", "vidsrc.rip", "www.vidsrc.wtf", "vidsrcme.ru", "vidsrc-me.ru", "vidsrc-me.su", "vsembed.ru"],
+    domains: ["vidsrc.sh", "vidsrc2.ru", "vidsrc.ir"],
     idTypes: ["tmdb", "imdb"],
     movieTemplate: "https://vidsrc.sh/embed/movie/{id}",
     tvTemplate: "https://vidsrc.sh/embed/tv/{id}/{season}/{episode}",
     docs: "https://vidsrc.sh/",
+    fallbackRoutes: [
+      { movieTemplate: "https://vidsrc2.ru/embed/movie/{id}", tvTemplate: "https://vidsrc2.ru/embed/tv/{id}/{season}/{episode}" },
+      { movieTemplate: "https://vidsrc.ir/embed/movie/{id}", tvTemplate: "https://vidsrc.ir/embed/tv/{id}/{season}/{episode}" },
+    ],
   },
   {
     id: "vidsrc-embed",
@@ -310,11 +317,11 @@ const EMBED_SERVER_INPUTS: EmbedServerInput[] = [
   {
     id: "vidcore",
     name: "VidCore",
-    domains: ["vidcore.net"],
+    domains: ["vidcore.net", "vidcore.io"],
     idTypes: ["tmdb", "imdb"],
     movieTemplate: "https://vidcore.net/embed/movie/{id}",
     tvTemplate: "https://vidcore.net/embed/tv/{id}/{season}/{episode}",
-    docs: "https://vidcore.net/",
+    docs: "https://vidcore.io/",
   },
   {
     id: "vixsrc",
@@ -474,11 +481,12 @@ const EMBED_SERVER_INPUTS: EmbedServerInput[] = [
   {
     id: "framextv",
     name: "FrameXTV",
-    domains: ["framextv.xyz"],
+    domains: ["framextv.fun", "framextv.xyz"],
     idTypes: ["tmdb"],
-    movieTemplate: "https://framextv.xyz/embed/{tmdbId}",
-    tvTemplate: "https://framextv.xyz/embed/{tmdbId}/{season}/{episode}",
+    movieTemplate: "https://framextv.fun/embed/{tmdbId}",
+    tvTemplate: "https://framextv.fun/embed/{tmdbId}/{season}/{episode}",
     defaultParams: { autoplay: "1", muted: "0" },
+    docs: "https://framextv.fun/api",
     category: "new",
   },
   {
@@ -642,4 +650,22 @@ export function getEmbedUrl(
   }
 
   return parsedUrl.toString();
+}
+
+/** Ordered, deduplicated candidates for the same server and exact title. */
+export function getEmbedCandidates(
+  server: EmbedServer,
+  type: "movie" | "tv",
+  tmdbId: number | string,
+  season?: number | string,
+  episode?: number | string,
+  options?: { startAtSec?: number }
+): string[] {
+  const candidates = [getEmbedUrl(server, type, tmdbId, season, episode, options)];
+  for (const route of server.fallbackRoutes ?? []) {
+    const url = getEmbedUrl({ ...server, ...route }, type, tmdbId, season, episode, options);
+    if (!server.domains.includes(new URL(url).hostname)) continue;
+    if (!candidates.includes(url)) candidates.push(url);
+  }
+  return candidates;
 }
