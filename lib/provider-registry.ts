@@ -41,15 +41,17 @@ export function validateProviderRegistry(input: unknown): Registry {
           typeof p.enabled !== "boolean" || !["default","new"].includes(p.category) ||
           !["unverified","authorized","retired"].includes(p.distributionStatus) || (p.enabled && p.distributionStatus === "retired") ||
           !Array.isArray(p.domains) || !p.domains.length || p.domains.length > 16 ||
-          !p.domains.every(d => typeof d === "string" && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)) ||
+          !p.domains.every(d => typeof d === "string" && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)) || new Set(p.domains).size !== p.domains.length ||
           !p.defaultParams || Array.isArray(p.defaultParams) || typeof p.defaultParams !== "object" ||
-          Object.entries(p.defaultParams).some(([k,v]) => !/^[A-Za-z0-9_-]{1,64}$/.test(k) || typeof v !== "string" || v.length > 512))
+          Object.keys(p.defaultParams).length > 64 || Object.entries(p.defaultParams).some(([k,v]) => !/^[A-Za-z0-9_-]{1,64}$/.test(k) || typeof v !== "string" || v.length > 512))
         throw new Error("Invalid provider record");
       ids.add(p.id);
       if (kind === "tmdb") {
         route(p.movieTemplate, p.domains, [p.movieTemplate?.includes("{tmdbId}") ? "tmdbId" : "id"]);
         route(p.tvTemplate, p.domains, [p.tvTemplate?.includes("{tmdbId}") ? "tmdbId" : "id", "season", "episode"]);
-        if (!Array.isArray(p.idTypes) || !p.idTypes.includes("tmdb") || p.idTypes.some(t => t !== "tmdb" && t !== "imdb")) throw new Error("Invalid ID types");
+        if (!Array.isArray(p.idTypes) || new Set(p.idTypes).size !== p.idTypes.length || !p.idTypes.includes("tmdb") || p.idTypes.some(t => t !== "tmdb" && t !== "imdb")) throw new Error("Invalid ID types");
+        if (p.startAt !== undefined && typeof p.startAt !== "boolean") throw new Error("Invalid resume flag");
+        if (p.maxStartAt !== undefined && (!Number.isSafeInteger(p.maxStartAt) || p.maxStartAt < 1 || p.maxStartAt > 86400)) throw new Error("Invalid resume limit");
         if (p.fallbackRoutes && (!Array.isArray(p.fallbackRoutes) || p.fallbackRoutes.length > 5)) throw new Error("Invalid mirrors");
         for (const mirror of p.fallbackRoutes ?? []) {
           route(mirror.movieTemplate, p.domains, [mirror.movieTemplate.includes("{tmdbId}") ? "tmdbId" : "id"]);
@@ -60,6 +62,7 @@ export function validateProviderRegistry(input: unknown): Registry {
     if (!defaults.length || new Set(defaults).size !== defaults.length || defaults.some(id => !rows.some(p => p.id === id && p.enabled)))
       throw new Error("Invalid default providers");
   }
+  if (!r.anime.some(p => p.enabled && p.template?.includes("{season}"))) throw new Error("No season-aware anime provider");
   return r;
 }
 

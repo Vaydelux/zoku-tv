@@ -1,3 +1,11 @@
 # Shared provider registry
 
 Edit `providers.json`, increment its integer version and commit to main. Zoku consumes this file at build time; Android consumers can fetch the deployed HTTPS path. Never include credentials, scripts, or tokens. `enabled` is configuration availability, not proof of licensing; existing external records are unverified. Use only authorized content. Disabled Cinezo anime lacks an episode selector. Existing preferences can override default selection/order. Runtime validation rejects malformed routes. The public HTTPS origin is the distribution trust boundary; no independent signing key is configured.
+
+## Domain review (2026-12-16)
+
+1Embed remains on 1embed.cc: available indexed integration documentation specifies that host. The proposed 1embed.lol identity, routes and authorization could not be verified. Do not add a duplicate or assume the same path contract. The live catalog and saved active choices are separate; Settings displays the deployed registry version and catalog totals.
+
+## Optional owner-controlled signature provisioning
+
+Generate a P-256 signing key on the owner's trusted machine outside the repository (for example `openssl ecparam -name prime256v1 -genkey -noout -out /private/path/registry-key.pem`). Never commit the private key or put it in public assets. Run `npm run registry:sign -- /private/path/registry-key.pem` after editing and incrementing providers.json. Commit only providers.json, providers.signed.json and signing-public.pem. Copy the public PEM to Bousygram `app/src/main/assets/extras-provider-signing-public.pem` for the first signed Android release; subsequent remote updates are checked against this locally pinned key. Key rotation requires an explicit trusted client update. `npm run registry:verify` checks the envelope against the exact canonical bytes; prebuild refuses stale or invalid signed envelopes when signing is provisioned. Until the owner provisions a key, unsigned HTTPS mode remains explicitly identified. No private key is generated or retained by this change.

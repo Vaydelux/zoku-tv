@@ -30,6 +30,7 @@ import {
   exportServerConfigJson,
 } from "@/lib/dynamic-servers";
 import { EMBED_SERVER_CATALOG } from "@/lib/embed";
+import { PROVIDER_REGISTRY } from "@/lib/provider-registry";
 import { ANIME_EMBED_SERVER_CATALOG } from "@/lib/anime-embed";
 
 interface DynamicServersPanelProps {
@@ -236,6 +237,15 @@ export function DynamicServersPanel({
           <FileJson className="h-4 w-4" />
           <span>JSON Export / Import</span>
         </button>
+      </div>
+
+      <div className="rounded-xl border border-border-custom bg-surface/40 p-3 space-y-1" data-testid="provider-registry-version">
+        <p className="text-xs font-semibold text-on-surface">Shared provider registry · v{PROVIDER_REGISTRY.version}</p>
+        <p className="text-xs text-on-surface-variant">
+          {EMBED_SERVER_CATALOG.length} movie/TV and {ANIME_EMBED_SERVER_CATALOG.length} anime providers in the deployed catalog.
+          Your active choices are saved separately; new catalog entries appear in the available library until enabled.
+        </p>
+        <a href="/registry/providers.json" target="_blank" rel="noreferrer" className="text-xs text-primary underline underline-offset-2">View deployed registry JSON</a>
       </div>
 
       {/* JSON Export / Import Drawer */}
