@@ -1,11 +1,11 @@
 # AGENTS.md — Zoku TV engineering handoff
 
 ## Current mission
-Implement and finalize the approved **Zoku Cinematic** native branding refactor, replacing iOS imitation while preserving product behavior. Read [frozen plan](docs/roadmap/zoku-cinematic-native-design.md) before editing. This is the active design authority; older roadmap/design docs are historical where inconsistent.
+Maintain the delivered **Zoku Cinematic** native branding refactor. Implementation scope is frozen; only verified regressions or outstanding acceptance findings may reopen it. Read [frozen plan](docs/roadmap/zoku-cinematic-native-design.md) before editing. This is the active design authority; older roadmap/design docs are historical where inconsistent.
 
 ## Execution rules
 - main only; incremental coherent commits, no force push; use expected-head protection. No GitHub Actions (use [skip ci] on commits). Vercel main deployment only; no new paid infrastructure or dependencies.
-- Start at first unchecked P0 item; batch related work, avoid speculative features and unnecessary tests/docs. Review source before edits. Preserve canonical SVG, 25 themes and saved IDs, auth/profile isolation, content eligibility, Kids Mode, PWA, existing providers and playback. Do not widen trust boundaries.
+- Resume at first unresolved acceptance item; batch related work, avoid speculative features and unnecessary tests/docs. Review source before edits. Preserve canonical SVG, 25 themes and saved IDs, auth/profile isolation, content eligibility, Kids Mode, PWA, existing providers and playback. Do not widen trust boundaries.
 - Update this file at each integration checkpoint in same commit where practical: completed items, remaining items, exact commit/ref, evidence, blockers, next action. Never mark work done based solely on intention; never claim device or browser verification from HTTP/build alone.
 - Keep durable plan and this handoff through finalization; mark completed and freeze when release gates are met. Do not delete documentation until user requests it.
 
@@ -23,15 +23,15 @@ Implement and finalize the approved **Zoku Cinematic** native branding refactor,
 | P0 | Tokens, pattern defaults, naming and metadata | Implemented; build READY | Zoku Nocturne, shared canvas, 9 patterns, legacy aliases, source tests updated. Browser checks pending. |
 | P1 | Header/mobile navigation/Zoku Live | Implemented; build READY | edge-anchored nav, live trigger, structured header; route and control contracts preserved |
 | P1 | Movie/anime hero and browse controls | Implemented; build READY | dark scoped artwork scrim, shared CTA, structured catalog and filter controls |
-| P2 | Cross-route UI consistency | Implemented; qualification pending | shared card/dialog/control radii, entry/settings/library/detail/error surfaces, Zoku copy, documentation; browser review pending |
-| P3 | Build, browser smoke, Vercel production and freeze | Next | inspect production build for this batch and record actual results; no authenticated/device evidence yet |
+| P2 | Cross-route UI consistency | Implemented; build READY | shared card/dialog/control radii, entry/settings/library/detail/error surfaces, Zoku copy, documentation; browser review pending |
+| P3 | Build, browser smoke, Vercel production and freeze | Release deployed; acceptance pending | production READY, 9/9 HTTP probes, 25/25 primary CTA contrast calculations; browser/device acceptance not run, scope frozen pending defects |
 
 ## Completion gates
 Functional integrated app, installable PWA, production build ready, critical user journeys and responsive presentation verified to extent environment permits. Record manual/device gaps separately; do not falsely certify enterprise readiness or browser acceptance. No exhaustive environment-only validation gate. Final response includes built changes, production link, exact commit, actual verification, missing items, and freeze decision.
 
 ## Resume procedure
 1. Read this file and frozen plan; check main SHA, current deployment, working diff.
-2. Execute first pending batch and related independent changes; no new feature scope.
+2. Execute only unresolved acceptance checks or confirmed regression fixes; no new feature scope.
 3. Check relevant build/critical behavior; commit source plus updated ledger; inspect Vercel status at meaningful checkpoints.
 4. Continue through P3; update design-system/README and freeze. 
 
@@ -43,3 +43,10 @@ Functional integrated app, installable PWA, production build ready, critical use
 
 ### P2 checkpoint
 - Parent 6ff0ba08f91a1ab8e4473c04860d07d6ae9f64d4; P0 and P1 deployments READY (dpl_78EoBdXynpGk1wg2CpS2qgJmoipL and dpl_2tsaUrhNL5tXXXZDMEmpLgJTupH8). P2 normalizes shared card, panel and action geometry, reduces unnecessary action-strip blur, updates user-facing Zoku copy across auth, settings, footer, search/discover/library and detail surfaces, and refreshes design-system/README. Internal legacy CSS classes remain compatibility selectors. No domain logic or provider changes. P2 Vercel build and actual browser/device acceptance pending. Next: P3 release qualification; address actual regressions only.
+
+### P3 checkpoint — 2026-12-17 (Asia/Manila)
+- Qualified application source: 8edff1f48ff4f074815235a4ceb87ca0c907a006. Vercel deployment dpl_8TvTzRW7knmLyFCtZGgnoLh8cs64 READY, production alias zoku-tv.vercel.app; compilation and Next.js type-check completed, 13/13 static pages generated, production build 42s. P2 diff reviewed: 31 files, presentation and documentation only.
+- Production HTTP checks 9/9 passed: root/login/signup (Zoku Live metadata, zoku-ribbon default and JS/manifest references), default and Matcha-light standalone manifests, default SVG icon (signal #EF476F to #FFAE45), light maskable PNG, ICO, service worker (v8 and isolation logic present). No HTTP check is a substitute for hydration, install or authentication evidence.
+- Computed WCAG contrast for solid primary and the actual button-gradient endpoint across 25 source palette seeds (same primary for dark/light): minimum 4.70:1 solid and 5.76:1 endpoint; default 5.80/6.62, Sunset 7.49/8.39, Matcha 9.22/10.07. All pass 4.5:1 for those specific pairs only; not a whole-app accessibility certification.
+- GitHub push workflow runs for qualified application SHA: zero. No paid compute or new dependencies added. Local execution blocked by Node 22.16 (project requires >=24.12 <25) and unavailable external DNS/network. Existing browser smoke script deliberately refuses remote production URLs; do not bypass it or fabricate authenticated results. No standalone npm test, real browser rendering, PWA install, authenticated profile flow, actual playback, touch/TV D-pad or visual acceptance claimed.
+- Decision: freeze implemented visual scope, keep production live and preserve this durable handoff. Next action is a focused device/browser acceptance pass (320/390/768/1024/1440/1920 widths plus landscape, both catalogs, light/dark, pattern none persistence, auth/profile, watch, restricted content and PWA install). Fix only reproducible defects. Documentation-only follow-up does not change application source. Older iOS-oriented roadmaps and original patch are historical references, not active instructions.

@@ -1,8 +1,8 @@
 # Zoku Cinematic — frozen implementation specification
 
-Status: PLANNED, approved direction; no presentation implementation in this documentation commit.
+Status: Implementation delivered and production build/HTTP qualification passed; scope frozen, browser and device acceptance pending. See AGENTS.md P3 checkpoint for actual evidence.
 Baseline: f58b949a7900adbd9584327b04101dc9807c269d; Vercel production READY (phase-2 patch).
-Authority: root AGENTS.md. Supersedes visual direction in older roadmap/design documents; does not supersede security or domain contracts.
+Authority: root AGENTS.md. Supersedes visual direction in older roadmap/design documents and docs/design-phase2-remaining.patch (historical evidence); does not supersede security or domain contracts.
 
 ## Diagnosis and decisions
 - Screenshot: washed-out artwork, floating dock, centered capsule, weak patterns. Actual OS status/call indicators are not app chrome; preserve safe areas.
@@ -16,31 +16,34 @@ Authority: root AGENTS.md. Supersedes visual direction in older roadmap/design d
 - Typography: reuse existing installed fonts; Inter body if already available, editorial display hierarchy, no new remote font dependency. CSS-only motion 160–240ms UI, respect reduced motion. No new dependency, WebGL, video backgrounds, subscriptions or hosting costs.
 
 ## Ordered workstreams
-### P0 Foundation and brand contract
+### P0 Foundation and brand contract (implemented; build READY)
 - [ ] Inventory visible iOS/Apple language and CSS selector usage (distinguish legitimate platform guidance).
 - [ ] app/globals.css, app/cinematic.css, lib/themes.ts: semantic Zoku surface/action/focus/radius/pattern/hero tokens, migrate shared primitives and legacy selectors incrementally; CSS aliases temporarily if necessary, remove unused after search. Keep default theme resolver and SSR fallback coherent; lib/pwa-brand.ts follows theme.
 - [ ] app/layout.tsx metadata, README, ThemeStudioSection, AuthThemePicker and visible labels: Zoku terminology; keep persisted IDs/aliases and test IDs.
 - [ ] lib/background-patterns.ts, components/AmbientBackground.tsx, app/globals.css, preauth-theme/profile preferences: single visible pattern layer with correct default vs explicit none, previews and reduced-motion/performance parity.
 - Gate: theme switch/persistence and PWA branding continue; no new runtime errors; contrast spot checks on default, warm, green, light/dark. Record commit and actual evidence.
 
-### P1 Navigation and hero (highest visual impact)
+### P1 Navigation and hero (implemented; build READY)
 - [ ] Navbar, MobileTabBar, DynamicIsland, design-navigation, cinematic.css: compact app header, anchored mobile bottom nav, desktop inline destinations; preserve search/profile/appearance/live controls. Align top/bottom padding, scroll offsets, hero offset, route-state shell and safe areas. Avoid duplicate nav and overlapping controls at 320px.
 - [ ] HeroCarousel, anime/CinematicAnimeHero, anime/AnimeHeroBanner (verify actual use), globals.css, cinematic.css: scoped cinematic foreground and scrims; no pale wash; artwork full contrast outside copy zone, mobile crop and desktop text column; metadata compact labels, CTA + secondary actions, carousel controls; loading/no image fallback.
 - [ ] HomeBrowseShell, home/discover/genres: catalog switch, sort and filter rails structured, responsive wrapping/scroll, preserve selection, drag and accessibility.
 - Gate: 320/390/768/1024/1440/1920 widths, short landscape, home and anime, no horizontal overflow, clipped controls, nav overlap, or artwork wash; inspect actual screenshots where browser available.
 
-### P2 Cross-route consistency
+### P2 Cross-route consistency (implemented; build READY)
 - [ ] TitleCard/TitleRail, anime/AnimeCard/rails, Continue Watching, Search, Discover, Watchlist: consistent surface, spacing, empty/error/skeleton and interaction states.
 - [ ] Title/anime details, watch routes, TheaterPlayerShell, CinematicVideoPlayer, resume/auto-next, RouteStateShell, WatchRouteState: presentation only, preserve fail-closed content gates and playback controls, full screen, keyboard and TV.
 - [ ] BrandShell, login/signup/profiles, AuthGate, settings, Theme Studio, QuickInspectorDrawer, CommandPalette, FloatingMenu, Primitives, Toast, loading, 404/error, footer: consistent Zoku material and focus, no regression to startup fixes or modal scroll/focus.
 - Gate: all route families coherent; all existing actions accessible; no white wash or iOS mimicry; no duplicate surfaces; account/profile/library unaffected.
 
-### P3 Qualification and finalization
+### P3 Qualification and finalization (production qualified; browser/device acceptance open)
 - [ ] Review actual diff, no unrelated domain changes; run npm run typecheck, npm test, npm run build locally where authorized environment supports Node >=24.12 <25; otherwise use Vercel build and state unrun checks. No GitHub Actions.
 - [ ] Browser smoke (existing scripts/rc-browser-smoke.mjs if available) plus actual touch/keyboard/TV and PWA checks; report device gaps honestly. Verify auth startup, profile selection, route navigation, theme persistence, explicit none, overlays, permitted playback and restricted states. Check contrast and reduced motion; no secrets or personal profile screenshots in repo.
-- [ ] Verify production READY and alias zoku-tv.vercel.app points to intended main SHA; check root, login, manifest/icon/service worker HTTP responses. Do not confuse HTTP 200 with browser acceptance.
-- [ ] Update AGENTS.md progress, acceptance results and known limitations; update docs/design-system.md and README; mark old roadmap/patch historical (do not silently delete evidence). Freeze scope and stop feature expansion. Keep AGENTS.md as durable handoff after completion.
+- [x] Verify production READY and alias zoku-tv.vercel.app points to intended main SHA; check root, login, manifest/icon/service worker HTTP responses. Do not confuse HTTP 200 with browser acceptance.
+- [x] Update AGENTS.md progress, acceptance results and known limitations; update docs/design-system.md and README; retain historical roadmap/patch. Freeze scope and stop feature expansion. Keep AGENTS.md as durable handoff after completion.
 - Rollback: revert defective scoped commit on main (no force push), preserve prior known READY deployment; only promote verified build. No security policy rollback.
 
 ## Explicit non-goals
 No API/provider changes, new scraping or streaming sources, auth redesign, database migration, billing, new features, theme removal, native app rewrite or new graphics dependency. Preserve TMDB/AniList, Firebase, content policy, Kids Mode, player/provider contracts, progress, route URLs, PWA install and cache isolation, startup recovery. Do not weaken iframe sandbox or eligibility checks.
+
+## Delivery evidence
+P0/P1/P2 source batches are committed and their Vercel deployments passed. Original checklist is retained as design acceptance reference; unchecked items indicate remaining unverified or not individually audited conditions, not a request for another redesign. See AGENTS.md for exact qualified application SHA and verification scope. No browser/device acceptance is implied.
