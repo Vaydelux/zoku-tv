@@ -130,7 +130,7 @@ export function GenreRailsSection({
               (availableGenres.length > 0 && selectedGenreIds.length === availableGenres.length)
             }
             data-testid="select-all-genres-btn"
-            className="liquid-glass-pill rounded-full px-3.5 py-1.5 text-xs font-semibold text-primary disabled:opacity-45"
+            className="liquid-glass-pill rounded-[var(--radius-control)] px-3.5 py-1.5 text-xs font-semibold text-primary disabled:opacity-45"
           >
             Select All ({availableGenres.length})
           </button>
@@ -139,7 +139,7 @@ export function GenreRailsSection({
             onClick={onResetDefaults}
             disabled={saving}
             data-testid="reset-default-genres-btn"
-            className="liquid-glass-pill rounded-full px-3.5 py-1.5 text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+            className="liquid-glass-pill rounded-[var(--radius-control)] px-3.5 py-1.5 text-xs font-semibold text-on-surface-variant hover:text-on-surface"
           >
             Reset Default
           </button>
@@ -195,7 +195,7 @@ export function GenreRailsSection({
           onClick={onSave}
           disabled={saving || !genrePreferencesDirty}
           data-testid="save-genre-rails"
-          className="liquid-glass-cta inline-flex items-center gap-2 rounded-full py-2.5 px-6 text-xs font-bold disabled:opacity-50"
+          className="liquid-glass-cta inline-flex items-center gap-2 rounded-[var(--radius-control)] py-2.5 px-6 text-xs font-bold disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>

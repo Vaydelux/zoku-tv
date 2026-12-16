@@ -159,7 +159,7 @@ export function CacheAndPrivacySection({
             type="button"
             onClick={() => onRequestAction("clear_cache")}
             disabled={saving}
-            className="liquid-glass-cta shrink-0 inline-flex items-center gap-2 rounded-full py-2.5 px-5 text-xs font-bold"
+            className="liquid-glass-cta shrink-0 inline-flex items-center gap-2 rounded-[var(--radius-control)] py-2.5 px-5 text-xs font-bold"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Clear Local Caches</span>

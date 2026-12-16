@@ -72,7 +72,7 @@ export function ThemeStudioSection({
         </p>
       </div>
 
-      {/* Live Liquid Glass Canvas Preview */}
+      {/* Live Zoku Canvas Preview */}
       <div
         data-testid="settings-live-theme-preview"
         className="relative overflow-hidden rounded-[24px] border border-[var(--glass-border-strong)] p-5 shadow-lg"
@@ -168,7 +168,7 @@ export function ThemeStudioSection({
       {/* 60fps TV / WebView Optimization */}
       <div
         data-testid="settings-perf-mode-card"
-        className="rounded-[22px] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-4 space-y-3"
+        className="rounded-[var(--radius-panel)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-4 space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
@@ -229,7 +229,7 @@ export function ThemeStudioSection({
           <button
             type="button"
             onClick={onOpenGpuOverlay}
-            className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-primary"
+            className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3.5 py-1.5 text-xs font-semibold text-primary"
           >
             <Activity className="h-3.5 w-3.5" />
             <span>GPU Overlay</span>

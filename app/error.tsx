@@ -18,7 +18,7 @@ export default function AppError({
 
   return (
     <div className="min-h-screen bg-transparent text-on-surface flex items-center justify-center px-4 py-16">
-      <div className="liquid-glass-elevated w-full max-w-lg rounded-[30px] p-6 sm:p-8 text-center space-y-5">
+      <div className="liquid-glass-elevated w-full max-w-lg rounded-[var(--radius-panel)] p-6 sm:p-8 text-center space-y-5">
         <div className="flex flex-col items-center gap-3">
           <Link href="/home" aria-label="Zoku TV Home">
             <BrandMark size="sm" />

@@ -80,7 +80,7 @@ export function DiagnosticsSection({
           Graphics (GPU), System &amp; Cloud Diagnostics
         </h2>
         <p className="text-xs text-on-surface-variant">
-          Inspect graphics hardware capabilities, tune Liquid Glass acceleration flags, and verify cloud sync.
+          Inspect graphics hardware capabilities, tune graphics acceleration flags, and verify cloud sync.
         </p>
       </div>
 
@@ -111,7 +111,7 @@ export function DiagnosticsSection({
             type="button"
             data-testid="open-gpu-overlay-btn"
             onClick={onOpenGpuOverlay}
-            className="liquid-glass-pill shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-primary"
+            className="liquid-glass-pill shrink-0 inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-4 py-2 text-xs font-bold text-primary"
           >
             <Sliders className="h-3.5 w-3.5" />
             <span>Open GPU Overlay</span>
@@ -239,7 +239,7 @@ export function DiagnosticsSection({
           <button
             type="button"
             onClick={onOpenPerfTelemetry}
-            className="liquid-glass-cta px-4 py-2 rounded-full text-xs font-semibold shrink-0 self-start sm:self-auto"
+            className="liquid-glass-cta px-4 py-2 rounded-[var(--radius-control)] text-xs font-semibold shrink-0 self-start sm:self-auto"
           >
             Open Live Telemetry
           </button>

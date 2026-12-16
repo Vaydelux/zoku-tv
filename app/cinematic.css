@@ -7,7 +7,7 @@
 :root {
   --cinematic-gutter: clamp(16px, 3.5vw, 56px);
   --cinematic-page-max: 1360px;
-  --cinematic-radius: 20px;
+  --cinematic-radius: var(--radius-card);
   --cinematic-header-height: 72px;
 }
 
@@ -120,7 +120,7 @@
   scroll-snap-type: x mandatory;
 }
 
-/* Edge-Aware Squircle Liquid Glass Poster Art Expansion */
+/* Edge-Aware Cinematic Poster Art Expansion */
 .cinematic-poster-card {
   scroll-snap-align: start;
   color: var(--on-surface);
@@ -172,7 +172,7 @@
   box-shadow: var(--shadow-card-hover);
 }
 
-/* Continue Watching 16:9 Glass Cards */
+/* Continue Watching 16:9 Cards */
 .zoku-continue-card {
   scroll-snap-align: start;
 }
@@ -234,7 +234,7 @@
   }
 }
 
-/* Liquid Glass Genre Tiles */
+/* Zoku Genre Tiles */
 .zoku-cinematic-genres main {
   max-width: var(--cinematic-page-max);
   margin-inline: auto;

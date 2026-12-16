@@ -213,7 +213,7 @@ export function CommandPalette() {
       {
         id: "act-settings",
         group: "Actions",
-        title: `Settings & ${THEME_OPTIONS.length} Liquid Glass Themes`,
+        title: `Settings & ${THEME_OPTIONS.length} Zoku Themes`,
         subtitle: "Themes, Light/Dark glass, profiles, Kids Mode, and diagnostics",
         icon: "settings",
         onSelect: () => navigate("/settings"),
@@ -363,7 +363,7 @@ export function CommandPalette() {
         if (e.target === e.currentTarget) setOpen(false);
       }}
     >
-      <div className="liquid-glass-elevated w-full max-w-2xl overflow-hidden rounded-t-[30px] sm:rounded-[28px] flex flex-col max-h-[82dvh] animate-scale-up">
+      <div className="liquid-glass-elevated w-full max-w-2xl overflow-hidden rounded-t-[var(--radius-sheet)] sm:rounded-[var(--radius-sheet)] flex flex-col max-h-[82dvh] animate-scale-up">
         {/* Search Input Row */}
         <div className="flex items-center gap-3 border-b border-[var(--glass-border)] focus-within:border-primary/60 transition-colors px-5 py-4">
           <Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />

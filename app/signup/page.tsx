@@ -54,11 +54,11 @@ function SignupPageContent() {
 
   return (
     <BrandShell>
-      {/* Top Floating Brand Dynamic Island Pill */}
+      {/* Connection status */}
       <div className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 flex justify-center px-4 sm:top-[max(1.25rem,env(safe-area-inset-top))]">
         <div
           data-testid="auth-storage-mode-badge"
-          className="dynamic-island-capsule pointer-events-auto inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[11px] font-semibold text-white"
+          className="dynamic-island-capsule pointer-events-auto inline-flex h-9 items-center gap-2 rounded-[var(--radius-control)] px-3.5 text-[11px] font-semibold text-white"
         >
           <span
             className={`h-2 w-2 rounded-full ${
@@ -82,7 +82,7 @@ function SignupPageContent() {
       <AuthThemePicker />
 
       <div className="flex min-h-[100dvh] items-center justify-center px-4 pt-20 pb-10 sm:px-6 sm:py-16 lg:px-8">
-        <div className="liquid-glass-elevated relative z-10 w-full max-w-md overflow-hidden rounded-[30px] p-6 sm:p-8 animate-slide-up">
+        <div className="liquid-glass-elevated relative z-10 w-full max-w-md overflow-hidden rounded-[var(--radius-sheet)] p-6 sm:p-8 animate-slide-up">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-8 top-0 h-[2px] rounded-full opacity-90"
@@ -97,7 +97,7 @@ function SignupPageContent() {
               Create your account
             </h1>
             <p className="mt-1.5 text-sm text-on-surface-variant max-w-xs leading-relaxed">
-              Set up your personal profiles, custom Liquid Glass themes, and saved watchlists.
+              Set up your personal profiles, custom Zoku themes, and saved watchlists.
             </p>
           </div>
 
@@ -188,7 +188,7 @@ function SignupPageContent() {
             <button
               type="submit"
               disabled={loading}
-              className="liquid-glass-cta group w-full min-h-[48px] flex items-center justify-center gap-2 rounded-full py-2.5 px-5 text-sm font-semibold disabled:opacity-50"
+              className="liquid-glass-cta group w-full min-h-[48px] flex items-center justify-center gap-2 rounded-[var(--radius-control)] py-2.5 px-5 text-sm font-semibold disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -219,7 +219,7 @@ function SignupPageContent() {
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="liquid-glass-pill w-full min-h-[48px] flex items-center justify-center gap-3 rounded-full py-2.5 px-4 text-sm text-on-surface font-semibold disabled:opacity-50"
+            className="liquid-glass-pill w-full min-h-[48px] flex items-center justify-center gap-3 rounded-[var(--radius-control)] py-2.5 px-4 text-sm text-on-surface font-semibold disabled:opacity-50"
           >
             {loading ? <Spinner className="h-4 w-4" /> : <GoogleAuthBadge className="h-4 w-4" />}
             <span>

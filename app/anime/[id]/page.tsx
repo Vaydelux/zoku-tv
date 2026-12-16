@@ -302,12 +302,12 @@ export default function AnimeDetailPage({ params }: AnimeDetailPageProps) {
             onClick={() => router.back()}
             aria-label="Go back"
             data-tv-focusable="true"
-            className="liquid-glass-pill absolute top-6 left-4 sm:left-8 inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface hover:text-primary"
+            className="liquid-glass-pill absolute top-6 left-4 sm:left-8 inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-on-surface hover:text-primary"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
 
-          <div className="liquid-glass-elevated flex flex-col sm:flex-row items-start sm:items-end gap-6 rounded-[30px] p-5 sm:p-7">
+          <div className="liquid-glass-elevated flex flex-col sm:flex-row items-start sm:items-end gap-6 rounded-[var(--radius-panel)] p-5 sm:p-7">
             {poster && (
               <img
                 src={poster}
@@ -383,7 +383,7 @@ export default function AnimeDetailPage({ params }: AnimeDetailPageProps) {
                         `/watch/anime/${activeSeason.anilistId}/${activeSeason.filmuSeason}/1`
                       )
                     }
-                    className="liquid-glass-cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-bold"
+                    className="liquid-glass-cta inline-flex items-center gap-2 rounded-[var(--radius-control)] px-6 py-3 text-xs font-bold"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     Play S{activeSeason.seasonNumber} E1
@@ -396,7 +396,7 @@ export default function AnimeDetailPage({ params }: AnimeDetailPageProps) {
                     data-testid="anime-watch-trailer-btn"
                     data-tv-focusable="true"
                     onClick={() => setTrailerOpen(true)}
-                    className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold hover:text-primary"
+                    className="liquid-glass-pill inline-flex items-center gap-2 rounded-[var(--radius-control)] px-5 py-3 text-xs font-semibold hover:text-primary"
                   >
                     <Film className="h-4 w-4 text-primary" />
                     Watch Trailer
@@ -407,7 +407,7 @@ export default function AnimeDetailPage({ params }: AnimeDetailPageProps) {
                   type="button"
                   data-tv-focusable="true"
                   onClick={handleWatchlist}
-                  className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold"
+                  className="liquid-glass-pill inline-flex items-center gap-2 rounded-[var(--radius-control)] px-5 py-3 text-xs font-semibold"
                 >
                   {inWatchlist ? <Check className="h-4 w-4 text-primary" /> : <Plus className="h-4 w-4" />}
                   {inWatchlist ? "In Watchlist" : "Add to Watchlist"}

@@ -38,9 +38,9 @@ export interface CinematicMediaCardProps {
 }
 
 /**
- * iOS 27/28 Liquid Glass 2:3 squircle poster card.
+ * Zoku Cinematic 2:3 squircle poster card.
  * - Artwork-first resting state with specular glass rim.
- * - Edge-aware hover expansion with frosted Liquid Glass bottom action dock.
+ * - Edge-aware hover expansion with cinematic bottom action strip.
  * - Independent accessible sibling buttons (zero nested interactive elements).
  */
 export function CinematicMediaCard({
@@ -110,7 +110,7 @@ export function CinematicMediaCard({
     >
       <div
         style={{ transformOrigin }}
-        className="cinematic-poster-art relative aspect-[2/3] overflow-hidden rounded-[18px] bg-surface"
+        className="cinematic-poster-art relative aspect-[2/3] overflow-hidden rounded-[var(--radius-card)] bg-surface"
       >
         {/* Fallback placeholder when image is unavailable */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface px-3 text-center text-on-surface-variant">
@@ -132,7 +132,7 @@ export function CinematicMediaCard({
         {/* Specular top glass highlight */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 rounded-[18px] ring-1 ring-inset ring-white/15"
+          className="pointer-events-none absolute inset-0 z-10 rounded-[var(--radius-card)] ring-1 ring-inset ring-white/15"
         />
 
         {/* Subtle frosted New release capsule */}
@@ -149,7 +149,7 @@ export function CinematicMediaCard({
         <button
           type="button"
           data-tv-focusable="true"
-          className="cinematic-poster-open absolute inset-0 z-10 rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-on-surface focus-visible:outline-offset-[-2px]"
+          className="cinematic-poster-open absolute inset-0 z-10 rounded-[var(--radius-card)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-on-surface focus-visible:outline-offset-[-2px]"
           onClick={onOpen}
           aria-label={`Open ${title} details`}
           title={overview || title}
@@ -157,7 +157,7 @@ export function CinematicMediaCard({
           <span className="sr-only">Open {title} details</span>
         </button>
 
-        {/* Directional hover scrim + Frosted Liquid Glass action dock */}
+        {/* Directional hover scrim + Cinematic action strip */}
         <div
           className="cinematic-hover-scrim pointer-events-none absolute inset-0 z-20 flex flex-col justify-end p-2.5"
           style={{
@@ -171,14 +171,14 @@ export function CinematicMediaCard({
             </p>
           )}
 
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-black/55 p-1 backdrop-blur-xl">
+          <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-white/15 bg-black/80 p-1">
             {onPlay && (
               <button
                 type="button"
                 onClick={onPlay}
                 aria-label={`Play ${title}`}
                 data-tv-focusable="true"
-                className="cinematic-poster-action inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-sm transition-transform hover:scale-105"
+                className="cinematic-poster-action inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-contrast shadow-sm transition-transform hover:scale-105"
               >
                 <Play className="h-3 w-3 fill-current ml-0.5" aria-hidden="true" />
               </button>
@@ -192,7 +192,7 @@ export function CinematicMediaCard({
               aria-label={saved ? `Remove ${title} from Watchlist` : `Add ${title} to Watchlist`}
               title={saved ? "In My List" : "Add to My List"}
               onClick={onToggleWatchlist}
-              className={`cinematic-poster-action inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
+              className={`cinematic-poster-action inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                 saved
                   ? "border-primary bg-primary text-primary-contrast"
                   : "border-white/20 bg-white/10 text-white hover:bg-white/20"
@@ -213,7 +213,7 @@ export function CinematicMediaCard({
                 aria-label={`Watch trailer for ${title}`}
                 title={`Trailer: ${title}`}
                 onClick={onQuickTrailer}
-                className="cinematic-poster-action inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+                className="cinematic-poster-action inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
               >
                 <Film className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -227,7 +227,7 @@ export function CinematicMediaCard({
                 aria-label={`Quick inspect ${title}`}
                 title={`Inspect ${title}`}
                 onClick={onQuickInspect}
-                className="cinematic-poster-action inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+                className="cinematic-poster-action inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
               >
                 <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -240,7 +240,7 @@ export function CinematicMediaCard({
               aria-label={watched ? `Mark ${title} as not watched` : `Mark ${title} as watched`}
               title={watched ? "Watched" : "Mark as watched"}
               onClick={onToggleWatched}
-              className={`cinematic-poster-action zoku-watched-toggle ml-auto inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
+              className={`cinematic-poster-action zoku-watched-toggle ml-auto inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                 watched
                   ? "border-emerald-400/70 bg-emerald-500/25 text-emerald-300"
                   : "border-white/20 bg-white/10 text-white hover:bg-white/20"

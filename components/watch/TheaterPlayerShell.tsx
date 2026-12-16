@@ -250,7 +250,7 @@ export function TheaterPlayerShell({
         ? "Ready"
         : "Connecting";
 
-  // Publish live playback telemetry to the floating Dynamic Island
+  // Publish live playback telemetry to the Zoku Live
   useEffect(() => {
     const setTelemetry = useDynamicIslandStore.getState().setPlayerTelemetry;
     setTelemetry({
@@ -399,7 +399,7 @@ export function TheaterPlayerShell({
               )
             ))}
 
-          {/* Auto-Hiding Top iOS 27/28 Liquid Glass Cinema HUD */}
+          {/* Auto-Hiding Top Zoku Cinematic Cinema HUD */}
           <div
             className={`pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 sm:px-5 sm:pt-4 transition-opacity duration-200 ${
               hudVisible ? "opacity-100" : "opacity-0"
@@ -457,7 +457,7 @@ export function TheaterPlayerShell({
                 </div>
               </div>
 
-              {/* Right: Quick Liquid Glass Theater Controls */}
+              {/* Right: Quick Theater Controls */}
               <div className={`flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/50 p-1 ${hudVisible ? "pointer-events-auto" : "pointer-events-none"}`}>
                 {quickEpisodes && quickEpisodes.length > 0 && (
                   <button
@@ -552,7 +552,7 @@ export function TheaterPlayerShell({
             </div>
           </div>
 
-          {/* Slide-Over Smoked Liquid Glass Theater Drawer */}
+          {/* Slide-Over Cinematic Theater Drawer */}
           {drawerOpen && (
             <aside
               role="dialog"

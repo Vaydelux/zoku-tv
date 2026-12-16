@@ -271,7 +271,7 @@ function TmdbDiscoverContent() {
       <Navbar />
 
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
-        <div className="liquid-glass rounded-[28px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="liquid-glass rounded-[var(--radius-panel)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div className="space-y-1">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">
               Curated Discovery Engine
@@ -280,7 +280,7 @@ function TmdbDiscoverContent() {
               Explore Discover Hub
             </h1>
             <p className="text-xs text-on-surface-variant">
-              Filter genres, years, languages, and ratings to build custom Liquid Glass feeds.
+              Filter genres, years, languages, and ratings to build custom Zoku feeds.
             </p>
           </div>
 

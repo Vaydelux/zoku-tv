@@ -279,7 +279,7 @@ export function QuickInspectorDrawer() {
         if (e.target === e.currentTarget) closeInspector();
       }}
     >
-      <aside className="zoku-inspector-drawer liquid-glass-elevated relative flex max-h-[88dvh] md:max-h-none w-full md:w-[416px] flex-col overflow-hidden rounded-t-[30px] md:rounded-t-none md:rounded-l-[30px]">
+      <aside className="zoku-inspector-drawer liquid-glass-elevated relative flex max-h-[88dvh] md:max-h-none w-full md:w-[416px] flex-col overflow-hidden rounded-t-[var(--radius-sheet)] md:rounded-t-none md:rounded-l-[var(--radius-sheet)]">
         {/* Kakei-Style Inspector Header Bar */}
         <div className="flex items-center justify-between gap-3 border-b border-[var(--glass-border)] px-5 py-3.5">
           <div className="flex items-center gap-2 min-w-0">
@@ -303,7 +303,7 @@ export function QuickInspectorDrawer() {
               onClick={closeInspector}
               aria-label="Close inspector"
               data-tv-focusable="true"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] text-on-surface-variant hover:text-on-surface transition-colors"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] text-on-surface-variant hover:text-on-surface transition-colors"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -313,7 +313,7 @@ export function QuickInspectorDrawer() {
         {/* Scrollable Inspector Body */}
         <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-5">
           {/* Framed Artwork Hero Card */}
-          <div className="relative overflow-hidden rounded-[22px] border border-[var(--glass-border)] bg-background/60 aspect-[16/10]">
+          <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--glass-border)] bg-background/60 aspect-[16/10]">
             {resolved.backdropUrl && !artworkFailed ? (
               <img
                 src={resolved.backdropUrl}
@@ -381,7 +381,7 @@ export function QuickInspectorDrawer() {
                 closeInspector();
                 router.push(watchHref);
               }}
-              className="liquid-glass-cta inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold"
+              className="liquid-glass-cta inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-xs font-semibold"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               Watch Now
@@ -390,7 +390,7 @@ export function QuickInspectorDrawer() {
               type="button"
               data-tv-focusable="true"
               onClick={handleOpenTrailer}
-              className="liquid-glass-pill inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold text-on-surface"
+              className="liquid-glass-pill inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-xs font-semibold text-on-surface"
             >
               <Film className="h-3.5 w-3.5 text-primary" />
               Trailer
@@ -505,7 +505,7 @@ export function QuickInspectorDrawer() {
               closeInspector();
               router.push(detailHref);
             }}
-            className="liquid-glass-pill flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-xs font-semibold text-on-surface hover:text-primary"
+            className="liquid-glass-pill flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] text-xs font-semibold text-on-surface hover:text-primary"
           >
             <span>Open Full Details &amp; Episodes</span>
             <ArrowUpRight className="h-3.5 w-3.5" />

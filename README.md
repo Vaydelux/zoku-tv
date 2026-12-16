@@ -6,9 +6,11 @@ A cinematic, multi-profile entertainment discovery and streaming portal built wi
 
 ## Key Capabilities
 
+- **Zoku Cinematic**: Signature geometric branding, artwork-preserving hero scrims in both appearance modes, nine selectable canvas patterns and responsive navigation. See [design system](docs/design-system.md) and [engineering handoff](AGENTS.md).
+
 - **Dual Catalog Architecture**: Seamlessly switch between **Movies & TV** (TMDB v4 API + resilient offline/fallback catalog) and **Anime** (AniList GraphQL API).
 - **Multi-Profile Isolation & Real Kids Mode**:
-  - Up to 5 profiles per account with customizable avatars, accent colors, 18 color themes, Dark/Light appearance modes, and per-profile genre rails.
+  - Up to 5 profiles per account with customizable avatars, accent colors, 25 color themes, Dark/Light appearance modes, and per-profile genre rails.
   - Conservative **Kids Mode** content classification ([`lib/kids-mode.ts`](file:///c:/Users/Jericho.Mosqueda/Downloads/zoku-tv/lib/kids-mode.ts)) enforced across Homepage, Discover, Genre, Search, Autocomplete, Title/Anime Details, and Watch routes.
 - **Watchlist Live Search & Interactive D3 Analytics**:
   - Real-time filtering by **title** or **creator / director / studio name** ([`app/watchlist/page.tsx`](file:///c:/Users/Jericho.Mosqueda/Downloads/zoku-tv/app/watchlist/page.tsx)).

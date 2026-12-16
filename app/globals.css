@@ -320,8 +320,7 @@ html.appearance-light .zoku-pattern-layer { opacity: .42; }
   color: var(--on-surface);
   border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 var(--glass-highlight-inset),
-    0 4px 16px rgba(0, 0, 0, 0.14);
+    inset 0 1px 0 var(--glass-highlight-inset);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   transition:
@@ -384,7 +383,7 @@ html.appearance-light .zoku-pattern-layer { opacity: .42; }
   }
 }
 
-/* Tactile iOS Pill Toggle Switch */
+/* Accessible toggle switch (legacy selector) */
 .ios-switch {
   position: relative;
   display: inline-flex;
@@ -407,7 +406,7 @@ html.appearance-light .zoku-pattern-layer { opacity: .42; }
 }
 
 /* ============================================================================
- * iOS 27/28 & macOS Liquid Glass Scrollbars
+ * Zoku themed scrollbars
  * Floating inset translucent pills with zero stepper arrows, smooth hover
  * expansion, and theme-accented drag feedback across Dark & Light glass modes.
  * ========================================================================== */
@@ -474,7 +473,7 @@ html::-webkit-scrollbar-corner {
   background-clip: padding-box;
 }
 
-/* Compact razor-thin iOS floating scrollbar for drawers, popovers & sheets */
+/* Compact razor-thin inset scrollbar for drawers, popovers & sheets */
 .custom-scrollbar {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -517,7 +516,7 @@ html::-webkit-scrollbar-corner {
   background-clip: padding-box;
 }
 
-/* Firefox fallback (scoped so Chromium keeps full ::-webkit-scrollbar iOS pills) */
+/* Firefox fallback (scoped so Chromium keeps full ::-webkit-scrollbar styling) */
 @supports not selector(::-webkit-scrollbar) {
   html,
   body,

@@ -328,15 +328,15 @@ export default function TitleDetailPage({ params }: TitlePageProps) {
           onClick={() => router.back()}
           aria-label="Go back"
           data-tv-focusable="true"
-          className="liquid-glass-pill absolute top-6 left-4 sm:left-6 lg:left-8 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface hover:text-primary active:scale-95"
+          className="liquid-glass-pill absolute top-6 left-4 sm:left-6 lg:left-8 z-20 inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-on-surface hover:text-primary active:scale-95"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
       </div>
 
-      {/* 2. Liquid Glass Core Profile Sheet */}
+      {/* 2. Cinematic title overview */}
       <div className="zoku-detail-body relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-24 sm:-mt-32 md:-mt-40 lg:-mt-48 space-y-12">
-        <div className="liquid-glass-elevated flex flex-col md:flex-row gap-8 items-start rounded-[30px] p-5 sm:p-7 md:p-8">
+        <div className="liquid-glass-elevated flex flex-col md:flex-row gap-8 items-start rounded-[var(--radius-panel)] p-5 sm:p-7 md:p-8">
           <div className="w-44 sm:w-56 aspect-[2/3] rounded-[22px] overflow-hidden border border-[var(--glass-border-strong)] bg-surface shadow-2xl shrink-0 mx-auto md:mx-0">
             {posterUrl ? (
               <img src={posterUrl} alt={name} className="h-full w-full object-cover" />

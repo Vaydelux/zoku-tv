@@ -64,7 +64,7 @@ export function ProfilesAndSafetySection({
         <button
           type="button"
           onClick={onManageProfiles}
-          className="liquid-glass-pill rounded-full px-4 py-2.5 text-xs font-semibold text-on-surface hover:text-primary"
+          className="liquid-glass-pill rounded-[var(--radius-control)] px-4 py-2.5 text-xs font-semibold text-on-surface hover:text-primary"
         >
           Switch or Edit All Profiles
         </button>
@@ -126,7 +126,7 @@ export function ProfilesAndSafetySection({
           aria-label="Adult Content"
           aria-checked={!adultFilterEnabled}
           data-testid="adult-content-switch"
-          className="liquid-glass-pill inline-flex min-h-11 items-center gap-3 rounded-full px-3.5 py-2 text-xs font-bold text-on-surface disabled:cursor-wait disabled:opacity-50"
+          className="liquid-glass-pill inline-flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3.5 py-2 text-xs font-bold text-on-surface disabled:cursor-wait disabled:opacity-50"
         >
           <span
             aria-hidden="true"

@@ -5,7 +5,7 @@ import { BrandMark } from "@/components/BrandMark";
 export default function NotFound() {
   return (
     <div className="app-page-shell relative flex min-h-dvh items-center justify-center px-4 py-16 text-on-surface">
-      <div className="liquid-glass-elevated relative z-[1] w-full max-w-lg rounded-[30px] p-6 space-y-5 text-center sm:p-8 animate-slide-up">
+      <div className="liquid-glass-elevated relative z-[1] w-full max-w-lg rounded-[var(--radius-panel)] p-6 space-y-5 text-center sm:p-8 animate-slide-up">
         <div className="flex justify-center">
           <Link href="/home" aria-label="Zoku TV Home">
             <BrandMark size="md" />
@@ -27,7 +27,7 @@ export default function NotFound() {
           <Link
             href="/home"
             data-tv-focusable="true"
-            className="liquid-glass-cta inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold"
+            className="liquid-glass-cta inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-semibold"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             Home
@@ -35,7 +35,7 @@ export default function NotFound() {
           <Link
             href="/search"
             data-tv-focusable="true"
-            className="liquid-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-on-surface hover:text-primary transition-colors"
+            className="liquid-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-semibold text-on-surface hover:text-primary transition-colors"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             Search
@@ -43,7 +43,7 @@ export default function NotFound() {
           <Link
             href="/genres"
             data-tv-focusable="true"
-            className="liquid-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-on-surface hover:text-primary transition-colors"
+            className="liquid-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-semibold text-on-surface hover:text-primary transition-colors"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
             Genres
@@ -51,7 +51,7 @@ export default function NotFound() {
           <Link
             href="/watchlist"
             data-tv-focusable="true"
-            className="liquid-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-on-surface hover:text-primary transition-colors"
+            className="liquid-glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-semibold text-on-surface hover:text-primary transition-colors"
           >
             <Bookmark className="h-4 w-4" aria-hidden="true" />
             Watchlist

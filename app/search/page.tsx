@@ -385,7 +385,7 @@ function SearchPageContent() {
       <Navbar />
 
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
-        <div className="liquid-glass rounded-[28px] p-5 sm:p-7">
+        <div className="liquid-glass rounded-[var(--radius-panel)] p-5 sm:p-7">
           <div className="zoku-search-header flex flex-col items-start max-w-3xl text-left gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">

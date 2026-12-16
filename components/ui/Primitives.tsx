@@ -13,7 +13,7 @@ export function PosterGridSkeleton({ count = 12 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="liquid-glass-subtle aspect-[2/3] rounded-[18px] animate-pulse"
+          className="liquid-glass-subtle aspect-[2/3] rounded-[var(--radius-card)] animate-pulse"
         />
       ))}
     </div>
@@ -36,7 +36,7 @@ export function EmptyStatePanel({
   onAction,
 }: EmptyStatePanelProps) {
   return (
-    <div className="liquid-glass flex flex-col items-center justify-center rounded-[26px] p-10 sm:p-14 text-center space-y-4">
+    <div className="liquid-glass flex flex-col items-center justify-center rounded-[var(--radius-sheet)] p-10 sm:p-14 text-center space-y-4">
       <div className="liquid-glass-pill flex h-14 w-14 items-center justify-center rounded-2xl text-primary">
         {icon || <Film className="h-7 w-7" />}
       </div>
@@ -50,7 +50,7 @@ export function EmptyStatePanel({
         <button
           type="button"
           onClick={onAction}
-          className="liquid-glass-cta mt-2 inline-flex min-h-10 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold"
+          className="liquid-glass-cta mt-2 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] px-6 py-2.5 text-xs font-semibold"
         >
           <span>{actionLabel}</span>
         </button>
@@ -73,7 +73,7 @@ export function ErrorStatePanel({
   return (
     <div
       role="alert"
-      className="liquid-glass flex flex-col items-center justify-center rounded-[26px] border-red-500/30 p-8 sm:p-10 text-center space-y-4"
+      className="liquid-glass flex flex-col items-center justify-center rounded-[var(--radius-sheet)] border-red-500/30 p-8 sm:p-10 text-center space-y-4"
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/12 text-red-400">
         <AlertTriangle className="h-6 w-6" />
@@ -86,7 +86,7 @@ export function ErrorStatePanel({
         <button
           type="button"
           onClick={onRetry}
-          className="liquid-glass-cta inline-flex min-h-10 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold"
+          className="liquid-glass-cta inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] px-6 py-2.5 text-xs font-semibold"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Try Again</span>
@@ -144,7 +144,7 @@ export function ConfirmDialog({
         aria-labelledby="zoku-confirm-title"
         aria-describedby="zoku-confirm-desc"
         onClick={(e) => e.stopPropagation()}
-        className="liquid-glass-elevated relative w-full max-w-md rounded-[28px] p-6 space-y-5 animate-scale-up"
+        className="liquid-glass-elevated relative w-full max-w-md rounded-[var(--radius-sheet)] p-6 space-y-5 animate-scale-up"
       >
         <button
           type="button"
@@ -187,7 +187,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="liquid-glass-pill rounded-full px-4 py-2 text-xs font-semibold text-on-surface disabled:opacity-50"
+            className="liquid-glass-pill rounded-[var(--radius-control)] px-4 py-2 text-xs font-semibold text-on-surface disabled:opacity-50"
           >
             {cancelLabel}
           </button>

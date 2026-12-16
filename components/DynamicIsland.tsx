@@ -200,7 +200,7 @@ export function DynamicIsland() {
     try {
       await updateProfile(currentProfile.id, { catalogMode: next });
     } catch (err) {
-      console.error("Failed to switch catalog from Dynamic Island", err);
+      console.error("Failed to switch catalog from Zoku Live", err);
     }
   };
 
@@ -214,7 +214,7 @@ export function DynamicIsland() {
     try {
       await updateProfile(currentProfile.id, { appearancePreference: next });
     } catch (err) {
-      console.error("Failed to toggle appearance from Dynamic Island", err);
+      console.error("Failed to toggle appearance from Zoku Live", err);
     }
   };
 
@@ -516,7 +516,7 @@ export function DynamicIsland() {
                 type="button"
                 onClick={() => {
                   togglePerfMode();
-                  pushActivity(is60FpsActive ? "Liquid Glass Full" : "60fps TV Mode", {
+                  pushActivity(is60FpsActive ? "Full visual quality" : "60fps TV Mode", {
                     detail: is60FpsActive ? "Blur restored" : "Blur bypassed",
                     tone: "accent",
                   });

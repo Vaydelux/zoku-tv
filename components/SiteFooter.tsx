@@ -38,7 +38,7 @@ export function SiteFooter() {
               ·
             </span>
             <span className="truncate text-xs text-on-surface-variant">
-              Movies, TV, and Anime · iOS Liquid Glass Portal
+              Movies, TV, and Anime · Zoku Cinematic
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium">

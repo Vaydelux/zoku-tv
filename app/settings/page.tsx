@@ -90,7 +90,7 @@ const PerformanceDiagnosticsPanel = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="liquid-glass-subtle h-64 w-full animate-pulse rounded-[22px]" />
+      <div className="liquid-glass-subtle h-64 w-full animate-pulse rounded-[var(--radius-panel)]" />
     ),
   }
 );
@@ -99,7 +99,7 @@ const DynamicServersPanel = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="liquid-glass-subtle h-72 w-full animate-pulse rounded-[22px]" />
+      <div className="liquid-glass-subtle h-72 w-full animate-pulse rounded-[var(--radius-panel)]" />
     ),
   }
 );
@@ -240,7 +240,7 @@ function SettingsPageContent() {
     };
   }, [user, currentProfile?.id, iframeMode]);
 
-  // Keep local draft polarity & catalog mode in sync when toggled from Navbar or Dynamic Island
+  // Keep local draft polarity & catalog mode in sync when toggled from navigation or Zoku Live
   useEffect(() => {
     if (!currentProfile) return;
     setLocalAppearance(
@@ -547,7 +547,7 @@ function SettingsPageContent() {
     {
       heading: "Appearance & Browsing",
       items: [
-        { id: "theme", label: `Liquid Glass (${THEME_OPTIONS.length})`, icon: Palette },
+        { id: "theme", label: `Themes (${THEME_OPTIONS.length})`, icon: Palette },
         { id: "catalog", label: "Browsing & Catalog", icon: Clapperboard },
         { id: "genre-rails", label: "Home Genre Rails", icon: LayoutGrid, disabled: isAnimeCatalog },
       ],
@@ -582,7 +582,7 @@ function SettingsPageContent() {
             type="button"
             onClick={() => router.push("/home")}
             aria-label="Back to Home"
-            className="liquid-glass-pill inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface hover:text-primary"
+            className="liquid-glass-pill inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-on-surface hover:text-primary"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -592,7 +592,7 @@ function SettingsPageContent() {
               <span>Settings</span>
             </h1>
             <p className="text-xs text-on-surface-variant">
-              Liquid Glass studio, household safety, playback servers, and enterprise diagnostics.
+              Theme Studio, household safety, playback servers, and enterprise diagnostics.
             </p>
           </div>
         </div>

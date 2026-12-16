@@ -270,8 +270,8 @@ function WatchlistPageContent() {
       <Navbar />
 
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        {/* Kakei-Style Frosted Liquid Glass Header Card */}
-        <div className="liquid-glass rounded-[28px] p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        {/* Watchlist heading */}
+        <div className="liquid-glass rounded-[var(--radius-panel)] p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-3 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl sm:text-3xl font-display font-bold text-on-surface tracking-tight">
