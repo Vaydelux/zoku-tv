@@ -25,6 +25,7 @@ export function activeZokuNavHref(pathname: string | null): ZokuNavHref | null {
 
 export function showZokuMobileNav(pathname: string | null): boolean {
   if (!pathname) return false;
-  return !["/", "/login", "/signup", "/profiles"].includes(pathname) &&
-    !pathname.startsWith("/watch/");
+  return !["/", "/login", "/signup", "/profiles", "/watch"].some(
+    (route) => pathname === route || (route !== "/" && pathname.startsWith(route + "/"))
+  );
 }

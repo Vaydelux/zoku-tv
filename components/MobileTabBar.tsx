@@ -26,13 +26,13 @@ export function MobileTabBar({ pathname }: { pathname: string | null }) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 lg:hidden"
+      className="zoku-mobile-nav fixed inset-x-0 bottom-0 z-50 lg:hidden"
     >
       <nav
         aria-label="Mobile primary navigation"
         className="zoku-mobile-tabbar w-full px-[max(8px,env(safe-area-inset-left))] pr-[max(8px,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
+        <div className="zoku-mobile-nav-grid mx-auto grid max-w-xl grid-cols-5 gap-1">
           {ZOKU_NAV_ITEMS.map((item) => {
             const Icon = ICONS[item.href];
             const active = activeHref === item.href;
@@ -42,7 +42,7 @@ export function MobileTabBar({ pathname }: { pathname: string | null }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 data-tv-focusable="true"
-                className={`zoku-mobile-tab flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[10px] font-semibold transition-colors ${
+                className={`zoku-mobile-tab flex min-h-[var(--zoku-mobile-nav-height)] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[10px] font-semibold transition-colors ${
                   active
                     ? "zoku-mobile-tab-active text-on-surface"
                     : "text-on-surface-variant hover:text-on-surface hover:bg-on-surface/[0.06]"

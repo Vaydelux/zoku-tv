@@ -22,10 +22,10 @@ export function SiteFooter() {
 
   return (
     <footer
-      className="zoku-reference-footer relative z-10 mt-auto px-[var(--cinematic-gutter)] pt-8 pb-6 text-on-surface-variant"
+      className="zoku-reference-footer relative mt-auto shrink-0 px-[var(--cinematic-gutter)] pt-6 pb-5 text-on-surface-variant"
       data-testid="site-footer"
     >
-      <div className="liquid-glass-subtle mx-auto w-full max-w-[1320px] rounded-[24px] px-5 py-4 sm:px-6 sm:py-5">
+      <div className="zoku-footer-content mx-auto w-full max-w-[1320px] border-t border-[var(--glass-border)] px-1 py-4 sm:px-3 sm:py-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
             <Link
@@ -37,7 +37,7 @@ export function SiteFooter() {
             <span className="hidden sm:inline text-border-custom" aria-hidden="true">
               ·
             </span>
-            <span className="truncate text-xs text-on-surface-variant">
+            <span className="text-xs leading-relaxed text-on-surface-variant">
               Movies, TV, and Anime · Zoku Cinematic
             </span>
           </div>

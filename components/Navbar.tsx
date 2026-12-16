@@ -31,7 +31,6 @@ import { DynamicIsland } from "@/components/DynamicIsland";
 import { usePerfMode } from "@/hooks/usePerfMode";
 import { normalizeAppearance } from "@/lib/themes";
 import { ZOKU_NAV_ITEMS, activeZokuNavHref } from "@/lib/design-navigation";
-import { MobileTabBar } from "@/components/MobileTabBar";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -414,7 +413,6 @@ export function Navbar() {
           </div>
         </div>
       </header>
-      <MobileTabBar pathname={pathname} />
     </>
   );
 }

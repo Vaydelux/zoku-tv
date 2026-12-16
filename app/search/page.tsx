@@ -408,14 +408,15 @@ function SearchPageContent() {
               Discover movies, TV shows, and anime in one instant search.
             </p>
 
-            <form onSubmit={handleSearchSubmit} className="relative w-full mt-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-on-surface-variant" aria-hidden="true" />
+            <form onSubmit={handleSearchSubmit} className="relative mt-1 w-full min-w-0">
+            <div className="zoku-search-field flex w-full min-w-0 items-center gap-1.5 p-1.5 pl-3">
+            <Search className="zoku-search-leading h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
             <input
               ref={searchInputRef}
               type="text"
               aria-label="Search movies, TV shows and anime"
               data-testid="search-page-input"
-              placeholder="Search movies, TV shows, anime series, franchises..."
+              placeholder="Search titles"
               value={inputValue}
               onChange={(e) => {
                 const val = e.target.value;
@@ -428,15 +429,15 @@ function SearchPageContent() {
                   setShowAutocomplete(true);
                 }
               }}
-              className="glass-panel w-full rounded-xl py-3.5 pl-11 pr-[10.5rem] text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all duration-300 shadow-xl"
+              className="min-w-0 flex-1 px-1 py-2 text-base text-on-surface placeholder:text-on-surface-variant sm:text-sm"
             />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
               {inputValue && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
                   data-testid="search-clear-btn"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface transition-colors"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface transition-colors"
                   title="Clear search"
                   aria-label="Clear search"
                 >
@@ -457,12 +458,13 @@ function SearchPageContent() {
               />
               <button
                 type="submit"
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-contrast hover:bg-opacity-95 transition-all"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-contrast hover:bg-opacity-95 transition-all"
                  aria-label="Search titles"
                 title="Search"
               >
                 <Search className="h-4 w-4" />
               </button>
+            </div>
             </div>
 
             <SearchAutocompleteDropdown

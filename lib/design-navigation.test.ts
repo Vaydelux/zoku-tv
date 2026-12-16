@@ -23,7 +23,7 @@ test("route-aware navigation keeps discovery and avoids false current links", ()
 });
 
 test("one mobile tab bar skips auth/profile and immersive player routes", () => {
-  for (const path of ["/", "/login", "/signup", "/profiles", "/watch/anime/3/1/1", "/watch/movie/4"]) {
+  for (const path of ["/", "/login", "/signup", "/profiles", "/profiles/select", "/watch", "/watch/anime/3/1/1", "/watch/movie/4"]) {
     assert.equal(showZokuMobileNav(path), false, path);
   }
   for (const path of ["/home", "/genres", "/search", "/settings", "/watchlist"]) {

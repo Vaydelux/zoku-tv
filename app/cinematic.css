@@ -9,6 +9,8 @@
   --cinematic-page-max: 1360px;
   --cinematic-radius: var(--radius-card);
   --cinematic-header-height: 72px;
+  --zoku-mobile-nav-height: 64px;
+  --zoku-mobile-nav-clearance: calc(var(--zoku-mobile-nav-height) + 1px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Zoku top navigation */
@@ -283,18 +285,34 @@
   gap: 12px;
 }
 
-.zoku-cinematic-search [data-testid="search-page-input"] {
+.zoku-search-field {
   border: 1px solid var(--glass-border-strong);
   background-color: var(--glass-bg-elevated);
-  border-radius: 18px;
+  border-radius: var(--radius-control, 12px);
   min-height: 54px;
-  box-shadow: inset 0 1px 0 var(--glass-highlight-inset);
+}
+.zoku-search-field:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.zoku-search-field [data-testid="search-page-input"] {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+.zoku-search-field [data-testid="search-page-input"]:focus-visible {
+  outline: none;
+}
+.zoku-search-field [data-testid="voice-search-trigger"] {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+@media (max-width: 379px) {
+  .zoku-search-field { gap: 2px; padding-inline: 6px; }
+  .zoku-search-field .zoku-search-leading { display: none; }
 }
 
-.zoku-cinematic-search [data-testid="search-page-input"]:focus-visible {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
-}
 
 .zoku-cinematic-search [aria-label="Filter search results"] > button[aria-pressed="true"] {
   background-image: var(--button-gradient);
@@ -425,7 +443,18 @@
 
 @media (max-width: 1023px) {
   .zoku-has-mobile-nav {
-    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--zoku-mobile-nav-clearance) + 12px);
+  }
+  .zoku-site-chrome .page-route-transition > .app-page-shell {
+    min-height: 0;
+    flex: 1 0 auto;
+  }
+  .zoku-site-chrome .page-route-transition > .zoku-cinematic-search,
+  .zoku-site-chrome .page-route-transition > .zoku-cinematic-watchlist,
+  .zoku-site-chrome .page-route-transition > .zoku-cinematic-settings,
+  .zoku-site-chrome .page-route-transition > .zoku-cinematic-discover,
+  .zoku-site-chrome .page-route-transition > .zoku-cinematic-genres {
+    padding-bottom: 16px;
   }
 }
 
@@ -558,7 +587,7 @@
 @media (max-width: 1023px) {
   html {
     scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px));
-    scroll-padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--zoku-mobile-nav-clearance) + 12px);
   }
 }
 

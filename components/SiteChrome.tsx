@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { showZokuMobileNav } from "@/lib/design-navigation";
 import { SiteFooter } from "@/components/SiteFooter";
+import { MobileTabBar } from "@/components/MobileTabBar";
 import { QuickTrailerHost } from "@/components/QuickTrailerHost";
 import { useCommandPaletteStore, useQuickInspectorStore } from "@/stores";
 import { shouldIgnoreShortcutTarget } from "@/lib/watch-shortcuts";
@@ -51,14 +52,15 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   }, [pathname, togglePalette, setPaletteOpen]);
 
   return (
-    <div className={`relative z-[1] flex min-h-dvh flex-col ${showZokuMobileNav(pathname) ? "zoku-has-mobile-nav" : ""}`}>
+    <div className={`zoku-site-chrome relative z-[1] flex min-h-dvh min-w-0 flex-col ${showZokuMobileNav(pathname) ? "zoku-has-mobile-nav" : ""}`}>
       <div
         key={pathname}
-        className="page-route-transition relative z-[1] flex flex-1 flex-col"
+        className="page-route-transition relative flex min-w-0 flex-1 flex-col"
       >
         {children}
       </div>
       <SiteFooter />
+      <MobileTabBar pathname={pathname} />
       {paletteOpen && <CommandPalette />}
       {inspectorOpen && <QuickInspectorDrawer />}
       <QuickTrailerHost />

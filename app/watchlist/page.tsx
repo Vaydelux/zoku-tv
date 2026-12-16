@@ -609,7 +609,7 @@ function WatchlistPageContent() {
             {/* Live Search Input Bar at the top of the Watchlist */}
             {catalogFilteredItems.length > 0 && (
               <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <div className="relative flex-1" role="search">
+                <div className="relative min-w-0 flex-1" role="search">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
                     <Search className="h-4 w-4 text-primary" />
                   </div>
@@ -620,10 +620,10 @@ function WatchlistPageContent() {
                     onKeyDown={(e) => {
                       if (e.key === "Escape") setSearchQuery("");
                     }}
-                    placeholder="Filter watchlist by title or creator name (e.g. Nolan, Arcane, MAPPA)..."
+                    placeholder="Filter saved titles"
                     aria-label="Filter watchlist by title or creator name"
                     data-testid="watchlist-search-input"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border-custom bg-surface/70 text-on-surface placeholder:text-on-surface-variant/60 text-xs sm:text-sm focus:outline-none focus:border-primary/80 focus:ring-1 focus:ring-primary/40 transition-all duration-200"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border-custom bg-surface/70 text-on-surface placeholder:text-on-surface-variant text-base sm:text-sm focus:outline-none focus:border-primary/80 focus:ring-1 focus:ring-primary/40 transition-all duration-200"
                   />
                   {searchQuery && (
                     <button
