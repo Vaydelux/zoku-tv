@@ -65,6 +65,8 @@ export interface TheaterPlayerShellProps {
   serverHealth?: Record<string, { status: "good" | "failing"; lastTested: number }>;
   onServerChange: (serverId: string) => void;
   onNextServer: () => void;
+  /** Optional media identity for bounded automatic connection timeout recovery. */
+  autoFallbackKey?: string;
   onRetryFrame: () => void;
 
   /** Watched & episode navigation */
@@ -139,6 +141,7 @@ export function TheaterPlayerShell({
   serverHealth,
   onServerChange,
   onNextServer,
+  autoFallbackKey,
   onRetryFrame,
   isWatched,
   watchedActionLabel,
@@ -170,6 +173,24 @@ export function TheaterPlayerShell({
   const [directStreamError, setDirectStreamError] = useState<string | null>(null);
 
   const isDirectMode = Boolean(activeDirectStreamUrl);
+  const automaticFallbackRef = useRef({ key: "", attempts: 0 });
+
+  useEffect(() => {
+    if (!autoFallbackKey) return;
+    if (automaticFallbackRef.current.key !== autoFallbackKey) {
+      automaticFallbackRef.current = { key: autoFallbackKey, attempts: 0 };
+    }
+    // A frame load is not proof of video playback. Only recover a stalled
+    // connection automatically; loaded error pages require Next Server.
+    if (isDirectMode || suppressFrame || isLoadingMetadata || iframeReady ||
+        automaticFallbackRef.current.attempts >= 3) return;
+    const timer = window.setTimeout(() => {
+      automaticFallbackRef.current.attempts += 1;
+      onNextServer();
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [autoFallbackKey, embedUrl, iframeKey, iframeReady, isDirectMode,
+      suppressFrame, isLoadingMetadata, onNextServer]);
 
   const {
     isNativeFullscreen,
