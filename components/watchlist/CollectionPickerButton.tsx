@@ -22,6 +22,8 @@ export function CollectionPickerButton({
     useCustomCollectionsStore();
   const [open, setOpen] = useState(false);
   const [quickName, setQuickName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const busyRef = useRef(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const mediaKey = canonicalMediaKey(mediaType, id);
@@ -29,14 +31,28 @@ export function CollectionPickerButton({
 
   const handleQuickCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quickName.trim()) return;
+    if (!quickName.trim() || busyRef.current) return;
+    busyRef.current = true;
+    setError(null);
+    try {
     const res = await createCollection({
       name: quickName.trim(),
       initialMediaKey: mediaKey,
     });
     if (res.ok) {
       setQuickName("");
-    }
+    } else setError(res.error);
+    } catch { setError("Could not save collection."); }
+    finally { busyRef.current = false; }
+  };
+
+  const handleToggle = async (collectionId: string) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setError(null);
+    try { await toggleItemInCollection(collectionId, mediaKey); }
+    catch { setError("Could not update collection. Retry when connected."); }
+    finally { busyRef.current = false; }
   };
 
   return (
@@ -86,7 +102,7 @@ export function CollectionPickerButton({
                 <button
                   key={col.id}
                   type="button"
-                  onClick={() => void toggleItemInCollection(col.id, mediaKey)}
+                  onClick={() => void handleToggle(col.id)}
                   className={`zoku-menu-item flex min-h-[38px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
                     included
                       ? "bg-primary/15 text-primary font-semibold"
@@ -107,6 +123,7 @@ export function CollectionPickerButton({
           </p>
         )}
 
+        {error && <p role="alert" className="px-1 text-xs text-red-400">{error}</p>}
         <form
           onSubmit={handleQuickCreate}
           className="flex items-center gap-1.5 border-t border-border-custom pt-2.5"

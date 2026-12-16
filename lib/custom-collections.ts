@@ -1,3 +1,4 @@
+import { profileCacheKey } from "./profile-cache-key";
 import type { MediaType } from "@/lib/media-types";
 import { watchlistEntryKey } from "@/lib/media-types";
 import {
@@ -390,32 +391,18 @@ export function importLibraryBackupJson(
   };
 }
 
-function collectionsStorageKey(profileId?: string | null): string {
-  return `zoku_custom_collections_v1_${profileId || "default"}`;
+export function readLocalCollections(profileId?: string | null, uid?: string | null): CustomCollection[] {
+  const key = profileCacheKey("collections", uid, profileId);
+  if (typeof window === "undefined" || !key) return [];
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? sanitizeCustomCollections(JSON.parse(raw)) : [];
+  } catch { return []; }
 }
 
-export function readLocalCollections(profileId?: string | null): CustomCollection[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(collectionsStorageKey(profileId));
-    if (!raw) return [];
-    return sanitizeCustomCollections(JSON.parse(raw));
-  } catch {
-    return [];
-  }
-}
-
-export function writeLocalCollections(
-  collections: CustomCollection[],
-  profileId?: string | null
-): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(
-      collectionsStorageKey(profileId),
-      JSON.stringify(collections)
-    );
-  } catch {
-    /* ignore storage errors */
-  }
+export function writeLocalCollections(collections: CustomCollection[], profileId?: string | null, uid?: string | null): void {
+  const key = profileCacheKey("collections", uid, profileId);
+  if (typeof window === "undefined" || !key) return;
+  try { localStorage.setItem(key, JSON.stringify(collections)); }
+  catch { /* optional cache */ }
 }

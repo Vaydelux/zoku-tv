@@ -95,7 +95,13 @@ export function LibraryCollectionsAndBackup({
   };
 
   const handleDelete = async (col: CustomCollection) => {
-    await deleteCollection(col.id);
+    const isCurrent = captureProfileScope();
+    try { await deleteCollection(col.id); }
+    catch {
+      if (isCurrent()) setFormError("Could not delete collection. Check your connection and retry.");
+      return;
+    }
+    if (!isCurrent()) return;
     if (selectedCollectionId === col.id) {
       onSelectCollection(null);
     }

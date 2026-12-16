@@ -1,6 +1,7 @@
 // Zoku TV - Firebase client module with automatic local/offline fallback
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { selectedServerStorageKey } from "./playback-preferences";
+import { profileCacheKey } from "./profile-cache-key";
 import type { BackupWatchlistItem, CustomCollection } from "./custom-collections";
 import type { WatchHistoryItem } from "./watch-history";
 import {
@@ -767,8 +768,8 @@ export async function purgeProfileData(userId: string, profileId: string) {
         `zoku_continue_${profileId}`,
         `zoku_watch_history_${profileId}`,
         `zoku_episode_progress_${profileId}`,
-        `zoku_custom_collections_v1_${profileId}`,
-        `zoku_dynamic_servers_v1_${profileId}`,
+        profileCacheKey("collections", userId, profileId)!,
+        profileCacheKey("server-config", userId, profileId)!,
         `zoku_profile_pattern_v1_${profileId}`,
         `zoku_last_search_query_v2_${profileId}`,
         selectedServerStorageKey(userId, profileId, "tmdb")!,

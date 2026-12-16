@@ -1,3 +1,4 @@
+import { profileCacheKey } from "./profile-cache-key";
 import { PROVIDER_REGISTRY } from "./provider-registry";
 import { EMBED_SERVER_CATALOG, getEmbedUrl, type EmbedServer } from "@/lib/embed";
 import { ANIME_EMBED_SERVER_CATALOG, getAnimeEmbedUrl, type AnimeEmbedServer } from "@/lib/anime-embed";
@@ -500,31 +501,19 @@ export function importServerConfigJson(
   };
 }
 
-function storageKey(profileId?: string | null): string {
-  return `zoku_dynamic_servers_v1_${profileId || "default"}`;
+export function readLocalServerConfig(profileId?: string | null, uid?: string | null): DynamicServerConfig {
+  const fallback = () => ({ ...createDefaultServerConfig(), updatedAt: new Date(0).toISOString() });
+  const key = profileCacheKey("server-config", uid, profileId);
+  if (typeof window === "undefined" || !key) return fallback();
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? sanitizeDynamicServerConfig(JSON.parse(raw)) : fallback();
+  } catch { return fallback(); }
 }
 
-export function readLocalServerConfig(profileId?: string | null): DynamicServerConfig {
-  // The legacy global key may contain another profile's custom servers.
-  if (typeof window === "undefined" || !profileId) return createDefaultServerConfig();
-  try {
-    const raw = localStorage.getItem(storageKey(profileId));
-    if (!raw) return createDefaultServerConfig();
-    return sanitizeDynamicServerConfig(JSON.parse(raw));
-  } catch {
-    return createDefaultServerConfig();
-  }
-}
-
-export function writeLocalServerConfig(
-  config: DynamicServerConfig,
-  profileId?: string | null
-): void {
-  if (typeof window === "undefined" || !profileId) return;
-  try {
-    const serialized = JSON.stringify(config);
-    localStorage.setItem(storageKey(profileId), serialized);
-  } catch {
-    /* ignore storage quota / private mode errors */
-  }
+export function writeLocalServerConfig(config: DynamicServerConfig, profileId?: string | null, uid?: string | null): void {
+  const key = profileCacheKey("server-config", uid, profileId);
+  if (typeof window === "undefined" || !key) return;
+  try { localStorage.setItem(key, JSON.stringify(config)); }
+  catch { /* optional cache */ }
 }

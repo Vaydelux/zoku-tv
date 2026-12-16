@@ -62,7 +62,7 @@ export const useEmbedStore = create<EmbedState>((set, get) => ({
   hydrateEmbedPreferences: () => {
     const { user, currentProfile } = useSessionStore.getState();
     const saved = readSelectedServer(user?.uid, currentProfile?.id, "tmdb");
-    const cfg = readLocalServerConfig(currentProfile?.id);
+    const cfg = readLocalServerConfig(currentProfile?.id, user?.uid);
     const known = saved && (EMBED_SERVER_CATALOG.some(server => server.id === saved) ||
       cfg.customTmdbServers.some(server => server.id === saved) ||
       useDynamicServerStore.getState().config.customTmdbServers.some(server => server.id === saved));

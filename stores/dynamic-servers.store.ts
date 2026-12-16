@@ -54,7 +54,7 @@ export interface DynamicServerState {
 async function persistDynamicServerConfig(next: DynamicServerConfig): Promise<void> {
   const session = useSessionStore.getState();
   const profileId = session.currentProfile?.id ?? null;
-  writeLocalServerConfig(next, profileId);
+  writeLocalServerConfig(next, profileId, session.user?.uid);
 
   if (session.user && session.currentProfile) {
     try {
@@ -81,8 +81,8 @@ export const useDynamicServerStore = create<DynamicServerState>((set, get) => ({
   hydrated: false,
 
   hydrateLocal: () => {
-    const profileId = useSessionStore.getState().currentProfile?.id ?? null;
-    const local = readLocalServerConfig(profileId);
+    const { user, currentProfile } = useSessionStore.getState();
+    const local = readLocalServerConfig(currentProfile?.id, user?.uid);
     set({ config: local, hydrated: true });
   },
 
@@ -91,7 +91,7 @@ export const useDynamicServerStore = create<DynamicServerState>((set, get) => ({
     const user = session.user;
     const profile = session.currentProfile;
 
-    const local = readLocalServerConfig(profile?.id ?? null);
+    const local = readLocalServerConfig(profile?.id, user?.uid);
     set({ config: local, hydrated: true });
 
     if (!user || !profile) {
@@ -113,7 +113,7 @@ export const useDynamicServerStore = create<DynamicServerState>((set, get) => ({
       const localTs = Date.parse(current.updatedAt || "");
       if (!Number.isNaN(remoteTs) && (Number.isNaN(localTs) || remoteTs >= localTs)) {
         set({ config: remote, hydrated: true });
-        writeLocalServerConfig(remote, profile.id);
+        writeLocalServerConfig(remote, profile.id, user.uid);
       }
     });
 

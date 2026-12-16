@@ -17,6 +17,8 @@ import {
   writeLocalCollections,
   type CustomCollection,
   type LibraryBackupSummary,
+  MAX_COLLECTIONS_PER_PROFILE,
+  isValidMediaKey,
 } from "@/lib/custom-collections";
 import {
   getWatchHistoryItemId,
@@ -53,8 +55,8 @@ export interface CustomCollectionsState {
 
 async function persistCollectionDoc(col: CustomCollection): Promise<void> {
   const session = useSessionStore.getState();
-  if (!session.user || !session.currentProfile) return;
-  try {
+  if (!session.user || !session.currentProfile) throw new Error("Select a profile before saving.");
+  {
     const docRef = getDocRef(
       `users/${session.user.uid}/profiles/${session.currentProfile.id}/collections`,
       col.id
@@ -67,8 +69,6 @@ async function persistCollectionDoc(col: CustomCollection): Promise<void> {
       createdAt: col.createdAt,
       updatedAt: col.updatedAt,
     });
-  } catch (e) {
-    console.error("Failed to sync custom collection to Firestore", e);
   }
 }
 
@@ -77,8 +77,8 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
   hydrated: false,
 
   hydrateLocal: () => {
-    const profileId = useSessionStore.getState().currentProfile?.id ?? null;
-    set({ collections: readLocalCollections(profileId), hydrated: true });
+    const { user, currentProfile } = useSessionStore.getState();
+    set({ collections: readLocalCollections(currentProfile?.id, user?.uid), hydrated: true });
   },
 
   initCollections: () => {
@@ -86,7 +86,7 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
     const user = session.user;
     const profile = session.currentProfile;
 
-    const local = readLocalCollections(profile?.id ?? null);
+    const local = readLocalCollections(profile?.id, user?.uid);
     set({ collections: local, hydrated: true });
 
     if (!user || !profile) {
@@ -105,79 +105,96 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
       });
       const sanitized = sanitizeCustomCollections(remoteList);
       set({ collections: sanitized, hydrated: true });
-      writeLocalCollections(sanitized, profile.id);
+      writeLocalCollections(sanitized, profile.id, user.uid);
     });
   },
 
   createCollection: async (input) => {
+    const { user, currentProfile } = useSessionStore.getState();
+    const isCurrent = captureProfileScope();
+    if (!user || !currentProfile || !isCurrent()) return { ok: false, error: "Select a profile first." };
+    const previous = get().collections;
+    if (previous.length >= MAX_COLLECTIONS_PER_PROFILE) return { ok: false, error: "Collection limit reached." };
     const res = createCollectionRecord({
-      name: input.name,
-      description: input.description,
+      name: input.name, description: input.description,
       itemKeys: input.initialMediaKey ? [input.initialMediaKey] : [],
     });
     if (!res.ok) return res;
-
-    const profileId = useSessionStore.getState().currentProfile?.id ?? null;
-    const next = [res.collection, ...get().collections];
+    const next = [res.collection, ...previous];
     set({ collections: next });
-    writeLocalCollections(next, profileId);
-    await persistCollectionDoc(res.collection);
-    return { ok: true, collection: res.collection };
+    try {
+      await persistCollectionDoc(res.collection);
+      if (!isCurrent()) return { ok: false, error: "Profile changed during save." };
+      writeLocalCollections(get().collections, currentProfile.id, user.uid);
+      return res;
+    } catch (error) {
+      if (isCurrent() && get().collections === next) set({ collections: previous });
+      console.error("Collection create failed", error);
+      return { ok: false, error: "Could not save collection. Check your connection and retry." };
+    }
   },
 
   renameCollection: async (collectionId, input) => {
-    const validated = validateCollectionInput(input);
-    if (!validated.ok) return validated;
-
-    const current = get().collections;
-    const target = current.find((c) => c.id === collectionId);
+    const { user, currentProfile } = useSessionStore.getState();
+    const isCurrent = captureProfileScope();
+    if (!user || !currentProfile || !isCurrent()) return { ok: false, error: "Select a profile first." };
+    const previous = get().collections;
+    const target = previous.find(c => c.id === collectionId);
     if (!target) return { ok: false, error: "Collection not found." };
-
-    const updated: CustomCollection = {
-      ...target,
-      name: validated.name,
-      description: validated.description,
-      updatedAt: new Date().toISOString(),
-    };
-    const next = current.map((c) => (c.id === collectionId ? updated : c));
-    const profileId = useSessionStore.getState().currentProfile?.id ?? null;
+    const validated = validateCollectionInput({ name: input.name, description: input.description ?? target.description });
+    if (!validated.ok) return validated;
+    const updated = { ...target, name: validated.name, description: validated.description, updatedAt: new Date().toISOString() };
+    const next = previous.map(c => c.id === collectionId ? updated : c);
     set({ collections: next });
-    writeLocalCollections(next, profileId);
-    await persistCollectionDoc(updated);
-    return { ok: true };
+    try {
+      await persistCollectionDoc(updated);
+      if (!isCurrent()) return { ok: false, error: "Profile changed during save." };
+      writeLocalCollections(get().collections, currentProfile.id, user.uid);
+      return { ok: true };
+    } catch (error) {
+      if (isCurrent() && get().collections === next) set({ collections: previous });
+      console.error("Collection rename failed", error);
+      return { ok: false, error: "Could not rename collection. Check your connection and retry." };
+    }
   },
 
   deleteCollection: async (collectionId) => {
-    const session = useSessionStore.getState();
-    const profileId = session.currentProfile?.id ?? null;
-    const next = get().collections.filter((c) => c.id !== collectionId);
+    const { user, currentProfile } = useSessionStore.getState();
+    const isCurrent = captureProfileScope();
+    if (!user || !currentProfile || !isCurrent()) throw new Error("Select a profile first.");
+    const previous = get().collections;
+    if (!previous.some(c => c.id === collectionId)) return;
+    const next = previous.filter(c => c.id !== collectionId);
     set({ collections: next });
-    writeLocalCollections(next, profileId);
-
-    if (session.user && session.currentProfile) {
-      try {
-        const docRef = getDocRef(
-          `users/${session.user.uid}/profiles/${session.currentProfile.id}/collections`,
-          collectionId
-        );
-        await deleteDocument(docRef);
-      } catch (e) {
-        console.error("Failed to delete custom collection", e);
-      }
+    try {
+      await deleteDocument(getDocRef(`users/${user.uid}/profiles/${currentProfile.id}/collections`, collectionId));
+      if (!isCurrent()) throw new Error("Profile changed during deletion.");
+      writeLocalCollections(get().collections, currentProfile.id, user.uid);
+    } catch (error) {
+      if (isCurrent() && get().collections === next) set({ collections: previous });
+      throw error;
     }
   },
 
   toggleItemInCollection: async (collectionId, mediaKey) => {
-    const current = get().collections;
-    const target = current.find((c) => c.id === collectionId);
-    if (!target) return;
-
+    const { user, currentProfile } = useSessionStore.getState();
+    const isCurrent = captureProfileScope();
+    if (!user || !currentProfile || !isCurrent()) throw new Error("Select a profile first.");
+    if (!isValidMediaKey(mediaKey)) throw new Error("Invalid media item.");
+    const previous = get().collections;
+    const target = previous.find(c => c.id === collectionId);
+    if (!target) throw new Error("Collection not found.");
     const updated = toggleItemInCollection(target, mediaKey);
-    const next = current.map((c) => (c.id === collectionId ? updated : c));
-    const profileId = useSessionStore.getState().currentProfile?.id ?? null;
+    const next = previous.map(c => c.id === collectionId ? updated : c);
     set({ collections: next });
-    writeLocalCollections(next, profileId);
-    await persistCollectionDoc(updated);
+    try {
+      await persistCollectionDoc(updated);
+      if (!isCurrent()) throw new Error("Profile changed during save.");
+      writeLocalCollections(get().collections, currentProfile.id, user.uid);
+    } catch (error) {
+      if (isCurrent() && get().collections === next) set({ collections: previous });
+      throw error;
+    }
   },
 
   importLibraryJson: async (rawJson, mode) => {
@@ -219,7 +236,7 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
     if (!isCurrent()) return { ok: false, error: "Import committed to the original profile; the active profile has changed." };
     useWatchlistStore.setState({ items: result.watchlist });
     set({ collections: result.collections });
-    writeLocalCollections(result.collections, profileId);
+    writeLocalCollections(result.collections, profileId, session.user.uid);
     useWatchHistoryStore.setState({ items: result.watchHistory });
     writeLocalWatchHistory(profileId, result.watchHistory);
     return { ok: true, summary: result.summary };
