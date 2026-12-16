@@ -144,3 +144,6 @@ Functional integrated app, installable PWA, production build ready, critical use
 
 ### User-reported visual discomfort — quiet canvas correction (2026-12-17)
 - Previous mobile pattern opacity was .90 dark/.86 light; desktop .78/.72. Lowered to .20/.16 on mobile and .30/.24 on desktop, removed dense 6px scanlines, widened all repeated geometry, and limited theme ink to 8–16% transparent mixes. Default now Pure Canvas (none), including initial CSS; all nine saved pattern IDs remain compatible and explicit selections are preserved, but softened. High-contrast/forced-colors modes suppress decorative texture. Existing themes, gradient backgrounds, foreground, navigation and playback untouched. Added two preference/ink regression tests; Vercel qualification pending. No new dependencies or GitHub Actions. Actual visual comfort is subjective and needs user's device confirmation.
+
+### Pattern visibility tuning — 2026-12-17
+- User requested slightly stronger patterns after quiet-canvas release 60d83a480b3c200c76ccddff6efc6f48724cebfb. Adjusted layer opacity only: desktop dark .30→.42, light .24→.34; mobile dark .20→.30, light .16→.24. Low-alpha pattern inks, wide spacing, Pure Canvas default, saved preferences and high-contrast suppression unchanged. No dependency or functional changes. Visual comfort pending device feedback.
