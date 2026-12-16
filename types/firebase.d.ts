@@ -126,8 +126,15 @@ declare module "firebase/firestore" {
   export interface Transaction {
     get<T = any>(reference: DocumentReference<T>): Promise<DocumentSnapshot<T>>;
     set<T = any>(reference: DocumentReference<T>, data: T, options?: { merge?: boolean }): Transaction;
+    delete(reference: DocumentReference): Transaction;
   }
   export function runTransaction<T>(firestore: Firestore, updateFunction: (transaction: Transaction) => Promise<T>): Promise<T>;
+  export function onSnapshot<T = any>(
+    reference: DocumentReference<T> | CollectionReference<T> | Query<T>,
+    options: { includeMetadataChanges?: boolean },
+    onNext: (snapshot: any) => void,
+    onError?: (error: Error) => void
+  ): () => void;
   export function onSnapshot<T = any>(
     reference: DocumentReference<T> | CollectionReference<T> | Query<T>,
     onNext: (snapshot: any) => void,

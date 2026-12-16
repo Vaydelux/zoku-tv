@@ -3,6 +3,7 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { selectedServerStorageKey } from "./playback-preferences";
 import { profileCacheKey } from "./profile-cache-key";
 import { purgeEpisodeOutbox } from "./episode-progress-outbox";
+import { purgeProgressJournal, shouldApplyProgressMutation, type ProgressMutation, type ProgressRow, type ProgressSection } from "./library-progress-journal";
 import type { BackupWatchlistItem, CustomCollection } from "./custom-collections";
 import type { WatchHistoryItem } from "./watch-history";
 import { shouldWriteEpisodeProgress, type EpisodeProgressRecord } from "./episode-progress";
@@ -667,6 +668,35 @@ export async function commitLibraryBackup(
 /** Compare inside the transaction, not against the client's possibly stale snapshot.
  * Scope is checked again on transaction retries. Client clock skew remains a limitation.
  */
+/** Server comparison and mutation are one transaction, scoped to the original profile. */
+export async function applyLibraryProgressMutation(uid: string, profile: string, section: ProgressSection, op: ProgressMutation, isCurrent: () => boolean): Promise<ProgressRow | null> {
+  if (!uid || !profile || uid.includes("/") || profile.includes("/") || !/^(movie|tv|anime)_[1-9][0-9]*$/.test(op.key)) throw Error("Invalid progress scope");
+  const path = `users/${uid}/profiles/${profile}/${section}/${op.key}`;
+  if (!isCurrent()) throw Error("Profile changed");
+  if (realDb) {
+    const ref = doc(realDb,path);
+    return runTransaction(realDb,async tx=>{
+      if(!isCurrent())throw Error("Profile changed");
+      const snap=await tx.get(ref);
+      const stored=(snap.data()??null) as ProgressRow|null;
+      if(!isCurrent())throw Error("Profile changed");
+      if(!shouldApplyProgressMutation(op,stored))return stored;
+      if(op.row===null) tx.delete(ref);
+      else tx.set(ref,JSON.parse(JSON.stringify(op.row)),{merge:true});
+      return op.row;
+    });
+  }
+  const data=getLocalDb();
+  const stored=(data[path]??null) as ProgressRow|null;
+  if(!isCurrent())throw Error("Profile changed");
+  if(!shouldApplyProgressMutation(op,stored))return stored;
+  if(op.row===null)delete data[path];
+  else data[path]={...data[path],...JSON.parse(JSON.stringify(op.row))};
+  setLocalDb(data);
+  triggerDbChange(path);
+  return op.row;
+}
+
 export async function saveEpisodeProgressIfNewer(docRef: any, record: EpisodeProgressRecord, isCurrent: () => boolean): Promise<boolean> {
   if (!isCurrent() || !shouldWriteEpisodeProgress(record, null)) return false;
   if (realDb) {
@@ -803,6 +833,7 @@ export async function purgeProfileData(userId: string, profileId: string) {
 
       ]) localStorage.removeItem(key);
       purgeEpisodeOutbox(localStorage, userId, profileId);
+      purgeProgressJournal(localStorage, userId, profileId);
     } catch {
       // ignore storage errors
     }
@@ -888,6 +919,7 @@ type OrderedCollectionOptions = {
   orderByField: string;
   direction?: "asc" | "desc";
   limitTo?: number;
+  includeMetadataChanges?: boolean;
 };
 
 export function listenToOrderedCollection(
@@ -900,7 +932,9 @@ export function listenToOrderedCollection(
     const collectionQuery = options.limitTo
       ? query(collectionRef, orderBy(options.orderByField, direction), limit(options.limitTo))
       : query(collectionRef, orderBy(options.orderByField, direction));
-    return onSnapshot(collectionQuery, callback);
+    return options.includeMetadataChanges
+      ? onSnapshot(collectionQuery, { includeMetadataChanges: true }, callback)
+      : onSnapshot(collectionQuery, callback);
   }
 
   const path = collectionRef.path;

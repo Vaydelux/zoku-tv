@@ -1,10 +1,7 @@
 import { create } from "zustand";
 import {
-  setDocument,
   getCollectionRef,
-  getDocRef,
   listenToOrderedCollection,
-  deleteDocument,
 } from "@/lib/firebase";
 import {
   COMPLETION_THRESHOLD_PERCENT,
@@ -13,7 +10,6 @@ import {
   clearLocalContinueWatching,
   continueWatchingEntryKey,
   getContinueWatchingItemId,
-  mergeContinueWatching,
   readLocalContinueWatching,
   sanitizeContinueWatchingItems,
   writeLocalContinueWatching,
@@ -24,6 +20,7 @@ import { useSessionStore } from "./session.store";
 import { captureProfileScope, profileScopeKey } from "./profile-scope";
 import { createProgressWriteWindow } from "@/lib/progress-write-window";
 import { useWatchHistoryStore } from "./watch-history.store";
+import { createLibraryProgressSync, stageLibraryProgress } from "./library-progress-sync";
 
 export type ContinueWatchingRecordInput = {
   media_type: MediaType;
@@ -81,7 +78,6 @@ async function flushContinueWatchingRecord(
   if (!user || !profile) return;
 
   const profileId = profile.id;
-  const colPath = `users/${user.uid}/profiles/${profileId}/continueWatching`;
   const now = new Date().toISOString();
   const itemId = input.media_type === "anime" ? input.anilistId : input.tmdbId;
   if (!itemId) return;
@@ -152,12 +148,7 @@ async function flushContinueWatchingRecord(
   set({ items: nextItems });
   writeLocalContinueWatching(profileId, nextItems, user.uid);
 
-  try {
-    const docRef = getDocRef(colPath, key);
-    await setDocument(docRef, entry);
-  } catch (e) {
-    console.error("Failed to save continue watching entry", e);
-  }
+  await stageLibraryProgress("continueWatching",{key,at:entry.last_watched_at,base:previous?.last_watched_at??null,row:entry});
 }
 
 export const useContinueWatchingStore = create<ContinueWatchingState>((set, get) => ({
@@ -179,33 +170,15 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     const localItems = readLocalContinueWatching(profileId, user.uid);
     const isCurrent = captureProfileScope();
     set({ items: localItems });
-    let mergedOnInit = false;
-
-    const mergeLocalIntoCloud = async (cloudItems: ContinueWatchingItem[]) => {
-      if (!isCurrent() || mergedOnInit || localItems.length === 0) return;
-      mergedOnInit = true;
-      const merged = mergeContinueWatching(readLocalContinueWatching(profileId, user.uid), cloudItems);
-      set({ items: merged });
-      try {
-        await Promise.all(
-          merged.map((entry) => {
-            const docRef = getDocRef(
-              colPath,
-              continueWatchingEntryKey(entry.media_type, getContinueWatchingItemId(entry))
-            );
-            return setDocument(docRef, entry);
-          })
-        );
-        // Keep the latest local progress; never overwrite it from a completed migration.
-      } catch (e) {
-        console.error("Failed to merge continue watching into cloud", e);
-      }
-    };
+    const sync = createLibraryProgressSync("continueWatching",user.uid,profileId,localItems,MAX_CONTINUE_WATCHING_ITEMS,rows=>{
+      const items=rows as ContinueWatchingItem[];
+      set({items}); writeLocalContinueWatching(profileId,items,user.uid);
+    });
 
     const colRef = getCollectionRef(colPath);
     const unsubscribe = listenToOrderedCollection(
       colRef,
-      { orderByField: "last_watched_at", direction: "desc", limitTo: MAX_CONTINUE_WATCHING_ITEMS },
+      { orderByField: "last_watched_at", direction: "desc", limitTo: MAX_CONTINUE_WATCHING_ITEMS, includeMetadataChanges: true },
       (snapshot) => {
         if (!isCurrent()) return;
         const rawCloudItems: ContinueWatchingItem[] = [];
@@ -217,16 +190,11 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
         // Never delete persisted documents during a read.
         const { valid: cloudItems } = sanitizeContinueWatchingItems(rawCloudItems);
 
-        if (localItems.length > 0 && !mergedOnInit) {
-          void mergeLocalIntoCloud(cloudItems);
-        } else {
-          set({ items: cloudItems });
-          writeLocalContinueWatching(profileId, cloudItems, user.uid);
-        }
+        sync.observe(cloudItems,Boolean(snapshot.metadata?.fromCache));
       }
     );
 
-    return unsubscribe;
+    return ()=>{sync.dispose();unsubscribe();};
   },
 
   getEntry: (media_type, id) => {
@@ -258,19 +226,8 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     set({ items: nextItems });
     writeLocalContinueWatching(profile.id, nextItems, user.uid);
 
-    try {
-      const docRef = getDocRef(
-        `users/${user.uid}/profiles/${profile.id}/continueWatching`,
-        continueWatchingEntryKey(media_type, id)
-      );
-      await deleteDocument(docRef);
-    } catch (e) {
-      if (isCurrent() && get().items === nextItems) {
-        set({ items: currentItems });
-        writeLocalContinueWatching(profile.id, currentItems, user.uid);
-      }
-      console.error("Failed to remove continue watching entry", e);
-    }
+    const previous=currentItems.find(item=>item.media_type===media_type&&getContinueWatchingItemId(item)===id);
+    if(isCurrent())await stageLibraryProgress("continueWatching",{key:continueWatchingEntryKey(media_type,id),at:new Date().toISOString(),base:previous?.last_watched_at??null,row:null});
   },
 
   clearContinueWatching: async (catalogMode) => {
@@ -305,18 +262,11 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
       writeLocalContinueWatching(profile.id, remaining, user.uid);
     }
 
-    try {
-      await Promise.all(
-        toRemove.map((entry) => {
-          const docRef = getDocRef(
-            `users/${user.uid}/profiles/${profile.id}/continueWatching`,
-            continueWatchingEntryKey(entry.media_type, getContinueWatchingItemId(entry))
-          );
-          return deleteDocument(docRef);
-        })
-      );
-    } catch (e) {
-      console.error("Failed to clear continue watching", e);
+    const isCurrent=captureProfileScope();
+    const at=new Date().toISOString();
+    for(const entry of toRemove){
+      if(!isCurrent())break;
+      void stageLibraryProgress("continueWatching",{key:continueWatchingEntryKey(entry.media_type,getContinueWatchingItemId(entry)),at,base:entry.last_watched_at,row:null});
     }
   },
 }));

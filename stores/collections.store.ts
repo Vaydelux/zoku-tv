@@ -32,6 +32,7 @@ import { captureProfileScope } from "./profile-scope";
 import { getWatchlistItemId, watchlistEntryKey } from "@/lib/media-types";
 import { useWatchlistStore } from "./watchlist.store";
 import { useWatchHistoryStore } from "./watch-history.store";
+import { hasPendingLibraryProgress } from "./library-progress-sync";
 
 export interface CustomCollectionsState {
   collections: CustomCollection[];
@@ -207,6 +208,7 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
     if (!session.user || !session.currentProfile) return scopeChanged;
     const { uid } = session.user;
     const profileId = session.currentProfile.id;
+    if(hasPendingLibraryProgress(uid,profileId))return {ok:false,error:"Wait for pending playback synchronization before importing a library."};
     // Validate before network reads; use persisted data for merge, not the 40-item UI window.
     const empty = { watchlist: [], collections: [], watchHistory: [] };
     const validated = importLibraryBackupJson(rawJson, empty, mode);
@@ -230,6 +232,7 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
       const watchlistChanges = changed(result.watchlist, current.watchlist, watchlistKey);
       const collectionChanges = changed(result.collections, current.collections, entry => entry.id);
       const historyChanges = changed(result.watchHistory, current.watchHistory, historyKey);
+      if(hasPendingLibraryProgress(uid,profileId))return {ok:false,error:"Playback changed during import preparation. Retry after synchronization."};
       await commitLibraryBackup(uid, profileId, {
         watchlist: watchlistChanges.map(entry => ({ id: watchlistKey(entry), data: entry })),
         collections: collectionChanges.map(entry => ({ id: entry.id, data: { ...entry, description: entry.description ?? null } })),
