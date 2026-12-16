@@ -20,6 +20,7 @@ import { useSessionStore } from "./session.store";
 import { captureProfileScope, profileScopeKey } from "./profile-scope";
 import { createProgressWriteWindow } from "@/lib/progress-write-window";
 import { useWatchHistoryStore } from "./watch-history.store";
+import { upsertWatchHistoryEntry } from "@/lib/watch-history";
 import { createLibraryProgressSync, stageLibraryProgress } from "./library-progress-sync";
 
 export type ContinueWatchingRecordInput = {
@@ -97,7 +98,9 @@ async function flushContinueWatchingRecord(
   const durationSec = input.duration_sec ?? (sameEpisode ? previous?.duration_sec : null);
 
   const isCompleted = progressPercent != null && progressPercent >= COMPLETION_THRESHOLD_PERCENT;
-  void useWatchHistoryStore.getState().recordHistory({
+  const historyStore=useWatchHistoryStore.getState();
+  const priorHistory=historyStore.getEntry(input.media_type,itemId);
+  const historyResult=upsertWatchHistoryEntry(historyStore.items,{
     media_type: input.media_type,
     tmdbId: input.media_type === "anime" ? null : input.tmdbId ?? null,
     anilistId: input.media_type === "anime" ? input.anilistId ?? null : null,
@@ -115,11 +118,8 @@ async function flushContinueWatchingRecord(
     last_watched_at: now,
   });
 
-  if (isCompleted) {
-    await get().removeItem(input.media_type, itemId);
-    return;
-  }
-
+  if(!historyResult)return;
+  const companion={key,at:now,base:priorHistory?.last_watched_at??null,row:historyResult.entry};
   const entry: ContinueWatchingItem = {
     media_type: input.media_type,
     tmdbId: input.media_type === "anime" ? null : input.tmdbId ?? null,
@@ -138,7 +138,7 @@ async function flushContinueWatchingRecord(
   };
 
   const nextItems = [
-    entry,
+    ...(isCompleted?[]:[entry]),
     ...get().items.filter(
       (item) =>
         continueWatchingEntryKey(item.media_type, getContinueWatchingItemId(item)) !== key
@@ -148,7 +148,8 @@ async function flushContinueWatchingRecord(
   set({ items: nextItems });
   writeLocalContinueWatching(profileId, nextItems, user.uid);
 
-  await stageLibraryProgress("continueWatching",{key,at:entry.last_watched_at,base:previous?.last_watched_at??null,row:entry});
+  useWatchHistoryStore.setState({items:historyResult.items});
+  await stageLibraryProgress("continueWatching",{key,at:now,base:previous?.last_watched_at??null,row:isCompleted?null:entry,companion});
 }
 
 export const useContinueWatchingStore = create<ContinueWatchingState>((set, get) => ({

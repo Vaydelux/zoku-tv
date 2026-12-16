@@ -3,14 +3,17 @@ import type { ContinueWatchingDoc, WatchHistoryDoc } from "./firestore-types";
 
 export type ProgressSection = "continueWatching" | "watchHistory";
 export type ProgressRow = ContinueWatchingDoc | WatchHistoryDoc;
-export type ProgressMutation = { key: string; at: string; base: string | null; row: ProgressRow | null };
+export type ProgressMutation = { key: string; at: string; base: string | null; row: ProgressRow | null; companion?: ProgressMutation };
 type JournalStorage = Pick<Storage,"length"|"key"|"getItem"|"setItem"|"removeItem">;
 const validKey = (key: string) => /^(movie|tv|anime)_[1-9][0-9]*$/.test(key);
 export const progressRowKey = (row: ProgressRow) => row.media_type + "_" + (row.media_type === "anime" ? row.anilistId : row.tmdbId);
 export function progressTime(value: unknown): number {
   return typeof value === "string" ? Date.parse(value) : NaN;
 }
-function validMutation(op: ProgressMutation, section: ProgressSection): boolean {
+export function validMutation(op: ProgressMutation, section: ProgressSection): boolean {
+  if (!op || (op.companion && (section !== "continueWatching" || op.companion.companion ||
+      op.companion.key !== op.key || progressTime(op.companion.at) > progressTime(op.at) ||
+      !validMutation(op.companion, "watchHistory")))) return false;
   return Boolean(op && validKey(op.key) && Number.isFinite(progressTime(op.at)) &&
     (op.base === null || Number.isFinite(progressTime(op.base))) &&
     (op.row === null || (progressRowKey(op.row) === op.key && op.row.last_watched_at === op.at &&
@@ -24,6 +27,18 @@ export function shouldApplyProgressMutation(op: ProgressMutation, stored: Progre
   const remote = progressTime(stored.last_watched_at);
   return !Number.isFinite(remote) || progressTime(op.at) > remote ||
     (op.row === null && progressTime(op.at) === remote);
+}
+/** A replay that already reached the desired state is satisfied, not a conflict.
+ * A genuine conflict in either document prevents both writes. */
+export function planProgressPair(resume: ProgressMutation, history: ProgressMutation, storedResume: ProgressRow | null, storedHistory: ProgressRow | null) {
+  const satisfied = (op: ProgressMutation, stored: ProgressRow | null) => op.row === null
+    ? stored === null
+    : stored !== null && Object.entries(op.row).every(([key,value]) =>
+        value === undefined || (stored as unknown as Record<string,unknown>)[key] === value);
+  const resumeWrite = shouldApplyProgressMutation(resume, storedResume);
+  const historyWrite = shouldApplyProgressMutation(history, storedHistory);
+  const accepted = (resumeWrite || satisfied(resume,storedResume)) && (historyWrite || satisfied(history,storedHistory));
+  return { accepted, resumeWrite:accepted && resumeWrite, historyWrite:accepted && historyWrite };
 }
 export function overlayProgressMutations(rows: ProgressRow[], pending: ProgressMutation[], limit: number): ProgressRow[] {
   const map = new Map(rows.map(row => [progressRowKey(row), row]));
@@ -57,7 +72,10 @@ export function createProgressJournal(storage: JournalStorage, uid: string, prof
       if (old && progressTime(old.at)>progressTime(op.at)) return true;
       // Preserve the initial baseline for a chain of uncommitted upserts.
       // A deliberate new watch after a pending deletion may create a fresh row.
-      const next = old && old.row && op.row ? {...op,base:old.base} : op;
+      const next: ProgressMutation = old && old.row && op.row ? {...op,base:old.base} : {...op};
+      if (old?.companion && next.companion && old.companion.row && next.companion.row) {
+        next.companion = {...next.companion,base:old.companion.base};
+      }
       const raw = JSON.stringify(next);
       memory.set(op.key,raw);
       try { storage.setItem(prefix+op.key,raw); memory.delete(op.key); return true; }

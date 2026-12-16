@@ -1,10 +1,10 @@
-import { applyLibraryProgressMutation } from "@/lib/firebase";
+import { applyLibraryProgressMutation, applyPairedLibraryProgress } from "@/lib/firebase";
 import { createProgressJournal, overlayProgressMutations, progressRowKey, progressTime, type ProgressMutation, type ProgressRow, type ProgressSection } from "@/lib/library-progress-journal";
 import { useSessionStore } from "./session.store";
 import { captureProfileScope, profileScopeKey } from "./profile-scope";
 
 type Journal = ReturnType<typeof createProgressJournal>;
-const controllers = new Map<ProgressSection,{scope:string;journal:Journal;stage:(op:ProgressMutation)=>Promise<void>}>();
+const controllers = new Map<ProgressSection,{scope:string;journal:Journal;stage:(op:ProgressMutation)=>Promise<void>;refresh:()=>void;confirm:(op:ProgressMutation,row:ProgressRow|null)=>void}>();
 function storage() {
   try { return window.localStorage; } catch {
     return {length:0,key:()=>null,getItem:()=>null,setItem:()=>{throw Error("Storage unavailable")},removeItem:()=>{}};
@@ -34,7 +34,26 @@ export function createLibraryProgressSync(section:ProgressSection, uid:string, p
   let timer:ReturnType<typeof setTimeout>|undefined;
   let rows=initial;
   const active=()=>!disposed&&scopeCurrent();
-  const emit=()=>{if(active())publish(overlayProgressMutations(rows,journal.list(),limit));};
+  const pending=()=>{
+    const own=journal.list();
+    if(section!=="watchHistory")return own;
+    const resume=controllers.get("continueWatching");
+    const resumeJournal=resume?.scope===scope?resume.journal:createProgressJournal(storage(),uid,profile,"continueWatching");
+    // Apply newest operations last, including a persisted companion after reload.
+    return [...own,...resumeJournal.list().flatMap(op=>op.companion?[op.companion]:[])].sort((a,b)=>progressTime(a.at)-progressTime(b.at));
+  };
+  const emit=()=>{if(active())publish(overlayProgressMutations(rows,pending(),limit));};
+  const historyController=()=>{
+    const controller=controllers.get("watchHistory");
+    return controller?.scope===scope?controller:null;
+  };
+  const confirm=(op:ProgressMutation,confirmed:ProgressRow|null)=>{
+    const observed=rows.find(row=>progressRowKey(row)===op.key);
+    if(!observed||progressTime(observed.last_watched_at)<=Math.max(progressTime(op.at),confirmed?progressTime(confirmed.last_watched_at):0)){
+      rows=rows.filter(row=>progressRowKey(row)!==op.key);
+      if(confirmed)rows.push(confirmed);
+    }
+  };
   const schedule=(delay:number)=>{
     if(!active()||timer!==undefined)return;
     timer=setTimeout(()=>{timer=undefined;void drain();},delay);
@@ -49,16 +68,19 @@ export function createLibraryProgressSync(section:ProgressSection, uid:string, p
       for(const op of journal.list().slice(0,8)){
         if(!active())break;
         try{
-          const confirmed=await applyLibraryProgressMutation(uid,profile,section,op,active);
-          if(!active())break;
-          // A listener may have delivered a later value during the transaction.
-          const observed=rows.find(row=>progressRowKey(row)===op.key);
-          if(!observed || progressTime(observed.last_watched_at)<=Math.max(progressTime(op.at),confirmed?progressTime(confirmed.last_watched_at):0)){
-            rows=rows.filter(row=>progressRowKey(row)!==op.key);
-            if(confirmed)rows.push(confirmed);
+          if(section==="continueWatching"&&op.companion){
+            const confirmed=await applyPairedLibraryProgress(uid,profile,op,active);
+            if(!active())break;
+            confirm(op,confirmed.resume);
+            historyController()?.confirm(op.companion,confirmed.history);
+          }else{
+            const confirmed=await applyLibraryProgressMutation(uid,profile,section,op,active);
+            if(!active())break;
+            confirm(op,confirmed);
           }
           journal.ack(op);
           emit();
+          if(section==="continueWatching")historyController()?.refresh();
         }catch(error){console.warn("Library progress sync deferred",error);failed=true;break;}
       }
     }finally{
@@ -70,10 +92,19 @@ export function createLibraryProgressSync(section:ProgressSection, uid:string, p
       requested=false;
     }
   };
-  const controller={scope,journal,stage:async(op:ProgressMutation)=>{
+  const controller={scope,journal,refresh:emit,confirm,stage:async(op:ProgressMutation)=>{
     if(!active())return;
+    // A manual resume-only removal supersedes the paired resume operation but
+    // must not discard its independently meaningful pending history change.
+    const old=section==="continueWatching"&&!op.companion?journal.list().find(entry=>entry.key===op.key):undefined;
+    if(old?.companion){
+      const history=historyController();
+      if(history)void history.stage(old.companion);
+      else createProgressJournal(storage(),uid,profile,"watchHistory").stage(old.companion);
+    }
     if(!journal.stage(op))console.warn("Library progress pending write is memory-only");
     emit();
+    if(section==="continueWatching")historyController()?.refresh();
     // Respect a scheduled retry after network failure instead of immediately hammering the backend.
     if(timer===undefined)await drain();
   }};

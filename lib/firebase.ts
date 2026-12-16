@@ -3,7 +3,7 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { selectedServerStorageKey } from "./playback-preferences";
 import { profileCacheKey } from "./profile-cache-key";
 import { purgeEpisodeOutbox } from "./episode-progress-outbox";
-import { purgeProgressJournal, shouldApplyProgressMutation, type ProgressMutation, type ProgressRow, type ProgressSection } from "./library-progress-journal";
+import { purgeProgressJournal, shouldApplyProgressMutation, planProgressPair, validMutation, type ProgressMutation, type ProgressRow, type ProgressSection } from "./library-progress-journal";
 import type { BackupWatchlistItem, CustomCollection } from "./custom-collections";
 import type { WatchHistoryItem } from "./watch-history";
 import { shouldWriteEpisodeProgress, type EpisodeProgressRecord } from "./episode-progress";
@@ -669,6 +669,38 @@ export async function commitLibraryBackup(
  * Scope is checked again on transaction retries. Client clock skew remains a limitation.
  */
 /** Server comparison and mutation are one transaction, scoped to the original profile. */
+/** Atomic two-document playback update. Read both before writing either. */
+export async function applyPairedLibraryProgress(uid: string, profile: string, op: ProgressMutation, isCurrent: () => boolean): Promise<{resume:ProgressRow|null;history:ProgressRow|null}> {
+  const history=op.companion;
+  if(!uid||!profile||uid.includes("/")||profile.includes("/")||!history||!validMutation(op,"continueWatching"))throw Error("Invalid paired playback mutation");
+  const root=`users/${uid}/profiles/${profile}`;
+  const resumePath=`${root}/continueWatching/${op.key}`;
+  const historyPath=`${root}/watchHistory/${op.key}`;
+  if(!isCurrent())throw Error("Profile changed");
+  if(realDb){
+    const rr=doc(realDb,resumePath), hr=doc(realDb,historyPath);
+    return runTransaction(realDb,async tx=>{
+      if(!isCurrent())throw Error("Profile changed");
+      const [rs,hs]=await Promise.all([tx.get(rr),tx.get(hr)]);
+      if(!isCurrent())throw Error("Profile changed");
+      const resume=(rs.data()??null) as ProgressRow|null;
+      const previousHistory=(hs.data()??null) as ProgressRow|null;
+      const plan=planProgressPair(op,history,resume,previousHistory);
+      if(plan.resumeWrite){if(op.row===null)tx.delete(rr);else tx.set(rr,JSON.parse(JSON.stringify(op.row)),{merge:true});}
+      if(plan.historyWrite){if(history.row===null)tx.delete(hr);else tx.set(hr,JSON.parse(JSON.stringify(history.row)),{merge:true});}
+      return {resume:plan.resumeWrite?op.row:resume,history:plan.historyWrite?history.row:previousHistory};
+    });
+  }
+  const data=getLocalDb();
+  const resume=(data[resumePath]??null) as ProgressRow|null,previousHistory=(data[historyPath]??null) as ProgressRow|null;
+  const plan=planProgressPair(op,history,resume,previousHistory);
+  if(!isCurrent())throw Error("Profile changed");
+  if(plan.resumeWrite){if(op.row===null)delete data[resumePath];else data[resumePath]={...data[resumePath],...JSON.parse(JSON.stringify(op.row))};}
+  if(plan.historyWrite){if(history.row===null)delete data[historyPath];else data[historyPath]={...data[historyPath],...JSON.parse(JSON.stringify(history.row))};}
+  if(plan.resumeWrite||plan.historyWrite){setLocalDb(data);for(const path of [resumePath,historyPath]){try{triggerDbChange(path);}catch(error){console.warn("Playback notification failed",error);}}}
+  return {resume:plan.resumeWrite?op.row:resume,history:plan.historyWrite?history.row:previousHistory};
+}
+
 export async function applyLibraryProgressMutation(uid: string, profile: string, section: ProgressSection, op: ProgressMutation, isCurrent: () => boolean): Promise<ProgressRow | null> {
   if (!uid || !profile || uid.includes("/") || profile.includes("/") || !/^(movie|tv|anime)_[1-9][0-9]*$/.test(op.key)) throw Error("Invalid progress scope");
   const path = `users/${uid}/profiles/${profile}/${section}/${op.key}`;

@@ -17,8 +17,9 @@
     "test:browser": "node scripts/rc-browser-smoke.mjs",
     "registry:sign": "node scripts/provider-registry-sign.mjs sign",
     "registry:verify": "node scripts/provider-registry-sign.mjs verify",
-    "prebuild": "npm run registry:verify && npm run release:audit",
-    "release:audit": "node scripts/release-audit.mjs"
+    "prebuild": "npm run registry:verify && npm run release:audit && npm run release:test",
+    "release:audit": "node scripts/release-audit.mjs",
+    "release:test": "node scripts/release-test.mjs"
   },
   "dependencies": {
     "@next/swc-wasm-nodejs": "15.5.29",

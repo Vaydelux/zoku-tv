@@ -215,7 +215,7 @@ export function upsertWatchHistoryEntry(
   const normalizedProgress = isCompleted
     ? 100
     : rawProgress != null
-      ? Math.max(1, Math.min(99, Math.round(rawProgress)))
+      ? Math.max(0, Math.min(99, Math.round(rawProgress)))
       : sameEpisode ? previous?.progress_percent ?? 0 : 0;
 
   const previousWatchCount = previous?.watch_count ?? 0;
