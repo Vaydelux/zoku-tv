@@ -112,7 +112,7 @@ async function flushContinueWatchingRecord(
     vote_average: input.vote_average ?? previous?.vote_average ?? null,
     poster_path: input.poster_path ?? previous?.poster_path ?? null,
     backdrop_path: input.backdrop_path ?? previous?.backdrop_path ?? null,
-    progress_percent: isCompleted ? 100 : (progressPercent ?? 24),
+    progress_percent: isCompleted ? 100 : (progressPercent ?? 0),
     current_time_sec: isCompleted ? 0 : currentTimeSec,
     duration_sec: durationSec,
     completed: isCompleted,

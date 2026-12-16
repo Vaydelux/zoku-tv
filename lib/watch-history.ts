@@ -210,7 +210,7 @@ export function upsertWatchHistoryEntry(
   const isCompleted =
     input.completed === true ||
     (rawProgress != null && rawProgress >= COMPLETION_THRESHOLD_PERCENT) ||
-    (sameEpisode && previous?.completed === true && input.completed !== false && (rawProgress == null || rawProgress >= COMPLETION_THRESHOLD_PERCENT));
+    Boolean(sameEpisode && previous?.completed === true && input.completed !== false && (rawProgress == null || rawProgress >= COMPLETION_THRESHOLD_PERCENT));
 
   const normalizedProgress = isCompleted
     ? 100
@@ -302,7 +302,8 @@ export function resetWatchHistoryProgress(
 export function mergeWatchHistory(
   local: WatchHistoryItem[],
   cloud: WatchHistoryItem[],
-  continueWatching: ContinueWatchingDoc[] = []
+  continueWatching: ContinueWatchingDoc[] = [],
+  maxItems = MAX_WATCH_HISTORY_ITEMS
 ): WatchHistoryItem[] {
   const merged = new Map<string, WatchHistoryItem>();
   const cleanCloud = sanitizeWatchHistoryItems(cloud).valid;
@@ -368,7 +369,7 @@ export function mergeWatchHistory(
 
   return Array.from(merged.values())
     .sort((a, b) => new Date(b.last_watched_at).getTime() - new Date(a.last_watched_at).getTime())
-    .slice(0, MAX_WATCH_HISTORY_ITEMS);
+    .slice(0, maxItems);
 }
 
 export function filterWatchHistoryByCatalog(

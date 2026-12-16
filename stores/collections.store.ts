@@ -6,6 +6,7 @@ import {
   listenToCollection,
   deleteDocument,
   commitLibraryBackup,
+  readLibraryBackupSnapshot,
 } from "@/lib/firebase";
 import {
   createCollectionRecord,
@@ -23,13 +24,10 @@ import {
 import {
   getWatchHistoryItemId,
   watchHistoryEntryKey,
-  writeLocalWatchHistory,
 } from "@/lib/watch-history";
 import { useSessionStore } from "./session.store";
 import { captureProfileScope } from "./profile-scope";
-import { useWatchlistStore } from "./watchlist.store";
 import { getWatchlistItemId, watchlistEntryKey } from "@/lib/media-types";
-import { useWatchHistoryStore } from "./watch-history.store";
 
 export interface CustomCollectionsState {
   collections: CustomCollection[];
@@ -201,44 +199,45 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
     const isCurrent = captureProfileScope();
     if (!isCurrent()) return { ok: false, error: "Select a profile before importing a library." };
     const scopeChanged = { ok: false as const, error: "Profile changed during import. Some changes may have been saved to the original profile." };
-    const watchlistStore = useWatchlistStore.getState();
-    const historyStore = useWatchHistoryStore.getState();
-    const currentCollections = get().collections;
-
-    const result = importLibraryBackupJson(
-      rawJson,
-      {
-        watchlist: watchlistStore.items,
-        collections: currentCollections,
-        watchHistory: historyStore.items,
-      },
-      mode
-    );
-    if (!result.ok) return result;
-
     const session = useSessionStore.getState();
     if (!session.user || !session.currentProfile) return scopeChanged;
+    const { uid } = session.user;
     const profileId = session.currentProfile.id;
+    // Validate before network reads; use persisted data for merge, not the 40-item UI window.
+    const empty = { watchlist: [], collections: [], watchHistory: [] };
+    const validated = importLibraryBackupJson(rawJson, empty, mode);
+    if (!validated.ok) return validated;
     try {
-      await commitLibraryBackup(session.user.uid, profileId, {
-        watchlist: result.watchlist.map(entry => ({
-          id: watchlistEntryKey(entry.media_type, getWatchlistItemId(entry)), data: entry,
-        })),
-        collections: result.collections.map(entry => ({ id: entry.id, data: { ...entry, description: entry.description ?? null } })),
-        watchHistory: result.watchHistory.map(entry => ({
-          id: watchHistoryEntryKey(entry.media_type, getWatchHistoryItemId(entry)), data: entry,
-        })),
+      const current = mode === "merge" ? await readLibraryBackupSnapshot(uid, profileId, isCurrent) : empty;
+      if (!isCurrent()) return scopeChanged;
+      const result = mode === "merge" ? importLibraryBackupJson(rawJson, current, mode) : validated;
+      if (!result.ok) return result;
+      const stable = (value: unknown): string => JSON.stringify(value, (_key, item) =>
+        item && typeof item === "object" && !Array.isArray(item)
+          ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]))
+          : item);
+      const changed = <T,>(next: T[], prior: T[], key: (entry: T) => string) => {
+        if (mode === "replace") return next;
+        const previous = new Map(prior.map(entry => [key(entry), stable(entry)]));
+        return next.filter(entry => previous.get(key(entry)) !== stable(entry));
+      };
+      const watchlistKey = (entry: typeof result.watchlist[number]) => watchlistEntryKey(entry.media_type, getWatchlistItemId(entry));
+      const historyKey = (entry: typeof result.watchHistory[number]) => watchHistoryEntryKey(entry.media_type, getWatchHistoryItemId(entry));
+      const watchlistChanges = changed(result.watchlist, current.watchlist, watchlistKey);
+      const collectionChanges = changed(result.collections, current.collections, entry => entry.id);
+      const historyChanges = changed(result.watchHistory, current.watchHistory, historyKey);
+      await commitLibraryBackup(uid, profileId, {
+        watchlist: watchlistChanges.map(entry => ({ id: watchlistKey(entry), data: entry })),
+        collections: collectionChanges.map(entry => ({ id: entry.id, data: { ...entry, description: entry.description ?? null } })),
+        watchHistory: historyChanges.map(entry => ({ id: historyKey(entry), data: entry })),
       }, mode === "replace", isCurrent);
+      if (!isCurrent()) return { ok: false, error: "Import committed to the original profile; the active profile has changed." };
+      // Existing subscription callbacks publish confirmed data; do not overwrite a newer UI snapshot.
+      return { ok: true, summary: result.summary };
     } catch (error) {
       console.error("Library import failed", error);
       return { ok: false, error: error instanceof Error ? error.message : "Library import could not be confirmed." };
     }
-    if (!isCurrent()) return { ok: false, error: "Import committed to the original profile; the active profile has changed." };
-    useWatchlistStore.setState({ items: result.watchlist });
-    set({ collections: result.collections });
-    writeLocalCollections(result.collections, profileId, session.user.uid);
-    useWatchHistoryStore.setState({ items: result.watchHistory });
-    writeLocalWatchHistory(profileId, result.watchHistory, session.user.uid);
-    return { ok: true, summary: result.summary };
+
   },
 }));

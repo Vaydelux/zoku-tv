@@ -155,7 +155,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
       ...input,
       completed: nextCompleted,
       progress_percent: nextCompleted ? 100 : 45,
-      current_time_sec: nextCompleted ? 0 : (existing?.current_time_sec ?? 1200),
+      current_time_sec: nextCompleted ? 0 : (existing?.current_time_sec ?? 0),
     });
 
     if (!isCurrent()) return;

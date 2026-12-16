@@ -376,7 +376,8 @@ export function importLibraryBackupJson(
 
   const nextWatchlist = [...mergedWatchlist.values()];
   const nextCollections = [...mergedCollections.values()];
-  const nextHistory = mergeWatchHistory(current.watchHistory, incomingHistory);
+  // The display history cap must not truncate backup restoration.
+  const nextHistory = mergeWatchHistory(current.watchHistory, incomingHistory, [], Number.POSITIVE_INFINITY);
 
   return {
     ok: true,
