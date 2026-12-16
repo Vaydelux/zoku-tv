@@ -38,8 +38,9 @@ export function useWatchProgress({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    setUrlStartAt(Number.parseInt(params.get("t") || "0", 10) || 0);
-  }, []);
+    const parsed = Number(params.get("t") ?? 0);
+    setUrlStartAt(Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0);
+  }, [tmdbId, season, episode]);
 
   const { getEntry, recordWatching, recordProgress } = useContinueWatchingStore();
 
@@ -62,15 +63,22 @@ export function useWatchProgress({
   const [userResolvedResume, setUserResolvedResume] = useState(urlStartAt > 0);
   const [hasConfirmedPlayback, setHasConfirmedPlayback] = useState(false);
 
+  // Apply explicit resume offsets after reading the client URL; reset route-local state.
+  useEffect(() => {
+    const raw = Number(new URLSearchParams(window.location.search).get("t") ?? 0);
+    const explicit = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+    setStartAtSec(explicit || undefined);
+    setUserResolvedResume(explicit > 0);
+    setShowResumePrompt(false);
+  }, [tmdbId, season, episode]);
+
   // Reset confirmation when server or episode changes
   useEffect(() => {
     setHasConfirmedPlayback(false);
   }, [selectedServerId, tmdbId, season, episode]);
 
   useEffect(() => {
-    if (canResume && !userResolvedResume) {
-      setShowResumePrompt(true);
-    }
+    setShowResumePrompt(Boolean(canResume && !userResolvedResume));
   }, [canResume, userResolvedResume]);
 
   useEffect(() => {

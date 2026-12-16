@@ -21,7 +21,8 @@ import {
 } from "@/lib/continue-watching";
 import type { MediaType } from "@/lib/media-types";
 import { useSessionStore } from "./session.store";
-import { captureProfileScope } from "./profile-scope";
+import { captureProfileScope, profileScopeKey } from "./profile-scope";
+import { createProgressWriteWindow } from "@/lib/progress-write-window";
 import { useWatchHistoryStore } from "./watch-history.store";
 
 export type ContinueWatchingRecordInput = {
@@ -50,8 +51,24 @@ export interface ContinueWatchingState {
   clearContinueWatching: (catalogMode?: "tmdb" | "anime") => Promise<void>;
 }
 
-let recordTimer: ReturnType<typeof setTimeout> | null = null;
-let pendingRecord: ContinueWatchingRecordInput | null = null;
+const progressWrites = createProgressWriteWindow<ContinueWatchingRecordInput>(RECORD_DEBOUNCE_MS);
+useSessionStore.subscribe((next, previous) => {
+  if (profileScopeKey(next) !== profileScopeKey(previous)) progressWrites.clear();
+});
+function queueProgress(input: ContinueWatchingRecordInput, deliver: (value: ContinueWatchingRecordInput) => void) {
+  const isCurrent = captureProfileScope();
+  const id = input.media_type === "anime" ? input.anilistId : input.tmdbId;
+  if (!isCurrent() || !id || !Number.isSafeInteger(id) || id <= 0) return;
+  progressWrites.push(continueWatchingEntryKey(input.media_type, id), input, value => {
+    if (isCurrent()) deliver(value);
+  }, (previous, next) => {
+    if (previous.season !== next.season || previous.episode !== next.episode) return next;
+    return { ...previous, ...next,
+      progress_percent: next.progress_percent ?? previous.progress_percent,
+      current_time_sec: next.current_time_sec ?? previous.current_time_sec,
+      duration_sec: next.duration_sec ?? previous.duration_sec };
+  });
+}
 
 async function flushContinueWatchingRecord(
   get: () => ContinueWatchingState,
@@ -79,7 +96,7 @@ async function flushContinueWatchingRecord(
     previous.season === input.season &&
     previous.episode === input.episode;
 
-  const progressPercent = input.progress_percent ?? previous?.progress_percent ?? null;
+  const progressPercent = input.progress_percent ?? (sameEpisode ? previous?.progress_percent : null) ?? null;
   const currentTimeSec = input.current_time_sec ?? (sameEpisode ? previous?.current_time_sec : null);
   const durationSec = input.duration_sec ?? (sameEpisode ? previous?.duration_sec : null);
 
@@ -219,31 +236,11 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
   },
 
   recordWatching: (input) => {
-    const isCurrent = captureProfileScope();
-    if (!isCurrent()) return;
-    pendingRecord = input;
-    if (recordTimer) clearTimeout(recordTimer);
-    recordTimer = setTimeout(() => {
-      const pending = pendingRecord;
-      pendingRecord = null;
-      recordTimer = null;
-      if (!pending || !isCurrent()) return;
-      void flushContinueWatchingRecord(get, set, pending);
-    }, RECORD_DEBOUNCE_MS);
+    queueProgress(input, pending => void flushContinueWatchingRecord(get, set, pending));
   },
 
   recordProgress: (input) => {
-    const isCurrent = captureProfileScope();
-    if (!isCurrent()) return;
-    pendingRecord = input;
-    if (recordTimer) clearTimeout(recordTimer);
-    recordTimer = setTimeout(() => {
-      const pending = pendingRecord;
-      pendingRecord = null;
-      recordTimer = null;
-      if (!pending || !isCurrent()) return;
-      void flushContinueWatchingRecord(get, set, pending);
-    }, RECORD_DEBOUNCE_MS);
+    queueProgress(input, pending => void flushContinueWatchingRecord(get, set, pending));
   },
 
   removeItem: async (media_type, id) => {
@@ -252,6 +249,7 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
+    progressWrites.drop(continueWatchingEntryKey(media_type, id));
     const isCurrent = captureProfileScope();
     const currentItems = get().items;
     const nextItems = currentItems.filter(
@@ -276,6 +274,8 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
   },
 
   clearContinueWatching: async (catalogMode) => {
+    // Prevent queued events from resurrecting explicitly cleared entries.
+    progressWrites.clear();
     const session = useSessionStore.getState();
     const user = session.user;
     const profile = session.currentProfile;

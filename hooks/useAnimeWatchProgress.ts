@@ -8,6 +8,7 @@ import {
 } from "@/stores";
 import { usePlayerProgressListener } from "@/lib/player-progress";
 import { RECORD_DEBOUNCE_MS } from "@/lib/continue-watching";
+import { captureProfileScope } from "@/stores/profile-scope";
 
 interface UseAnimeWatchProgressOptions {
   anilistId: number;
@@ -56,18 +57,18 @@ export function useAnimeWatchProgress({
 
   // Sync state if record updates from database / listener
   useEffect(() => {
-    if (savedRecord) {
-      setCurrentProgress(savedRecord.progress_percent);
-      setCurrentTimeSec(savedRecord.current_time_sec);
-      setIsCompleted(savedRecord.completed);
-    }
-  }, [savedRecord?.progress_percent, savedRecord?.current_time_sec, savedRecord?.completed]);
+    setCurrentProgress(savedRecord?.progress_percent ?? 0);
+    setCurrentTimeSec(savedRecord?.current_time_sec ?? 0);
+    setIsCompleted(Boolean(savedRecord?.completed));
+  }, [anilistId, season, episode, savedRecord?.progress_percent, savedRecord?.current_time_sec, savedRecord?.completed]);
 
   // Initial session record in Continue Watching
   useEffect(() => {
     if (!ready || !title || !anilistId) return;
 
+    const isCurrent = captureProfileScope();
     const timer = setTimeout(() => {
+      if (!isCurrent()) return;
       recordWatching({
         media_type: "anime",
         anilistId,

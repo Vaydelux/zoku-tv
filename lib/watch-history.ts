@@ -205,18 +205,18 @@ export function upsertWatchHistoryEntry(
   const rawProgress =
     input.progress_percent !== undefined
       ? input.progress_percent
-      : previous?.progress_percent ?? null;
+      : sameEpisode ? previous?.progress_percent ?? null : null;
 
   const isCompleted =
     input.completed === true ||
     (rawProgress != null && rawProgress >= COMPLETION_THRESHOLD_PERCENT) ||
-    (previous?.completed === true && input.completed !== false && (rawProgress == null || rawProgress >= COMPLETION_THRESHOLD_PERCENT));
+    (sameEpisode && previous?.completed === true && input.completed !== false && (rawProgress == null || rawProgress >= COMPLETION_THRESHOLD_PERCENT));
 
   const normalizedProgress = isCompleted
     ? 100
     : rawProgress != null
       ? Math.max(1, Math.min(99, Math.round(rawProgress)))
-      : previous?.progress_percent ?? 28;
+      : sameEpisode ? previous?.progress_percent ?? 0 : 0;
 
   const previousWatchCount = previous?.watch_count ?? 0;
   const watchCount =
@@ -224,9 +224,7 @@ export function upsertWatchHistoryEntry(
       ? 1
       : isCompleted && !previous?.completed
         ? previousWatchCount + 1
-        : input.completed === true && previous?.completed
-          ? previousWatchCount + 1
-          : previousWatchCount;
+        : previousWatchCount;
 
   const entry: WatchHistoryItem = {
     media_type: input.media_type,
@@ -339,7 +337,7 @@ export function mergeWatchHistory(
     const winner = localTs >= cloudTs ? entry : existing;
     merged.set(key, {
       ...winner,
-      completed: Boolean(winner.completed || existing.completed),
+      completed: Boolean(winner.completed || (winner.progress_percent ?? 0) >= COMPLETION_THRESHOLD_PERCENT),
       watch_count: Math.max(entry.watch_count ?? 1, existing.watch_count ?? 1),
     });
   }
@@ -362,7 +360,7 @@ export function mergeWatchHistory(
         ...existing,
         ...cw,
         progress_percent: cw.progress_percent ?? existing.progress_percent ?? 35,
-        completed: isCompleted || existing.completed,
+        completed: isCompleted,
         watch_count: existing.watch_count ?? 1,
       });
     }

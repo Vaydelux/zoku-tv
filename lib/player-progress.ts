@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { captureProfileScope } from "@/stores/profile-scope";
 
 export type PlayerProgressEvent = {
   currentTimeSec: number;
@@ -32,7 +33,9 @@ export function isTrustedPlayerOrigin(
 ): boolean {
   if (!origin || origin === "null") return false;
   try {
-    const host = new URL(origin).hostname;
+    const parsed = new URL(origin);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return false;
+    const host = parsed.hostname;
     const embedHost = embedUrl ? new URL(embedUrl).hostname : null;
     return (
       allowedDomains.some((domain) => host === domain || host.endsWith(`.${domain}`)) ||
@@ -43,45 +46,31 @@ export function isTrustedPlayerOrigin(
   }
 }
 
-export function parsePlayerMessage(
-  data: unknown,
-  serverId: string
-): PlayerProgressEvent | null {
-  if (!data || typeof data !== "object") return null;
+function finitePlayerNumber(value: unknown): number | null {
+  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+}
+
+export function parsePlayerMessage(data: unknown, serverId: string): PlayerProgressEvent | null {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
   const msg = data as Record<string, unknown>;
-
-  if (serverId === "cinesrc" && msg.type === "cinesrc:timeupdate") {
-    const current = Number(msg.currentTime ?? msg.time ?? 0);
-    const duration = Number(msg.duration ?? 0);
-    const progressPercent = duration > 0 ? (current / duration) * 100 : 0;
-    return { currentTimeSec: current, durationSec: duration, progressPercent };
+  let payload = msg;
+  if (msg.type === "PLAYER_EVENT" || msg.event === "PLAYER_EVENT" ||
+      msg.type === "MEDIA_DATA" || msg.event === "MEDIA_DATA") {
+    const nested = msg.data ?? msg.payload ?? msg;
+    if (!nested || typeof nested !== "object" || Array.isArray(nested)) return null;
+    payload = nested as Record<string, unknown>;
+  } else if (!(serverId === "cinesrc" && msg.type === "cinesrc:timeupdate") &&
+             typeof msg.currentTime !== "number" && typeof msg.time !== "number") {
+    return null;
   }
-
-  if (msg.type === "PLAYER_EVENT" || msg.event === "PLAYER_EVENT") {
-    const eventData = (msg.data ?? msg.payload ?? msg) as Record<string, unknown>;
-    const current = Number(eventData.currentTime ?? eventData.time ?? eventData.position ?? 0);
-    const duration = Number(eventData.duration ?? eventData.totalDuration ?? 0);
-    if (current <= 0 && !duration) return null;
-    const progressPercent = duration > 0 ? (current / duration) * 100 : 0;
-    return { currentTimeSec: current, durationSec: duration || undefined, progressPercent };
-  }
-
-  if (msg.type === "MEDIA_DATA" || msg.event === "MEDIA_DATA") {
-    const eventData = (msg.data ?? msg.payload ?? msg) as Record<string, unknown>;
-    const current = Number(eventData.currentTime ?? eventData.time ?? 0);
-    const duration = Number(eventData.duration ?? 0);
-    const progressPercent = duration > 0 ? (current / duration) * 100 : 0;
-    return { currentTimeSec: current, durationSec: duration || undefined, progressPercent };
-  }
-
-  if (typeof msg.currentTime === "number" || typeof msg.time === "number") {
-    const current = Number(msg.currentTime ?? msg.time);
-    const duration = Number(msg.duration ?? 0);
-    const progressPercent = duration > 0 ? (current / duration) * 100 : 0;
-    return { currentTimeSec: current, durationSec: duration || undefined, progressPercent };
-  }
-
-  return null;
+  const current = finitePlayerNumber(payload.currentTime ?? payload.time ?? payload.position);
+  const duration = finitePlayerNumber(payload.duration ?? payload.totalDuration);
+  // An unknown duration cannot establish a percentage; do not overwrite known progress with zero.
+  if (current === null || duration === null || current < 0 || duration <= 0 || current > duration + 2) return null;
+  const bounded = Math.min(current, duration);
+  return { currentTimeSec: bounded, durationSec: duration, progressPercent: bounded / duration * 100 };
 }
 
 type UsePlayerProgressListenerOptions = {
@@ -102,8 +91,12 @@ export function usePlayerProgressListener({
   useEffect(() => {
     if (!enabled || !isProgressCapableServer(serverId)) return;
 
+    const isCurrent = captureProfileScope();
     const handleMessage = (event: MessageEvent) => {
-      if (!isTrustedPlayerOrigin(event.origin, domains, embedUrl)) return;
+      if (!isCurrent()) return;
+      const frame = document.querySelector<HTMLIFrameElement>('[data-testid="external-player-frame-wrapper"] iframe');
+      if (!frame?.contentWindow || event.source !== frame.contentWindow) return;
+      if (!isTrustedPlayerOrigin(event.origin, domains, frame.src || embedUrl)) return;
       const parsed = parsePlayerMessage(event.data, serverId);
       if (!parsed || parsed.currentTimeSec <= 0) return;
       onProgress(parsed.progressPercent, parsed.currentTimeSec, parsed.durationSec);
