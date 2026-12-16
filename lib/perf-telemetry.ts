@@ -137,6 +137,8 @@ export class FrameTelemetryLogger {
   private frameIdCounter = 0;
   private records: FrameTimeRecord[] = [];
   private maxHistory: number;
+  private lastPublished = -Infinity;
+  private publishIntervalMs = 250;
   private listeners = new Set<(record: FrameTimeRecord, stats: RollingPerfStats) => void>();
 
   constructor(maxHistory = 60) {
@@ -150,6 +152,7 @@ export class FrameTelemetryLogger {
     if (maxHistory) this.maxHistory = maxHistory;
     this.isRunning = true;
     this.prevTimestamp = performance.now();
+    this.lastPublished = -Infinity;
 
     const loop = (now: number) => {
       if (!this.isRunning) return;
@@ -158,7 +161,7 @@ export class FrameTelemetryLogger {
       this.prevTimestamp = now;
 
       // Filter out browser tab focus suspension gaps (> 1000ms)
-      if (deltaMs > 0 && deltaMs < 1000) {
+      if (!document.hidden && deltaMs > 0 && deltaMs < 1000) {
         this.frameIdCounter++;
         const roundedDelta = Math.round(deltaMs * 10) / 10;
         const fps = Math.min(120, Math.max(1, Math.round(1000 / deltaMs)));
@@ -188,13 +191,15 @@ export class FrameTelemetryLogger {
           this.records.shift();
         }
 
-        const stats = this.getStats();
-        for (const listener of this.listeners) {
-          listener(record, stats);
+        // Retain frame samples but calculate percentiles and publish UI at most 4Hz.
+        if (this.listeners.size && now - this.lastPublished >= this.publishIntervalMs) {
+          this.lastPublished = now;
+          const stats = this.getStats();
+          for (const listener of this.listeners) listener(record, stats);
         }
       }
 
-      this.rafId = requestAnimationFrame(loop);
+      if (this.isRunning) this.rafId = requestAnimationFrame(loop);
     };
 
     this.rafId = requestAnimationFrame(loop);
@@ -211,6 +216,7 @@ export class FrameTelemetryLogger {
   public clear() {
     this.records = [];
     this.frameIdCounter = 0;
+    this.lastPublished = -Infinity;
   }
 
   public getIsRunning(): boolean {
@@ -232,13 +238,13 @@ export class FrameTelemetryLogger {
     const memory = probeMemoryUsage();
     if (!this.records.length) {
       return {
-        currentFps: 60,
-        averageFps: 60,
-        minFps: 60,
-        maxFps: 60,
-        averageFrameMs: 16.6,
-        p95FrameMs: 16.6,
-        p99FrameMs: 16.6,
+        currentFps: 0,
+        averageFps: 0,
+        minFps: 0,
+        maxFps: 0,
+        averageFrameMs: 0,
+        p95FrameMs: 0,
+        p99FrameMs: 0,
         jankCount: 0,
         totalFrames: 0,
         stutterPercentage: 0,
@@ -304,12 +310,12 @@ export function runStutterStressTest(
   return new Promise((resolve) => {
     if (typeof window === "undefined" || typeof requestAnimationFrame === "undefined") {
       resolve({
-        framesCounted: 180,
+        framesCounted: 0,
         jankCount: 0,
-        averageFrameMs: 16.6,
-        maxFrameMs: 18.2,
-        p99FrameMs: 17.5,
-        diagnosis: "Optimal 60fps pacing maintained without dropped frames.",
+        averageFrameMs: 0,
+        maxFrameMs: 0,
+        p99FrameMs: 0,
+        diagnosis: "Unavailable: no browser frame sampling environment.",
       });
       return;
     }
@@ -322,7 +328,7 @@ export function runStutterStressTest(
     const step = (now: number) => {
       const dt = now - prev;
       prev = now;
-      if (dt > 0 && dt < 800) {
+      if (!document.hidden && dt > 0 && dt < 800) {
         deltas.push(dt);
         if (dt > 25) janks++;
       }
@@ -332,11 +338,13 @@ export function runStutterStressTest(
       } else {
         const total = deltas.reduce((a, b) => a + b, 0);
         const avg = total / Math.max(1, deltas.length);
-        const max = Math.max(...(deltas.length ? deltas : [16.6]));
+        const max = deltas.length ? Math.max(...deltas) : 0;
         const p99 = calculatePercentile(deltas, 99);
 
         let diagnosis = "Optimal 60fps compositor pacing maintained.";
-        if (janks > 6 || p99 > 32) {
+        if (!deltas.length) {
+          diagnosis = "Unavailable: no visible frame samples collected.";
+        } else if (janks > 6 || p99 > 32) {
           diagnosis =
             "Severe stuttering detected. Recommended: Enable 'Bypass Backdrop Blur Shaders' and 'CSS Layout Containment' for 32-bit TV hardware.";
         } else if (janks > 2 || p99 > 24) {

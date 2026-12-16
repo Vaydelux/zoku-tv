@@ -31,7 +31,7 @@ import {
 
 export function PerformanceDiagnosticsPanel() {
   const loggerRef = useRef<FrameTelemetryLogger | null>(null);
-  const [isLogging, setIsLogging] = useState(true);
+  const [isLogging, setIsLogging] = useState(false);
   const [history, setHistory] = useState<FrameTimeRecord[]>([]);
   const [stats, setStats] = useState<RollingPerfStats | null>(null);
   const [hardwareFlags, setHardwareFlags] = useState<HardwareAccelerationFlags>(() =>
@@ -59,11 +59,15 @@ export function PerformanceDiagnosticsPanel() {
       setStats(nextStats);
     });
 
-    if (isLogging) {
-      logger.start();
-    }
+    const onVisibility = () => {
+      if (isLogging && !document.hidden) logger.start();
+      else logger.stop();
+    };
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
       unsubscribe();
       logger.stop();
     };
@@ -76,22 +80,17 @@ export function PerformanceDiagnosticsPanel() {
 
   // Periodic memory update every 2 seconds
   useEffect(() => {
+    if (!isLogging) return;
     const timer = setInterval(() => {
+      if (document.hidden) return;
       const mem = probeMemoryUsage();
       setStats((prev) => (prev ? { ...prev, memory: mem } : null));
     }, 2000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isLogging]);
 
   const toggleLogging = () => {
-    if (!loggerRef.current) return;
-    if (isLogging) {
-      loggerRef.current.stop();
-      setIsLogging(false);
-    } else {
-      loggerRef.current.start();
-      setIsLogging(true);
-    }
+    setIsLogging(value => !value);
   };
 
   const handleClearLogs = () => {
@@ -130,9 +129,10 @@ export function PerformanceDiagnosticsPanel() {
   };
 
   const memory = stats?.memory || probeMemoryUsage();
-  const currentFps = stats?.currentFps ?? 60;
-  const avgFrameMs = stats?.averageFrameMs ?? 16.6;
-  const p99FrameMs = stats?.p99FrameMs ?? 16.6;
+  const hasSamples = Boolean(stats?.totalFrames);
+  const currentFps = stats?.currentFps ?? 0;
+  const avgFrameMs = stats?.averageFrameMs ?? 0;
+  const p99FrameMs = stats?.p99FrameMs ?? 0;
   const jankCount = stats?.jankCount ?? 0;
   const stutterPct = stats?.stutterPercentage ?? 0;
 
@@ -174,7 +174,7 @@ export function PerformanceDiagnosticsPanel() {
             ) : (
               <>
                 <Play className="h-3.5 w-3.5" />
-                <span>Resume Logger</span>
+                <span>{hasSamples ? "Resume Logger" : "Start Logger"}</span>
               </>
             )}
           </button>
@@ -240,7 +240,7 @@ export function PerformanceDiagnosticsPanel() {
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-mono font-bold text-on-surface tabular-nums">
-              {currentFps}
+              {hasSamples ? currentFps : "—"}
             </span>
             <span className="text-xs text-on-surface-variant">/ 60 FPS</span>
           </div>
@@ -259,12 +259,12 @@ export function PerformanceDiagnosticsPanel() {
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-mono font-bold text-on-surface tabular-nums">
-              {avgFrameMs}
+              {hasSamples ? avgFrameMs : "—"}
             </span>
             <span className="text-xs text-on-surface-variant">ms avg</span>
           </div>
           <p className="text-[10px] text-on-surface-variant">
-            P99 Latency: <strong className="text-on-surface font-mono">{p99FrameMs}ms</strong>
+            P99 Latency: <strong className="text-on-surface font-mono">{hasSamples ? `${p99FrameMs}ms` : "—"}</strong>
           </p>
         </div>
 
@@ -293,7 +293,7 @@ export function PerformanceDiagnosticsPanel() {
             </span>
           </div>
           <p className="text-[10px] text-on-surface-variant">
-            {jankCount === 0 ? "Zero dropped frames" : `${jankCount} frame drop events`}
+            {!hasSamples ? "No frame samples yet" : jankCount === 0 ? "No jank samples" : `${jankCount} jank samples`}
           </p>
         </div>
 
@@ -307,10 +307,10 @@ export function PerformanceDiagnosticsPanel() {
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-mono font-bold text-on-surface tabular-nums">
-              {memory.supported ? `${memory.usedHeapMb} MB` : "Available"}
+              {memory.supported ? `${memory.usedHeapMb} MB` : "Unavailable"}
             </span>
             <span className="text-xs text-on-surface-variant">
-              {memory.supported ? `/ ${memory.heapLimitMb}MB` : `(~${memory.deviceMemoryGb ?? 2}GB RAM)`}
+              {memory.supported ? `/ ${memory.heapLimitMb}MB` : memory.deviceMemoryGb ? `(~${memory.deviceMemoryGb}GB device RAM)` : ""}
             </span>
           </div>
           <div className="w-full bg-surface rounded-full h-1.5 overflow-hidden mt-1">
@@ -322,7 +322,7 @@ export function PerformanceDiagnosticsPanel() {
                   ? "bg-amber-500"
                   : "bg-emerald-500"
               }`}
-              style={{ width: `${Math.min(100, Math.max(8, memory.percentUsed))}%` }}
+              style={{ width: `${memory.supported ? Math.min(100, Math.max(0, memory.percentUsed)) : 0}%` }}
             />
           </div>
         </div>

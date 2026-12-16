@@ -38,7 +38,7 @@ describe("Performance Telemetry Engine (32-Bit Android TV)", () => {
     const initialStats = logger.getStats();
     assert.equal(initialStats.totalFrames, 0);
     assert.equal(initialStats.jankCount, 0);
-    assert.equal(initialStats.averageFps, 60);
+    assert.equal(initialStats.averageFps, 0);
 
     // Test JSON export structure
     const reportJson = logger.exportReport();
@@ -67,7 +67,8 @@ describe("Performance Telemetry Engine (32-Bit Android TV)", () => {
 
   it("resolves runStutterStressTest in headless environments without errors", async () => {
     const result = await runStutterStressTest(100);
-    assert.ok(result.framesCounted > 0);
+    assert.equal(result.framesCounted, 0);
+    assert.match(result.diagnosis, /Unavailable/);
     assert.equal(typeof result.jankCount, "number");
     assert.equal(typeof result.averageFrameMs, "number");
     assert.equal(typeof result.diagnosis, "string");
