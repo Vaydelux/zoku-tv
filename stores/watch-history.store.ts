@@ -81,7 +81,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     const localItems = readLocalWatchHistory(profileId);
     const cwItems = useContinueWatchingStore.getState().items;
 
-    set({ items: mergeWatchHistory(localItems, cwItems) });
+    set({ items: mergeWatchHistory(localItems, [], cwItems) });
 
     const colRef = getCollectionRef(colPath);
     const unsubscribe = listenToOrderedCollection(

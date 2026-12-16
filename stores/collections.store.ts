@@ -179,6 +179,9 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
   },
 
   importLibraryJson: async (rawJson, mode) => {
+    const isCurrent = captureProfileScope();
+    if (!isCurrent()) return { ok: false, error: "Select a profile before importing a library." };
+    const scopeChanged = { ok: false as const, error: "Profile changed during import. Some changes may have been saved to the original profile." };
     const watchlistStore = useWatchlistStore.getState();
     const historyStore = useWatchHistoryStore.getState();
     const currentCollections = get().collections;
@@ -198,6 +201,7 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
     const profileId = session.currentProfile?.id ?? null;
 
     await watchlistStore.importItems(result.watchlist, mode === "replace");
+    if (!isCurrent()) return scopeChanged;
 
     const prevCollectionIds = new Set(currentCollections.map((c) => c.id));
     const nextCollectionIds = new Set(result.collections.map((c) => c.id));
@@ -218,7 +222,9 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
             )
         );
       }
+      if (!isCurrent()) return scopeChanged;
       await Promise.all(result.collections.map((col) => persistCollectionDoc(col)));
+      if (!isCurrent()) return scopeChanged;
     }
 
     if (profileId) {

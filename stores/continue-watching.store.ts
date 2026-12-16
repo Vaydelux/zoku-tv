@@ -175,7 +175,7 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     const mergeLocalIntoCloud = async (cloudItems: ContinueWatchingItem[]) => {
       if (!isCurrent() || mergedOnInit || localItems.length === 0) return;
       mergedOnInit = true;
-      const merged = mergeContinueWatching(localItems, cloudItems);
+      const merged = mergeContinueWatching(readLocalContinueWatching(profileId), cloudItems);
       set({ items: merged });
       try {
         await Promise.all(

@@ -14,7 +14,7 @@ import {
 } from "@/stores";
 import { isBrandRoute } from "@/lib/auth-routes";
 import { profileScopeKey } from "@/stores/profile-scope";
-import { useSearchHistoryStore } from "@/stores";
+import { useSearchHistoryStore, useQuickTrailerStore, useQuickInspectorStore, useCommandPaletteStore, useDynamicIslandStore } from "@/stores";
 import { createDefaultServerConfig } from "@/lib/dynamic-servers";
 import {
   applyTheme,
@@ -83,6 +83,11 @@ export function ClientInitializer() {
       useWatchHistoryStore.setState({ items: [] });
       useEpisodeProgressStore.setState({ records: {} });
       useSearchHistoryStore.setState({ history: [] });
+      useQuickTrailerStore.getState().close();
+      useQuickInspectorStore.getState().closeInspector();
+      useCommandPaletteStore.getState().setOpen(false);
+      useDynamicIslandStore.getState().clearActivity();
+      useDynamicIslandStore.getState().setPlayerTelemetry(null);
       useCustomCollectionsStore.setState({ collections: [], hydrated: false });
       useDynamicServerStore.setState({ config: createDefaultServerConfig(), hydrated: false });
     });
