@@ -345,6 +345,78 @@ const EMBED_SERVER_INPUTS: EmbedServerInput[] = [
   },
   // --- New servers ---
   {
+    "id": "anthra",
+    "name": "Anthra",
+    "domains": [
+      "player.anthra.to"
+    ],
+    "movieTemplate": "https://player.anthra.to/movie/{tmdbId}",
+    "tvTemplate": "https://player.anthra.to/tv/{tmdbId}/{season}/{episode}",
+    "defaultParams": {
+      "color": "F0F1F3",
+      "autoplay": "1"
+    },
+    "idTypes": [
+      "tmdb"
+    ],
+    "category": "new"
+  },
+  {
+    "id": "streamflix",
+    "name": "StreamFlix",
+    "domains": [
+      "embed.streamflix.one"
+    ],
+    "movieTemplate": "https://embed.streamflix.one/embed/movie/{tmdbId}",
+    "tvTemplate": "https://embed.streamflix.one/embed/tv/{tmdbId}/{season}/{episode}",
+    "idTypes": [
+      "tmdb"
+    ],
+    "category": "new"
+  },
+  {
+    "id": "vidcine",
+    "name": "VidCine",
+    "domains": [
+      "player.vidcine.net"
+    ],
+    "movieTemplate": "https://player.vidcine.net/embed/movie/{tmdbId}",
+    "tvTemplate": "https://player.vidcine.net/embed/tv/{tmdbId}/{season}/{episode}",
+    "idTypes": [
+      "tmdb"
+    ],
+    "category": "new"
+  },
+  {
+    "id": "vidgold",
+    "name": "VidGold",
+    "domains": [
+      "player.vidgold.net"
+    ],
+    "movieTemplate": "https://player.vidgold.net/embed/movie/{tmdbId}",
+    "tvTemplate": "https://player.vidgold.net/embed/tv/{tmdbId}/{season}/{episode}",
+    "idTypes": [
+      "tmdb"
+    ],
+    "category": "new"
+  },
+  {
+    "id": "zoryvax",
+    "name": "ZoryvaX",
+    "domains": [
+      "zoryva.me"
+    ],
+    "movieTemplate": "https://zoryva.me/embed/movie/{tmdbId}",
+    "tvTemplate": "https://zoryva.me/embed/tv/{tmdbId}/{season}/{episode}",
+    "defaultParams": {
+      "color": "#ff0a43"
+    },
+    "idTypes": [
+      "tmdb"
+    ],
+    "category": "new"
+  },
+  {
     id: "ovidads",
     name: "OVIDADS",
     domains: ["0vidads.top"],
