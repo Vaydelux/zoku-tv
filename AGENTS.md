@@ -20,8 +20,8 @@ Implement and finalize the approved **Zoku Cinematic** native branding refactor,
 | Priority | Batch | Status | Evidence / next action |
 |---|---|---|---|
 | P0 | Source audit and frozen design specification | Complete | baseline files inspected; plan committed with this handoff |
-| P0 | Tokens, pattern defaults, naming and metadata | Pending | begin here; verify theme compatibility and contrast |
-| P1 | Header/mobile navigation/Zoku Live | Pending | preserve all routes and controls |
+| P0 | Tokens, pattern defaults, naming and metadata | Implemented; qualification pending | Zoku Nocturne, shared canvas, 9 patterns, legacy aliases, source tests updated. Vercel and browser checks pending. |
+| P1 | Header/mobile navigation/Zoku Live | Next | preserve all routes and controls; migrate remaining visible terminology |
 | P1 | Movie/anime hero and browse controls | Pending | remove pale wash; actual responsive screenshots |
 | P2 | Cross-route UI consistency | Pending | preserve functional and security boundaries |
 | P3 | Build, browser smoke, Vercel production and freeze | Pending | record actual results and limitations |
@@ -34,3 +34,6 @@ Functional integrated app, installable PWA, production build ready, critical use
 2. Execute first pending batch and related independent changes; no new feature scope.
 3. Check relevant build/critical behavior; commit source plus updated ledger; inspect Vercel status at meaningful checkpoints.
 4. Continue through P3; update design-system/README and freeze. 
+
+### P0 checkpoint
+- Parent 1602ab1; this source batch changes theme and material foundation, root canvas, pattern defaults, metadata and theme studio. Existing stored `none` and all original theme/pattern IDs remain valid. Default palette changes by approved direction; existing default-ID users receive Zoku Nocturne. Tests updated but not run locally. Remaining UI naming and component styles proceed in P1/P2. Do not claim visual acceptance before browser evidence.

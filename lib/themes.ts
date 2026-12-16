@@ -133,7 +133,7 @@ function contrastOn(color: string): string {
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.33 ? "#101218" : "#ffffff";
+  return luminance >= 0.179 ? "#000000" : "#ffffff";
 }
 
 /** Gently enrich dark shells while preserving the substantial hue of each theme */
@@ -170,9 +170,9 @@ function withGradient(tokens: SolidTokens, mode: AppearanceMode): ThemeTokens {
   const surfaceGradient =
     mode === "dark"
       ? `linear-gradient(145deg, color-mix(in srgb, ${surface} 88%, ${primary} 12%) 0%, color-mix(in srgb, ${surface} 94%, ${bg} 6%) 55%, color-mix(in srgb, ${surfaceHover} 85%, ${accent} 15%) 100%)`
-      : `linear-gradient(145deg, color-mix(in srgb, #ffffff 90%, ${primary} 10%) 0%, #ffffff 58%, color-mix(in srgb, ${surfaceHover} 88%, ${accent} 12%) 100%)`;
+      : `linear-gradient(145deg, color-mix(in srgb, ${surface} 94%, ${primary} 6%) 0%, ${surface} 58%, color-mix(in srgb, ${surfaceHover} 88%, ${accent} 12%) 100%)`;
 
-  const buttonGradient = `linear-gradient(135deg, ${primary} 0%, color-mix(in srgb, ${primary} 65%, ${accent} 35%) 100%)`;
+  const buttonGradient = `linear-gradient(135deg, ${primary} 0%, color-mix(in srgb, ${primary} 88%, ${tokens.primaryContrast === "#000000" ? "#ffffff" : "#000000"} 12%) 100%)`;
 
   const orbA =
     mode === "dark"
@@ -214,16 +214,16 @@ function toLightTokens(dark: ThemeTokens): ThemeTokens {
 
   return withGradient(
     {
-      background: "#edf2fa",
-      surface: "#ffffff",
-      surfaceHover: "#e4edf9",
+      background: "#F2EFF3",
+      surface: "#F9F7FA",
+      surfaceHover: "#E9E4EB",
       primary: dark.primary,
       primaryContrast,
       primaryGlow: glow,
       accent: dark.accent,
       accentContrast,
-      onSurface: "#0f172a",
-      onSurfaceVariant: "rgba(15, 23, 42, 0.68)",
+      onSurface: "#181B25",
+      onSurfaceVariant: "rgba(24, 27, 37, 0.78)",
       borderColor,
     },
     "light"
@@ -238,21 +238,21 @@ type ThemeSeed = Omit<ThemeOption, "tokens" | "lightTokens" | "category"> & {
 const THEME_SEEDS: ThemeSeed[] = [
   {
     id: "theme-liquid-glass",
-    name: "iOS Liquid Glass",
-    hint: "Midnight obsidian & azure glass",
-    desc: "Flagship iOS 27/28 Liquid Glass palette with midnight depth, azure refraction, and airy frosted daylight mode",
-    preview: "linear-gradient(135deg, #0071E3 0%, #38BDF8 54%, #060913 100%)",
+    name: "Zoku Nocturne",
+    hint: "Cinema ink & warm signal",
+    desc: "Signature Zoku palette with graphite depth, signal pink and amber highlights",
+    preview: "linear-gradient(135deg, #EF476F 0%, #FFAE45 54%, #10121B 100%)",
     tokens: token(
-      "#060913",
-      "#0F1524",
-      "#182238",
-      "#0071E3",
-      "#FFFFFF",
-      "rgba(0,113,227,0.36)",
-      "#38BDF8",
-      "#06101F",
-      "#F5F8FF",
-      "rgba(218,228,248,0.78)",
+      "#10121B",
+      "#202431",
+      "#2B3040",
+      "#EF476F",
+      "#000000",
+      "rgba(239,71,111,0.28)",
+      "#FFAE45",
+      "#000000",
+      "#F6F3F5",
+      "rgba(232,224,234,0.78)",
       "rgba(255,255,255,0.12)"
     ),
   },
@@ -799,6 +799,8 @@ const THEME_MAP = new Map<ThemeId, ThemeOption>(THEME_OPTIONS.map((theme) => [th
 
 const LEGACY_THEME_IDS: Record<string, ThemeId> = {
   "iOS Liquid Glass": "theme-liquid-glass",
+  "Zoku Nocturne": "theme-liquid-glass",
+  "zoku-nocturne": "theme-liquid-glass",
   "liquid-glass": "theme-liquid-glass",
   "Crimson Cinema": "theme-crimson",
   "crimson-cinema": "theme-crimson",
@@ -932,13 +934,13 @@ export function applyTheme(
     root.style.setProperty("--shadow-elevated", "0 20px 48px rgba(15, 23, 42, 0.14)");
     root.style.setProperty("--shadow-card", "0 6px 20px rgba(15, 23, 42, 0.07)");
     root.style.setProperty("--shadow-card-hover", "0 16px 36px rgba(15, 23, 42, 0.15)");
-    root.style.setProperty("--glass-bg", "rgba(255, 255, 255, 0.72)");
-    root.style.setProperty("--glass-bg-elevated", "rgba(255, 255, 255, 0.88)");
-    root.style.setProperty("--glass-bg-subtle", "rgba(255, 255, 255, 0.52)");
-    root.style.setProperty("--glass-fallback-bg", "rgba(255, 255, 255, 0.96)");
+    root.style.setProperty("--glass-bg", `color-mix(in srgb, ${tokens.surface} 94%, transparent)`);
+    root.style.setProperty("--glass-bg-elevated", tokens.surface);
+    root.style.setProperty("--glass-bg-subtle", `color-mix(in srgb, ${tokens.surface} 70%, transparent)`);
+    root.style.setProperty("--glass-fallback-bg", tokens.surface);
     root.style.setProperty("--glass-border", "rgba(15, 23, 42, 0.09)");
     root.style.setProperty("--glass-border-strong", "rgba(15, 23, 42, 0.16)");
-    root.style.setProperty("--glass-highlight-inset", "rgba(255, 255, 255, 0.96)");
+    root.style.setProperty("--glass-highlight-inset", "transparent");
     root.style.setProperty(
       "--glass-shadow",
       "0 10px 30px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04)"

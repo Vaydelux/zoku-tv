@@ -9,7 +9,7 @@ import {
 } from "./themes";
 
 describe("themes token system", () => {
-  it("defines 25 distinct themes including flagship iOS Liquid Glass with substantial gradients", () => {
+  it("defines 25 distinct themes including signature Zoku Nocturne with substantial gradients", () => {
     assert.equal(THEME_OPTIONS.length, 25);
     assert.equal(DEFAULT_THEME_ID, "theme-liquid-glass");
 
@@ -39,6 +39,7 @@ describe("themes token system", () => {
 
   it("normalizes legacy and new theme names and falls back safely to flagship Liquid Glass default", () => {
     assert.equal(normalizeThemeId("iOS Liquid Glass"), "theme-liquid-glass");
+    assert.equal(normalizeThemeId("Zoku Nocturne"), "theme-liquid-glass");
     assert.equal(normalizeThemeId("Crimson Cinema"), "theme-crimson");
     assert.equal(normalizeThemeId("Dark Aurora"), "theme-aurora");
     assert.equal(normalizeThemeId("Void Purple"), "theme-void");

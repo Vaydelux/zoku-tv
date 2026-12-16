@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./cinematic.css";
+import { AmbientBackground } from "@/components/AmbientBackground";
+import { DEFAULT_PATTERN_ID } from "@/lib/background-patterns";
 import { ClientInitializer } from "@/components/ClientInitializer";
 import { AuthGate } from "@/components/AuthGate";
 import { SiteChrome } from "@/components/SiteChrome";
@@ -12,7 +14,7 @@ import { INLINE_FETCH_AND_EXTENSION_GUARD_SCRIPT } from "@/lib/runtime-guards";
 export const metadata: Metadata = {
   title: "Zoku TV - Infinite Streaming Portal",
   description:
-    "Zoku TV is an iOS Liquid Glass cinematic streaming portal for Movies, TV Series, and Anime with Dynamic Island live activities, profile isolation, watchlists, and 25 adaptive glass themes.",
+    "Zoku TV — cinematic discovery for movies, series and anime, with Zoku Live controls, personal profiles, watchlists and 25 adaptive themes.",
   applicationName: "Zoku TV",
   manifest: getManifestUrl(DEFAULT_THEME_ID),
   appleWebApp: {
@@ -33,7 +35,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#060913",
+  themeColor: "#10121B",
   colorScheme: "dark",
 };
 
@@ -46,6 +48,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme={DEFAULT_THEME_ID}
+      data-bg-pattern={DEFAULT_PATTERN_ID}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -68,6 +71,7 @@ export default function RootLayout({
         className="antialiased min-h-dvh bg-background text-on-surface"
         suppressHydrationWarning
       >
+        <AmbientBackground />
         <ClientInitializer />
         <TVSpatialNavProvider />
         <AuthGate>

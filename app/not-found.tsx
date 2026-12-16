@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { Bookmark, Compass, Home, Search } from "lucide-react";
-import { AmbientBackground } from "@/components/AmbientBackground";
 import { BrandMark } from "@/components/BrandMark";
 
 export default function NotFound() {
   return (
     <div className="app-page-shell relative flex min-h-dvh items-center justify-center px-4 py-16 text-on-surface">
-      <AmbientBackground />
       <div className="liquid-glass-elevated relative z-[1] w-full max-w-lg rounded-[30px] p-6 space-y-5 text-center sm:p-8 animate-slide-up">
         <div className="flex justify-center">
           <Link href="/home" aria-label="Zoku TV Home">

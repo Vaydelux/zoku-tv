@@ -1,4 +1,5 @@
 export type BackgroundPatternId =
+  | "zoku-ribbon"
   | "none"
   | "dot-matrix"
   | "architect-grid"
@@ -17,9 +18,16 @@ export interface BackgroundPatternOption {
   previewSize: string;
 }
 
-export const DEFAULT_PATTERN_ID: BackgroundPatternId = "none";
+export const DEFAULT_PATTERN_ID: BackgroundPatternId = "zoku-ribbon";
 
 export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
+  {
+    id: "zoku-ribbon",
+    name: "Zoku Ribbon",
+    hint: "Angled signal strokes derived from the Zoku brand",
+    previewImage: "repeating-linear-gradient(135deg, transparent 0 38px, color-mix(in srgb, var(--primary) 18%, transparent) 38px 39px, transparent 39px 44px, color-mix(in srgb, var(--accent) 10%, transparent) 44px 45px, transparent 45px 88px)",
+    previewSize: "auto",
+  },
   {
     id: "none",
     name: "Pure Canvas",
@@ -65,7 +73,7 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
   },
   {
     id: "aurora-rings",
-    name: "Lens Rings",
+    name: "Lens Aperture",
     hint: "Concentric cinema-lens arcs echoing your accent hue",
     previewImage:
       "repeating-radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 22%, transparent) 0px, color-mix(in srgb, var(--primary) 22%, transparent) 1px, transparent 1px, transparent 22px)",
@@ -83,7 +91,7 @@ export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
   },
   {
     id: "scanlines",
-    name: "Broadcast Lines",
+    name: "Signal Trace",
     hint: "Ultra-fine horizontal monitor lines for theater depth",
     previewImage:
       "repeating-linear-gradient(0deg, color-mix(in srgb, var(--on-surface) 14%, var(--primary) 12%) 0px, color-mix(in srgb, var(--on-surface) 14%, var(--primary) 12%) 1px, transparent 1px, transparent 6px)",
@@ -114,7 +122,11 @@ export function getPatternOption(id: unknown): BackgroundPatternOption {
 export function applyBackgroundPattern(patternId: unknown): BackgroundPatternId {
   const normalized = normalizePatternId(patternId);
   if (typeof document !== "undefined") {
-    document.documentElement.setAttribute("data-bg-pattern", normalized);
+    const root = document.documentElement;
+    const option = getPatternOption(normalized);
+    root.setAttribute("data-bg-pattern", normalized);
+    root.style.setProperty("--zoku-pattern-image", normalized === "none" ? "none" : option.previewImage);
+    root.style.setProperty("--zoku-pattern-size", option.previewSize);
   }
   return normalized;
 }

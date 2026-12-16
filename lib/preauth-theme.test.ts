@@ -32,13 +32,23 @@ function createMemoryStorage(): StorageLike {
 }
 
 describe("background patterns & pre-auth theme persistence", () => {
-  it("provides 8 theme-reactive background patterns with safe fallback normalization", () => {
-    assert.equal(BACKGROUND_PATTERN_OPTIONS.length, 8);
+  it("provides 9 theme-reactive background patterns with safe fallback normalization", () => {
+    assert.equal(BACKGROUND_PATTERN_OPTIONS.length, 9);
     const ids = new Set(BACKGROUND_PATTERN_OPTIONS.map((p) => p.id));
-    assert.equal(ids.size, 8);
+    assert.equal(ids.size, 9);
     assert.equal(normalizePatternId("architect-grid"), "architect-grid");
+    assert.equal(DEFAULT_PATTERN_ID, "zoku-ribbon");
+    assert.equal(normalizePatternId("none"), "none");
     assert.equal(normalizePatternId("unknown-pattern"), DEFAULT_PATTERN_ID);
     assert.equal(getPatternOption("dot-matrix").name, "Studio Dots");
+  });
+
+  it("preserves explicit Pure Canvas selections", () => {
+    const localStore = createMemoryStorage();
+    writePreAuthThemePreference({ patternId: "none" }, { localStore });
+    assert.equal(readPreAuthThemePreference(localStore).patternId, "none");
+    writeProfilePatternPreference("p", "none", localStore);
+    assert.equal(readProfilePatternPreference("p", localStore), "none");
   });
 
   it("reads default preference when storage is empty or corrupted", () => {

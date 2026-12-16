@@ -13,14 +13,16 @@
   --color-on-surface-variant: var(--on-surface-variant);
   --color-border-custom: var(--border-color);
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "DM Sans", "Segoe UI", sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "DM Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 
   /* Radius scale — single source of truth for cards, sheets, and menus */
-  --radius-card: 20px;
-  --radius-menu: 22px;
-  --radius-sheet: 26px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --radius-menu: 20px;
+  --radius-sheet: 24px;
 
   --animate-fade-in: fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-scale-up: scale-up 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -107,22 +109,22 @@
   animation: zoku-ken-burns 32s ease-in-out infinite alternate;
 }
 
-/* Flagship iOS 27/28 Liquid Glass default tokens (overridden at runtime by applyTheme) */
+/* Zoku Nocturne SSR defaults; runtime themes retain legacy IDs. */
 :root,
 [data-theme="theme-liquid-glass"] {
-  --background: #060913;
-  --surface: #0f1524;
-  --surface-hover: #182238;
-  --primary: #0071e3;
-  --primary-contrast: #ffffff;
-  --primary-glow: rgba(0, 113, 227, 0.36);
-  --accent: #38bdf8;
-  --accent-contrast: #06101f;
-  --on-surface: #f5f8ff;
-  --on-surface-variant: rgba(218, 228, 248, 0.78);
+  --background: #10121B;
+  --surface: #202431;
+  --surface-hover: #2B3040;
+  --primary: #EF476F;
+  --primary-contrast: #000000;
+  --primary-glow: rgba(239, 71, 111, 0.36);
+  --accent: #FFAE45;
+  --accent-contrast: #000000;
+  --on-surface: #F6F3F5;
+  --on-surface-variant: rgba(232, 224, 234, 0.78);
   --border-color: rgba(255, 255, 255, 0.12);
 
-  --shadow-glow: 0 8px 24px rgba(0, 113, 227, 0.32);
+  --shadow-glow: 0 8px 24px rgba(239, 71, 111, 0.32);
   --shadow-elevated: 0 24px 56px rgba(0, 0, 0, 0.65);
   --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.44);
   --shadow-card-hover: 0 20px 44px rgba(0, 0, 0, 0.72);
@@ -130,7 +132,7 @@
   --glass-bg: rgba(15, 21, 36, 0.66);
   --glass-bg-elevated: rgba(13, 19, 34, 0.84);
   --glass-bg-subtle: rgba(15, 21, 36, 0.42);
-  --glass-fallback-bg: #111829;
+  --glass-fallback-bg: #202431;
   --glass-border: rgba(255, 255, 255, 0.13);
   --glass-border-strong: rgba(255, 255, 255, 0.22);
   --glass-highlight-inset: rgba(255, 255, 255, 0.18);
@@ -139,7 +141,7 @@
 
   --island-bg: rgba(8, 10, 16, 0.88);
   --island-border: rgba(255, 255, 255, 0.16);
-  --island-text: #f5f8ff;
+  --island-text: #F6F3F5;
 
   --ios-scrollbar-thumb: rgba(245, 248, 255, 0.24);
   --ios-scrollbar-thumb-hover: rgba(245, 248, 255, 0.44);
@@ -147,14 +149,21 @@
   --ios-scrollbar-track: transparent;
 
   --background-gradient:
-    radial-gradient(ellipse 115% 78% at 8% -12%, rgba(0, 113, 227, 0.26) 0%, transparent 62%),
-    radial-gradient(ellipse 95% 68% at 96% 6%, rgba(56, 189, 248, 0.18) 0%, transparent 58%),
-    linear-gradient(165deg, #091022 0%, #060913 50%, #081224 100%);
+    radial-gradient(ellipse 115% 78% at 8% -12%, rgba(239, 71, 111, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse 95% 68% at 96% 6%, rgba(255, 174, 69, 0.18) 0%, transparent 58%),
+    linear-gradient(165deg, #161923 0%, #10121B 50%, #20212b 100%);
   --surface-gradient: linear-gradient(145deg, rgba(22, 32, 56, 0.76) 0%, rgba(12, 18, 32, 0.74) 100%);
-  --button-gradient: linear-gradient(135deg, #0064d2 0%, #0071e3 100%);
-  --orb-a: radial-gradient(circle, rgba(0, 113, 227, 0.34) 0%, transparent 70%);
-  --orb-b: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, transparent 70%);
-  --orb-c: radial-gradient(circle, rgba(0, 113, 227, 0.2) 0%, transparent 72%);
+  --button-gradient: linear-gradient(135deg, #EF476F 0%, #EF476F 100%);
+  --orb-a: radial-gradient(circle, rgba(239, 71, 111, 0.34) 0%, transparent 70%);
+  --orb-b: radial-gradient(circle, rgba(255, 174, 69, 0.24) 0%, transparent 70%);
+  --orb-c: radial-gradient(circle, rgba(239, 71, 111, 0.2) 0%, transparent 72%);
+  --zoku-material: var(--glass-bg);
+  --zoku-material-raised: var(--glass-bg-elevated);
+  --zoku-material-line: var(--glass-border);
+  --zoku-hero-ink: #10121B;
+  --zoku-hero-foreground: #F6F3F5;
+  --zoku-pattern-image: repeating-linear-gradient(135deg, transparent 0 38px, color-mix(in srgb, var(--primary) 18%, transparent) 38px 39px, transparent 39px 44px, color-mix(in srgb, var(--accent) 10%, transparent) 44px 45px, transparent 45px 88px);
+  --zoku-pattern-size: auto;
 }
 
 html {
@@ -193,91 +202,21 @@ body {
   overflow: visible;
 }
 
-/* Optional subtle user-selected background pattern */
-body::after,
-.zoku-pattern-layer {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
+/* Single static canvas layer; preferences and previews share the pattern definition. */
+.zoku-ambient-aura {
+  background-image: var(--background-gradient);
+  background-size: cover;
 }
-
 .zoku-pattern-layer {
   position: absolute;
-  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--zoku-pattern-image);
+  background-size: var(--zoku-pattern-size);
+  opacity: .55;
 }
-
-html[data-bg-pattern="dot-matrix"] body::after,
-html[data-bg-pattern="dot-matrix"] .zoku-pattern-layer {
-  opacity: 0.22;
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    color-mix(in srgb, var(--on-surface) 22%, transparent) 1px,
-    transparent 0
-  );
-  background-size: 24px 24px;
-}
-
-html[data-bg-pattern="architect-grid"] body::after,
-html[data-bg-pattern="architect-grid"] .zoku-pattern-layer {
-  opacity: 0.18;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--on-surface) 10%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--on-surface) 10%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-html[data-bg-pattern="diagonal-weave"] body::after,
-html[data-bg-pattern="diagonal-weave"] .zoku-pattern-layer {
-  opacity: 0.18;
-  background-image: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--on-surface) 9%, transparent) 0px,
-    color-mix(in srgb, var(--on-surface) 9%, transparent) 1px,
-    transparent 1px,
-    transparent 18px
-  );
-}
-
-html[data-bg-pattern="crosshatch"] body::after,
-html[data-bg-pattern="crosshatch"] .zoku-pattern-layer {
-  opacity: 0.16;
-  background-image:
-    repeating-linear-gradient(45deg, color-mix(in srgb, var(--on-surface) 8%, transparent) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--on-surface) 8%, transparent) 0 1px, transparent 1px 22px);
-}
-
-html[data-bg-pattern="aurora-rings"] body::after,
-html[data-bg-pattern="aurora-rings"] .zoku-pattern-layer {
-  opacity: 0.16;
-  background-image: repeating-radial-gradient(
-    circle at 50% 18%,
-    color-mix(in srgb, var(--on-surface) 9%, transparent) 0 1px,
-    transparent 1px 42px
-  );
-}
-
-html[data-bg-pattern="micro-lattice"] body::after,
-html[data-bg-pattern="micro-lattice"] .zoku-pattern-layer {
-  opacity: 0.2;
-  background-image:
-    radial-gradient(circle at 0 0, color-mix(in srgb, var(--on-surface) 14%, transparent) 1.25px, transparent 1.35px),
-    radial-gradient(circle at 14px 14px, color-mix(in srgb, var(--on-surface) 10%, transparent) 1.25px, transparent 1.35px);
-  background-size: 28px 28px;
-}
-
-html[data-bg-pattern="scanlines"] body::after,
-html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
-  opacity: 0.18;
-  background-image: repeating-linear-gradient(
-    0deg,
-    color-mix(in srgb, var(--on-surface) 8%, transparent) 0 1px,
-    transparent 1px 6px
-  );
-}
+html[data-bg-pattern="none"] .zoku-pattern-layer { display: none; }
+html.appearance-light .zoku-pattern-layer { opacity: .42; }
 
 /* Smooth route transition */
 .page-route-transition {
@@ -340,7 +279,7 @@ html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
 }
 
 /* ==========================================================================
-   iOS 27 / 28 Liquid Glass Material System
+   Zoku Cinematic material system (legacy class compatibility)
    ========================================================================== */
 
 .liquid-glass,
@@ -352,8 +291,8 @@ html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
   box-shadow:
     inset 0 1px 0 var(--glass-highlight-inset),
     var(--glass-shadow);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(10px) saturate(110%);
+  -webkit-backdrop-filter: blur(10px) saturate(110%);
 }
 
 .liquid-glass-elevated {
@@ -363,8 +302,8 @@ html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
   box-shadow:
     inset 0 1px 0 var(--glass-highlight-inset),
     var(--glass-shadow-elevated);
-  backdrop-filter: blur(34px) saturate(200%);
-  -webkit-backdrop-filter: blur(34px) saturate(200%);
+  backdrop-filter: blur(14px) saturate(115%);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
 }
 
 .liquid-glass-subtle {
@@ -372,8 +311,8 @@ html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
   color: var(--on-surface);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-highlight-inset);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .liquid-glass-pill {
@@ -383,8 +322,8 @@ html[data-bg-pattern="scanlines"] .zoku-pattern-layer {
   box-shadow:
     inset 0 1px 0 var(--glass-highlight-inset),
     0 4px 16px rgba(0, 0, 0, 0.14);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transition:
     background-color 180ms ease,
     border-color 180ms ease,

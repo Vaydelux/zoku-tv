@@ -65,10 +65,10 @@ export function ThemeStudioSection({
     <div className="space-y-6">
       <div className="space-y-1">
         <h2 className="text-lg font-display font-bold text-on-surface tracking-tight">
-          iOS Liquid Glass &amp; {THEME_OPTIONS.length}-Theme Studio
+          Zoku Cinematic &amp; {THEME_OPTIONS.length}-Theme Studio
         </h2>
         <p className="text-xs text-on-surface-variant">
-          Pair any Liquid Glass palette with Dark Obsidian or Crystalline Light mode and a theme-matched canvas pattern.
+          Pair any Zoku palette with dark or light appearance and a theme-matched canvas texture.
         </p>
       </div>
 
@@ -94,7 +94,7 @@ export function ThemeStudioSection({
         <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1 min-w-0">
             <p className="text-[10px] font-mono uppercase tracking-wider text-on-surface-variant">
-              Active Canvas · {activeThemeOption.category} · {localAppearance === "light" ? "Light Glass" : "Dark Glass"}
+              Active Canvas · {activeThemeOption.category} · {localAppearance === "light" ? "Light" : "Dark"}
             </p>
             <h3 className="text-sm sm:text-base font-display font-bold text-on-surface truncate">
               {activeThemeOption.name} + {activePatternOption.name}
@@ -130,13 +130,13 @@ export function ThemeStudioSection({
       {/* Appearance Mode Segmented Cards */}
       <div className="space-y-2.5">
         <p className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant">
-          Glass Polarity
+          Appearance
         </p>
         <div className="grid grid-cols-2 gap-3 max-w-md">
           {(
             [
-              { id: "dark", label: "Dark Glass", sub: "Obsidian frosted depth", icon: Moon },
-              { id: "light", label: "Light Glass", sub: "Crystalline mist sheet", icon: Sun },
+              { id: "dark", label: "Dark", sub: "Cinematic depth", icon: Moon },
+              { id: "light", label: "Light", sub: "Pearl mist canvas", icon: Sun },
             ] as const
           ).map((mode) => {
             const Icon = mode.icon;
@@ -177,11 +177,11 @@ export function ThemeStudioSection({
               <span>60fps Butter Mode &amp; Android TV / WebView Safeguard</span>
             </p>
             <p className="text-[11px] text-on-surface-variant">
-              Cleanly degrades backdrop blur shaders to solid frosted surfaces on 32-bit TV WebViews while preserving full Liquid Glass on desktop &amp; mobile.
+              Cleanly degrades backdrop blur shaders to solid frosted surfaces on 32-bit TV WebViews while preserving cinematic materials on desktop &amp; mobile.
             </p>
           </div>
           <span className="rounded-full border border-primary/40 bg-primary/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-primary">
-            {is60FpsActive ? "60fps Active" : "Full Liquid Glass"}
+            {is60FpsActive ? "60fps Active" : "Cinematic"}
             {isAutoDetectedTvOr32Bit ? " · TV Detected" : ""}
           </span>
         </div>
@@ -191,7 +191,7 @@ export function ThemeStudioSection({
             [
               { id: "auto", label: "Auto (TV / 32-Bit)", desc: "Auto-enables on Android TV & Fire TV" },
               { id: "60fps", label: "Always 60fps Butter", desc: "Solid frosted tints with zero blur overhead" },
-              { id: "standard", label: "Full Liquid Glass", desc: "Multi-layer specular blurs & ambient aura" },
+              { id: "standard", label: "Cinematic", desc: "Theme-tinted materials and canvas texture" },
             ] as const
           ).map((opt) => {
             const selected = perfPreference === opt.id;
@@ -245,7 +245,7 @@ export function ThemeStudioSection({
               Background Texture ({BACKGROUND_PATTERN_OPTIONS.length})
             </p>
             <p className="text-xs text-on-surface-variant mt-0.5">
-              Subtle patterns refract cleanly behind Liquid Glass surfaces.
+              Static Zoku textures sit behind content and respect your appearance.
             </p>
           </div>
           <span className="text-xs font-semibold text-primary">{activePatternOption.name}</span>
@@ -297,7 +297,7 @@ export function ThemeStudioSection({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant">
-            Liquid Glass Palettes ({visibleThemes.length} of {THEME_OPTIONS.length})
+            Zoku Palettes ({visibleThemes.length} of {THEME_OPTIONS.length})
           </p>
           <div
             role="tablist"
