@@ -149,3 +149,5 @@ Functional integrated app, installable PWA, production build ready, critical use
 - User requested slightly stronger patterns after quiet-canvas release 60d83a480b3c200c76ccddff6efc6f48724cebfb. Adjusted layer opacity only: desktop dark .30→.42, light .24→.34; mobile dark .20→.30, light .16→.24. Low-alpha pattern inks, wide spacing, Pure Canvas default, saved preferences and high-contrast suppression unchanged. No dependency or functional changes. Visual comfort pending device feedback.
 
 - User selected option 2: desktop dark .60/light .56; mobile dark .40/light .36. Only layer opacity changed; quiet pattern geometry, Pure Canvas, saved selections and accessibility suppression remain unchanged. Device comfort pending confirmation.
+
+- User requested stronger light-mode visibility only: desktop light .56→.65, mobile light .36→.45. Dark desktop .60 and mobile .40 unchanged. Existing texture geometry, Pure Canvas and high-contrast suppression unchanged; 45% is the mobile light-mode floor, not a change to dark mode. Device feedback pending.

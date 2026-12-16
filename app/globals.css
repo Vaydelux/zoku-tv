@@ -217,10 +217,10 @@ body {
   opacity: .60;
 }
 html[data-bg-pattern="none"] .zoku-pattern-layer { display: none; }
-html.appearance-light .zoku-pattern-layer { opacity: .56; }
+html.appearance-light .zoku-pattern-layer { opacity: .65; }
 @media (max-width: 767px) {
   .zoku-pattern-layer { opacity: .40; }
-  html.appearance-light .zoku-pattern-layer { opacity: .36; }
+  html.appearance-light .zoku-pattern-layer { opacity: .45; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .zoku-pattern-layer { display: none; }
