@@ -1,5 +1,5 @@
-import { EMBED_SERVER_CATALOG, type EmbedServer } from "@/lib/embed";
-import { ANIME_EMBED_SERVER_CATALOG, type AnimeEmbedServer } from "@/lib/anime-embed";
+import { EMBED_SERVER_CATALOG, getEmbedUrl, type EmbedServer } from "@/lib/embed";
+import { ANIME_EMBED_SERVER_CATALOG, getAnimeEmbedUrl, type AnimeEmbedServer } from "@/lib/anime-embed";
 
 export const SERVER_CONFIG_VERSION = 1;
 const DEFAULT_SANDBOX_POLICY =
@@ -319,6 +319,40 @@ export function sanitizeDynamicServerConfig(raw: unknown): DynamicServerConfig {
   };
 }
 
+/** Compare effective routes, not names or IDs. Query order is immaterial;
+ * different paths, parameter values and origins remain distinct. */
+function canonicalEmbedUrl(value: string): string {
+  const url = new URL(value);
+  url.searchParams.sort();
+  return url.toString();
+}
+
+function tmdbEndpointIdentity(server: EmbedServer): string {
+  return JSON.stringify([
+    canonicalEmbedUrl(getEmbedUrl(server, "movie", 987654321)),
+    canonicalEmbedUrl(getEmbedUrl(server, "tv", 987654321, 17, 29)),
+  ]);
+}
+
+function animeEndpointIdentity(server: AnimeEmbedServer): string {
+  return canonicalEmbedUrl(getAnimeEmbedUrl(server, 987654321, 17, 29));
+}
+
+function uniqueEndpoints<T>(servers: T[], identity: (server: T) => string): T[] {
+  const seen = new Set<string>();
+  return servers.filter((server) => {
+    // Invalid templates are not playable; fail closed without breaking the picker.
+    try {
+      const key = identity(server);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
 export function resolveActiveTmdbServers(config: DynamicServerConfig): EmbedServer[] {
   const customMap = new Map<string, EmbedServer>(
     config.customTmdbServers.map((c) => [c.id, customTmdbToEmbedServer(c)])
@@ -333,10 +367,14 @@ export function resolveActiveTmdbServers(config: DynamicServerConfig): EmbedServ
       resolved.push(server);
     }
   }
-  if (resolved.length === 0) {
-    return DEFAULT_ACTIVE_TMDB_SERVER_IDS.map((id) => BUILTIN_TMDB_MAP.get(id)!).filter(Boolean);
+  const unique = uniqueEndpoints(resolved, tmdbEndpointIdentity);
+  if (unique.length === 0) {
+    return uniqueEndpoints(
+      DEFAULT_ACTIVE_TMDB_SERVER_IDS.map((id) => BUILTIN_TMDB_MAP.get(id)!).filter(Boolean),
+      tmdbEndpointIdentity
+    );
   }
-  return resolved;
+  return unique;
 }
 
 export function resolveActiveAnimeServers(config: DynamicServerConfig): AnimeEmbedServer[] {
@@ -353,10 +391,11 @@ export function resolveActiveAnimeServers(config: DynamicServerConfig): AnimeEmb
       resolved.push(server);
     }
   }
-  if (resolved.length === 0) {
-    return [...ANIME_EMBED_SERVER_CATALOG];
+  const unique = uniqueEndpoints(resolved, animeEndpointIdentity);
+  if (unique.length === 0) {
+    return uniqueEndpoints([...ANIME_EMBED_SERVER_CATALOG], animeEndpointIdentity);
   }
-  return resolved;
+  return unique;
 }
 
 export function getAvailableBuiltInTmdbServers(config: DynamicServerConfig): EmbedServer[] {
