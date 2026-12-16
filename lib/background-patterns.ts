@@ -18,83 +18,81 @@ export interface BackgroundPatternOption {
   previewSize: string;
 }
 
-export const DEFAULT_PATTERN_ID: BackgroundPatternId = "zoku-ribbon";
+export const DEFAULT_PATTERN_ID: BackgroundPatternId = "none";
 
+// Low-contrast, widely spaced static texture. All inks mix against transparent
+// (not another opaque theme color); previews use the same subdued geometry.
 export const BACKGROUND_PATTERN_OPTIONS: BackgroundPatternOption[] = [
-  {
-    id: "zoku-ribbon",
-    name: "Zoku Ribbon",
-    hint: "Angled signal strokes derived from the Zoku brand",
-    previewImage: "linear-gradient(135deg, transparent 36%, color-mix(in srgb, var(--primary) 38%, transparent) 37% 40%, transparent 41% 48%, color-mix(in srgb, var(--accent) 28%, transparent) 49% 52%, transparent 53%), linear-gradient(45deg, transparent 36%, color-mix(in srgb, var(--primary) 38%, transparent) 37% 40%, transparent 41% 48%, color-mix(in srgb, var(--accent) 28%, transparent) 49% 52%, transparent 53%)",
-    previewSize: "48px 48px",
-  },
   {
     id: "none",
     name: "Pure Canvas",
-    hint: "Clean atmospheric gradient without surface texture",
+    hint: "Quiet atmospheric gradient, without repeating texture",
     previewImage: "var(--background-gradient)",
     previewSize: "cover",
   },
   {
+    id: "zoku-ribbon",
+    name: "Zoku Ribbon",
+    hint: "Soft, widely spaced diagonal brand strokes",
+    previewImage: "linear-gradient(135deg, transparent 46%, color-mix(in srgb, var(--primary) 15%, transparent) 47% 48%, transparent 49%), linear-gradient(45deg, transparent 46%, color-mix(in srgb, var(--accent) 12%, transparent) 47% 48%, transparent 49%)",
+    previewSize: "96px 96px",
+  },
+  {
     id: "dot-matrix",
     name: "Studio Dots",
-    hint: "Fine radial dot matrix softly tinted to your theme",
-    previewImage:
-      "radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--primary) 34%, var(--on-surface) 18%) 1.6px, transparent 0)",
-    previewSize: "18px 18px",
+    hint: "Sparse, softly tinted dots",
+    previewImage: "radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--primary) 16%, transparent) 1px, transparent 1.7px)",
+    previewSize: "36px 36px",
   },
   {
     id: "architect-grid",
     name: "Cinema Grid",
-    hint: "Crisp architectural hairlines with subtle accent cadence",
+    hint: "Open architectural grid with quiet hairlines",
     previewImage: [
-      "linear-gradient(to right, color-mix(in srgb, var(--primary) 34%, transparent) 1.5px, transparent 1.5px)",
-      "linear-gradient(to bottom, color-mix(in srgb, var(--accent) 30%, transparent) 1.5px, transparent 1.5px)",
+      "linear-gradient(to right, color-mix(in srgb, var(--primary) 14%, transparent) 1px, transparent 1px)",
+      "linear-gradient(to bottom, color-mix(in srgb, var(--accent) 12%, transparent) 1px, transparent 1px)",
     ].join(", "),
-    previewSize: "28px 28px",
+    previewSize: "64px 64px",
   },
   {
     id: "diagonal-weave",
     name: "Film Weave",
-    hint: "Tailored 45-degree pinstripes matched to your palette",
-    previewImage:
-      "repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 34%, transparent) 0px, color-mix(in srgb, var(--primary) 34%, transparent) 1.5px, transparent 1.5px, transparent 14px)",
+    hint: "Widely spaced diagonal lines",
+    previewImage: "repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 14%, transparent) 0px, color-mix(in srgb, var(--primary) 14%, transparent) 1px, transparent 2px, transparent 40px)",
     previewSize: "auto",
   },
   {
     id: "crosshatch",
     name: "Editorial Linen",
-    hint: "Woven dual-diagonal texture inspired by print monographs",
+    hint: "Loose, low-contrast woven texture",
     previewImage: [
-      "repeating-linear-gradient(45deg, color-mix(in srgb, var(--primary) 16%, transparent) 0px, color-mix(in srgb, var(--primary) 16%, transparent) 1.5px, transparent 1.5px, transparent 16px)",
-      "repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 14%, transparent) 0px, color-mix(in srgb, var(--accent) 14%, transparent) 1.5px, transparent 1.5px, transparent 16px)",
+      "repeating-linear-gradient(45deg, color-mix(in srgb, var(--primary) 9%, transparent) 0px, color-mix(in srgb, var(--primary) 9%, transparent) 1px, transparent 2px, transparent 48px)",
+      "repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 8%, transparent) 0px, color-mix(in srgb, var(--accent) 8%, transparent) 1px, transparent 2px, transparent 48px)",
     ].join(", "),
     previewSize: "auto",
   },
   {
     id: "aurora-rings",
     name: "Lens Aperture",
-    hint: "Concentric cinema-lens arcs echoing your accent hue",
-    previewImage:
-      "repeating-radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 34%, transparent) 0px, color-mix(in srgb, var(--primary) 34%, transparent) 1.5px, transparent 1.5px, transparent 22px)",
+    hint: "Broad, softly fading cinema-lens arcs",
+    previewImage: "repeating-radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 12%, transparent) 0px, color-mix(in srgb, var(--primary) 12%, transparent) 1px, transparent 3px, transparent 72px)",
     previewSize: "auto",
   },
   {
     id: "micro-lattice",
     name: "Diamond Lattice",
-    hint: "Staggered micro-diamonds that catch light gently",
+    hint: "Sparse staggered accents with generous spacing",
     previewImage: [
-      "radial-gradient(circle at 0 0, color-mix(in srgb, var(--primary) 38%, transparent) 1.5px, transparent 1.6px)",
-      "radial-gradient(circle at 11px 11px, color-mix(in srgb, var(--accent) 36%, transparent) 1.5px, transparent 1.6px)",
+      "radial-gradient(circle at 0 0, color-mix(in srgb, var(--primary) 14%, transparent) 1px, transparent 1.8px)",
+      "radial-gradient(circle at 24px 24px, color-mix(in srgb, var(--accent) 12%, transparent) 1px, transparent 1.8px)",
     ].join(", "),
-    previewSize: "22px 22px",
+    previewSize: "48px 48px",
   },
   {
     id: "scanlines",
     name: "Signal Trace",
-    hint: "Ultra-fine horizontal monitor lines for theater depth",
-    previewImage:
-      "repeating-linear-gradient(0deg, color-mix(in srgb, var(--on-surface) 14%, var(--primary) 12%) 0px, color-mix(in srgb, var(--on-surface) 14%, var(--primary) 12%) 1.5px, transparent 1.5px, transparent 6px)",
+    hint: "Quiet horizontal accents, without dense monitor lines",
+    previewImage: "repeating-linear-gradient(0deg, color-mix(in srgb, var(--primary) 10%, transparent) 0px, color-mix(in srgb, var(--primary) 10%, transparent) 1px, transparent 2px, transparent 36px)",
     previewSize: "auto",
   },
 ];

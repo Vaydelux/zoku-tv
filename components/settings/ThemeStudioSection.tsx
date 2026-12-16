@@ -245,7 +245,7 @@ export function ThemeStudioSection({
               Background Texture ({BACKGROUND_PATTERN_OPTIONS.length})
             </p>
             <p className="text-xs text-on-surface-variant mt-0.5">
-              Static Zoku textures sit behind content and respect your appearance.
+              Pure Canvas is the quiet default. Optional textures use soft, spacious lines in both appearances.
             </p>
           </div>
           <span className="text-xs font-semibold text-primary">{activePatternOption.name}</span>

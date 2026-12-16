@@ -37,7 +37,7 @@ describe("background patterns & pre-auth theme persistence", () => {
     const ids = new Set(BACKGROUND_PATTERN_OPTIONS.map((p) => p.id));
     assert.equal(ids.size, 9);
     assert.equal(normalizePatternId("architect-grid"), "architect-grid");
-    assert.equal(DEFAULT_PATTERN_ID, "zoku-ribbon");
+    assert.equal(DEFAULT_PATTERN_ID, "none");
     assert.equal(normalizePatternId("none"), "none");
     assert.equal(normalizePatternId("unknown-pattern"), DEFAULT_PATTERN_ID);
     assert.equal(getPatternOption("dot-matrix").name, "Studio Dots");
@@ -124,5 +124,25 @@ describe("background patterns & pre-auth theme persistence", () => {
     writeProfilePatternPreference("profile_1", "aurora-rings", localStore);
     assert.equal(readProfilePatternPreference("profile_1", localStore), "aurora-rings");
     assert.equal(readProfilePatternPreference("profile_2", localStore), "diagonal-weave");
+  });
+});
+
+
+describe("quiet canvas pattern contract", () => {
+  it("defaults to an untextured canvas without discarding explicit saved patterns", () => {
+    const storage = createMemoryStorage();
+    assert.equal(readPreAuthThemePreference(storage).patternId, "none");
+    for (const option of BACKGROUND_PATTERN_OPTIONS) {
+      writeProfilePatternPreference("p", option.id, storage);
+      assert.equal(readProfilePatternPreference("p", storage), option.id);
+    }
+  });
+  it("uses transparent, low-alpha inks instead of opaque color mixtures", () => {
+    for (const option of BACKGROUND_PATTERN_OPTIONS.filter(p => p.id !== "none")) {
+      const mixes = [...option.previewImage.matchAll(/color-mix\(in srgb, var\(--(?:primary|accent)\) (\d+)%, transparent\)/g)];
+      assert.ok(mixes.length > 0, option.id);
+      assert.equal(mixes.length, option.previewImage.split("color-mix(").length - 1, option.id);
+      assert.ok(mixes.every(match => Number(match[1]) <= 16), option.id);
+    }
   });
 });

@@ -162,8 +162,8 @@
   --zoku-material-line: var(--glass-border);
   --zoku-hero-ink: #10121B;
   --zoku-hero-foreground: #F6F3F5;
-  --zoku-pattern-image: linear-gradient(135deg, transparent 36%, color-mix(in srgb, var(--primary) 38%, transparent) 37% 40%, transparent 41% 48%, color-mix(in srgb, var(--accent) 28%, transparent) 49% 52%, transparent 53%), linear-gradient(45deg, transparent 36%, color-mix(in srgb, var(--primary) 38%, transparent) 37% 40%, transparent 41% 48%, color-mix(in srgb, var(--accent) 28%, transparent) 49% 52%, transparent 53%);
-  --zoku-pattern-size: 48px 48px;
+  --zoku-pattern-image: none;
+  --zoku-pattern-size: cover;
 }
 
 html {
@@ -213,13 +213,17 @@ body {
   pointer-events: none;
   background-image: var(--zoku-pattern-image);
   background-size: var(--zoku-pattern-size);
-  opacity: .78;
+  /* Subtle texture, never a competing foreground. Keep mobile even quieter. */
+  opacity: .30;
 }
 html[data-bg-pattern="none"] .zoku-pattern-layer { display: none; }
-html.appearance-light .zoku-pattern-layer { opacity: .72; }
+html.appearance-light .zoku-pattern-layer { opacity: .24; }
 @media (max-width: 767px) {
-  .zoku-pattern-layer { opacity: .9; }
-  html.appearance-light .zoku-pattern-layer { opacity: .86; }
+  .zoku-pattern-layer { opacity: .20; }
+  html.appearance-light .zoku-pattern-layer { opacity: .16; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .zoku-pattern-layer { display: none; }
 }
 
 /* Smooth route transition */
