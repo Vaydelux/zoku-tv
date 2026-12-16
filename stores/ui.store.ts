@@ -24,6 +24,8 @@ export interface QuickTrailerState {
   close: () => void;
 }
 
+let trailerRequest = 0;
+
 export const useQuickTrailerStore = create<QuickTrailerState>((set) => ({
   open: false,
   loading: false,
@@ -32,9 +34,11 @@ export const useQuickTrailerStore = create<QuickTrailerState>((set) => ({
   error: null,
 
   openTmdbTrailer: async (mediaType, id, title) => {
+    const request = ++trailerRequest;
     set({ open: true, loading: true, title, videos: [], error: null });
     try {
       const raw: TMDBVideo[] = await getVideos(mediaType, id);
+      if (request !== trailerRequest) return;
       const yt = raw
         .filter((v) => v.site === "YouTube" && Boolean(v.key))
         .map((v) => ({
@@ -55,6 +59,7 @@ export const useQuickTrailerStore = create<QuickTrailerState>((set) => ({
       }
       set({ loading: false, videos: yt, error: null });
     } catch {
+      if (request !== trailerRequest) return;
       set({
         loading: false,
         videos: [],
@@ -64,9 +69,11 @@ export const useQuickTrailerStore = create<QuickTrailerState>((set) => ({
   },
 
   openAnimeTrailer: async (anilistId, title) => {
+    const request = ++trailerRequest;
     set({ open: true, loading: true, title, videos: [], error: null });
     try {
       const detail = await getAnimeDetails(anilistId);
+      if (request !== trailerRequest) return;
       if (detail?.trailer?.site?.toLowerCase() === "youtube" && detail.trailer.id) {
         set({
           loading: false,
@@ -90,6 +97,7 @@ export const useQuickTrailerStore = create<QuickTrailerState>((set) => ({
         error: `No official YouTube trailer is available for ${title}.`,
       });
     } catch {
+      if (request !== trailerRequest) return;
       set({
         loading: false,
         videos: [],
@@ -98,7 +106,10 @@ export const useQuickTrailerStore = create<QuickTrailerState>((set) => ({
     }
   },
 
-  close: () => set({ open: false, loading: false, error: null }),
+  close: () => {
+    trailerRequest += 1;
+    set({ open: false, loading: false, title: "", videos: [], error: null });
+  },
 }));
 
 // === COMMAND PALETTE (SPOTLIGHT) STORE ===
@@ -140,7 +151,7 @@ export const useQuickInspectorStore = create<QuickInspectorState>((set) => ({
   open: false,
   target: null,
   openInspector: (target) => set({ open: true, target }),
-  closeInspector: () => set({ open: false }),
+  closeInspector: () => set({ open: false, target: null }),
 }));
 
 // === DYNAMIC ISLAND LIVE-ACTIVITY STORE ===

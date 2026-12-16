@@ -663,7 +663,21 @@ export async function purgeProfileData(userId: string, profileId: string) {
 
   if (typeof window !== "undefined") {
     try {
-      localStorage.removeItem(`zoku_search_history_${userId}_${profileId}`);
+      // Exact keys only: never remove a sibling profile or global settings.
+      for (const key of [
+        `zoku_search_history_${userId}_${profileId}`,
+        `zoku_continue_${profileId}`,
+        `zoku_watch_history_${profileId}`,
+        `zoku_episode_progress_${profileId}`,
+        `zoku_custom_collections_v1_${profileId}`,
+        `zoku_dynamic_servers_v1_${profileId}`,
+        `zoku_profile_pattern_v1_${profileId}`,
+        `zoku_last_search_query_v2_${profileId}`,
+        ...["tmdb", "anime"].flatMap(mode => [
+          `zoku_watch_history_seeded_${profileId}_${mode}`,
+          `zoku_cw_seeded_${profileId}_${mode}`,
+        ]),
+      ]) localStorage.removeItem(key);
     } catch {
       // ignore storage errors
     }
@@ -678,18 +692,22 @@ export function listenToDoc(docRef: any, callback: (snapshot: any) => void) {
   if (!dbListeners[path]) dbListeners[path] = [];
   dbListeners[path].push(callback);
 
-  // Send initial value
-  const dbData = getLocalDb();
-  const docData = dbData[path] || null;
-  setTimeout(() => {
-    callback({
-      exists: () => !!docData,
-      data: () => docData,
-      id: path.split("/").pop(),
-    });
+  // Read at delivery time and cancel if the consumer unsubscribes.
+  const timer = setTimeout(() => {
+    try {
+      const docData = getLocalDb()[path] || null;
+      callback({
+        exists: () => !!docData,
+        data: () => docData,
+        id: path.split("/").pop(),
+      });
+    } catch (error) {
+      console.warn("Local document read failed", error);
+    }
   }, 0);
 
   return () => {
+    clearTimeout(timer);
     dbListeners[path] = dbListeners[path].filter((cb) => cb !== callback);
   };
 }
@@ -765,7 +783,8 @@ export function listenToOrderedCollection(
   if (!dbListeners[listenerKey]) dbListeners[listenerKey] = [];
   dbListeners[listenerKey].push(callback);
 
-  setTimeout(() => {
+  const timer = setTimeout(() => {
+    try {
     const dbData = getLocalDb();
     const results = collectDirectChildDocs(dbData, path);
 
@@ -786,9 +805,13 @@ export function listenToOrderedCollection(
       empty: limitedResults.length === 0,
       size: limitedResults.length,
     });
+    } catch (error) {
+      console.warn("Local ordered collection read failed", error);
+    }
   }, 0);
 
   return () => {
+    clearTimeout(timer);
     dbListeners[listenerKey] = dbListeners[listenerKey].filter((cb) => cb !== callback);
   };
 }

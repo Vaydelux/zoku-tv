@@ -101,7 +101,8 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
       return;
     }
 
-    set({ items: [...currentItems, newItem] });
+    const optimistic = [...currentItems, newItem];
+    set({ items: optimistic });
     useDynamicIslandStore.getState().pushActivity("Saved to Watchlist", {
       detail: input.title,
       tone: "success",
@@ -114,7 +115,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
       );
       await setDocument(docRef, newItem);
     } catch (e) {
-      if (isCurrent()) set({ items: currentItems });
+      if (isCurrent() && get().items === optimistic) set({ items: currentItems });
       console.error("Failed to add to watchlist", e);
     }
   },
@@ -130,11 +131,10 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
     const target = currentItems.find(
       (item) => item.media_type === media_type && getWatchlistItemId(item) === id
     );
-    set({
-      items: currentItems.filter(
-        (item) => !(item.media_type === media_type && getWatchlistItemId(item) === id)
-      ),
-    });
+    const optimistic = currentItems.filter(
+      (item) => !(item.media_type === media_type && getWatchlistItemId(item) === id)
+    );
+    set({ items: optimistic });
     useDynamicIslandStore.getState().pushActivity("Removed from List", {
       detail: target?.title,
       tone: "neutral",
@@ -147,7 +147,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
       );
       await deleteDocument(docRef);
     } catch (e) {
-      if (isCurrent()) set({ items: currentItems });
+      if (isCurrent() && get().items === optimistic) set({ items: currentItems });
       console.error("Failed to remove from watchlist", e);
     }
   },
@@ -184,7 +184,8 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
               : item.media_type === "anime"
           );
 
-    set({ items: remaining });
+    const optimistic = remaining;
+    set({ items: optimistic });
 
     try {
       await Promise.all(
@@ -199,7 +200,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
         })
       );
     } catch (e) {
-      if (isCurrent()) set({ items: currentItems });
+      if (isCurrent() && get().items === optimistic) set({ items: currentItems });
       console.error("Failed to clear watchlist", e);
     }
   },

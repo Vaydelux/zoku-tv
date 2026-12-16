@@ -505,11 +505,10 @@ function storageKey(profileId?: string | null): string {
 }
 
 export function readLocalServerConfig(profileId?: string | null): DynamicServerConfig {
-  if (typeof window === "undefined") return createDefaultServerConfig();
+  // The legacy global key may contain another profile's custom servers.
+  if (typeof window === "undefined" || !profileId) return createDefaultServerConfig();
   try {
-    const raw =
-      localStorage.getItem(storageKey(profileId)) ??
-      localStorage.getItem(storageKey(null));
+    const raw = localStorage.getItem(storageKey(profileId));
     if (!raw) return createDefaultServerConfig();
     return sanitizeDynamicServerConfig(JSON.parse(raw));
   } catch {
@@ -521,11 +520,10 @@ export function writeLocalServerConfig(
   config: DynamicServerConfig,
   profileId?: string | null
 ): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !profileId) return;
   try {
     const serialized = JSON.stringify(config);
     localStorage.setItem(storageKey(profileId), serialized);
-    localStorage.setItem(storageKey(null), serialized);
   } catch {
     /* ignore storage quota / private mode errors */
   }

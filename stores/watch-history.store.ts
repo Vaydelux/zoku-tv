@@ -212,7 +212,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
       );
       await deleteDocument(docRef);
     } catch (e) {
-      if (isCurrent()) set({ items: currentItems });
+      if (isCurrent() && get().items === nextItems) set({ items: currentItems });
       console.error("Failed to remove watch history entry", e);
     }
   },
