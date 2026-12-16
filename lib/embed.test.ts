@@ -68,6 +68,35 @@ describe("External Player Embed URLs & Server Catalog (Immutable Contract)", () 
     );
   });
 
+  it("constructs the newly registered movie and television routes without placeholder options", () => {
+    const expected = [
+      ["anthra", "https://player.anthra.to/movie/12345?color=F0F1F3&autoplay=1", "https://player.anthra.to/tv/12345/2/3?color=F0F1F3&autoplay=1"],
+      ["streamflix", "https://embed.streamflix.one/embed/movie/12345", "https://embed.streamflix.one/embed/tv/12345/2/3"],
+      ["vidcine", "https://player.vidcine.net/embed/movie/12345", "https://player.vidcine.net/embed/tv/12345/2/3"],
+      ["vidgold", "https://player.vidgold.net/embed/movie/12345", "https://player.vidgold.net/embed/tv/12345/2/3"],
+      ["zoryvax", "https://zoryva.me/embed/movie/12345?color=%23ff0a43", "https://zoryva.me/embed/tv/12345/2/3?color=%23ff0a43"],
+    ];
+    for (const [id, movie, tv] of expected) {
+      const matches = EMBED_SERVER_CATALOG.filter((s) => s.id === id);
+      assert.equal(matches.length, 1);
+      assert.equal(getEmbedUrl(matches[0], "movie", 12345), movie);
+      assert.equal(getEmbedUrl(matches[0], "tv", 12345, 2, 3), tv);
+    }
+  });
+
+  it("constructs the newly registered anime episode routes", () => {
+    const expected = [
+      ["anisrc", "https://anisrc.ru/embed/anime/12345/3"],
+      ["anthra", "https://player.anthra.to/anime/12345/3?color=F0F1F3&autoplay=1"],
+      ["tryembed", "https://tryembed.us.cc/embed/anime/12345/3/sub"],
+    ];
+    for (const [id, url] of expected) {
+      const matches = ANIME_EMBED_SERVER_CATALOG.filter((s) => s.id === id);
+      assert.equal(matches.length, 1);
+      assert.equal(getAnimeEmbedUrl(matches[0], 12345, 2, 3), url);
+    }
+  });
+
   it("groups anime embed servers and constructs exact anime embed URLs", () => {
     const { newServers, defaultServers } = groupAnimeEmbedServers(ANIME_EMBED_SERVER_CATALOG);
     assert.equal(
