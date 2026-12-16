@@ -6,7 +6,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { SiteChrome } from "@/components/SiteChrome";
 import { TVSpatialNavProvider } from "@/components/TVSpatialNavProvider";
 import { DEFAULT_THEME_ID } from "@/lib/themes";
-import { getPwaIconUrl } from "@/lib/pwa-brand";
+import { getPwaIconUrl, getManifestUrl } from "@/lib/pwa-brand";
 import { INLINE_FETCH_AND_EXTENSION_GUARD_SCRIPT } from "@/lib/runtime-guards";
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description:
     "Zoku TV is an iOS Liquid Glass cinematic streaming portal for Movies, TV Series, and Anime with Dynamic Island live activities, profile isolation, watchlists, and 25 adaptive glass themes.",
   applicationName: "Zoku TV",
-  manifest: `/manifest.webmanifest?theme=${DEFAULT_THEME_ID}`,
+  manifest: getManifestUrl(DEFAULT_THEME_ID),
   appleWebApp: {
     capable: true,
     title: "Zoku TV",
@@ -22,24 +22,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      {
-        url: getPwaIconUrl(192, DEFAULT_THEME_ID),
-        sizes: "192x192",
-        type: "image/svg+xml",
-      },
-      {
-        url: getPwaIconUrl(512, DEFAULT_THEME_ID),
-        sizes: "512x512",
-        type: "image/svg+xml",
-      },
+      { url: "/favicon.ico", sizes: "32x32", type: "image/x-icon" },
+      { url: getPwaIconUrl(64, DEFAULT_THEME_ID), sizes: "any", type: "image/svg+xml" },
     ],
-    apple: [
-      {
-        url: getPwaIconUrl(180, DEFAULT_THEME_ID),
-        sizes: "180x180",
-        type: "image/svg+xml",
-      },
-    ],
+    apple: [{ url: getPwaIconUrl(180, DEFAULT_THEME_ID, false, "dark", "png"), sizes: "180x180", type: "image/png" }],
   },
 };
 

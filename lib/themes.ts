@@ -987,7 +987,7 @@ export function applyTheme(
     meta.setAttribute("content", tokens.background);
   }
 
-  void import("@/lib/pwa-brand").then(({ applyPwaBranding }) => applyPwaBranding(id));
+  void import("@/lib/pwa-brand").then(({ applyPwaBranding }) => applyPwaBranding(id, mode));
 
   return id;
 }

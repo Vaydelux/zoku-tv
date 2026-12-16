@@ -1,15 +1,11 @@
 // Only cache public, static resources. Personalized HTML, auth and API responses
 // must never be persisted in CacheStorage (including for offline navigation).
-const SHELL_CACHE_NAME = "zoku-tv-public-v7";
-const IMAGE_CACHE_NAME = "zoku-tv-images-v7";
+const SHELL_CACHE_NAME = "zoku-tv-public-v8";
+const IMAGE_CACHE_NAME = "zoku-tv-images-v8";
 const ACTIVE_CACHES = [SHELL_CACHE_NAME, IMAGE_CACHE_NAME];
 const MAX_IMAGE_ENTRIES = 120;
 const PUBLIC_IMAGE_HOSTS = new Set(["image.tmdb.org", "s4.anilist.co"]);
-const PRECACHE_URLS = [
-  "/manifest.webmanifest",
-  "/api/pwa-icon?size=192&theme=theme-crimson",
-  "/api/pwa-icon?size=512&theme=theme-crimson",
-];
+const PRECACHE_URLS = ["/favicon.ico"];
 
 function cacheable(response) {
   if (!response || response.status !== 200) return false;
@@ -129,7 +125,7 @@ self.addEventListener("fetch", (event) => {
         request.headers.get("RSC") === "1" ||
         url.searchParams.has("_rsc")) return;
 
-    if (url.pathname === "/manifest.webmanifest" || url.pathname === "/api/pwa-icon") {
+    if (url.pathname === "/favicon.ico" || (url.pathname === "/api/pwa-icon" && url.searchParams.has("theme") && url.searchParams.has("appearance"))) {
       event.respondWith(networkFirstPublicAsset(request));
       return;
     }
