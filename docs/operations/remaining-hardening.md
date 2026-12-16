@@ -25,3 +25,7 @@ Do not claim full security certification from compilation or isolated harnesses.
 ## Stop condition
 
 Fix reproducible release-blocking defects, preserve known-good deployment, and close only gates supported by evidence. No speculative redesign.
+
+## Current evidence
+
+See [release-stabilization.md](./release-stabilization.md) for the verified production baseline and open gates. Do not repeat speculative hardening passes after public production qualification; use the outstanding acceptance checks and log reproducible defects instead.
