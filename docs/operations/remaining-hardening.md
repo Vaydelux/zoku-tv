@@ -47,3 +47,7 @@ Use `npm run release:test` for the isolated local-demo suite (explicit environme
 ## Regression checkpoint
 
 The isolated runner on 3617cf959f4e418c482fa3195034f7fb02b309bc finished 269/270 tests (61 files), no skips/cancellations. The sole failed fixture used a plain-text response for an image and an obsolete cache name. Corrected fixture and extended negative cache-policy/cap tests without altering the worker. Both dependency audit scopes returned zero known vulnerabilities. A successful subsequent test report is required to close M3 automated qualification; actual browser/device acceptance remains separate.
+
+## Latest verified baseline
+
+See [release-acceptance.md](./release-acceptance.md): 272/272 isolated tests and both audit scopes passed on 576fb982c05c9089b4b27c41495a2dfc9df827a4; READY production. Remaining work is device/live acceptance, targeted defects and actual performance measurement. No speculative expansion.

@@ -33,3 +33,7 @@ Production operational, stabilization qualified for the observed public checks, 
 ## Subsequent synchronization candidate
 
 The episode-progress conflict guard is a new application candidate after this checkpoint, not a certification of all multi-device behavior. Validate normal progress, completion, reset and older-event rejection on a disposable profile. A failed offline transaction retains account-qualified local data; cloud retry is not guaranteed. Prior known-good application remains the fallback until the candidate is qualified.
+
+## Superseding evidence
+
+[Release acceptance and maintenance baseline](./release-acceptance.md) supersedes the earlier automated-suite and dependency-audit blockers. Physical-device and authenticated acceptance remain open.
