@@ -27,6 +27,7 @@ import {
 } from "@/stores";
 import type { CatalogMode } from "@/lib/media-types";
 import { Navbar } from "@/components/Navbar";
+import { RouteLoadingState } from "@/components/RouteStateShell";
 import { LoadingBanner } from "@/components/LoadingBanner";
 import { ConfirmDialog } from "@/components/ui/Primitives";
 import { ThemeStudioSection } from "@/components/settings/ThemeStudioSection";
@@ -118,9 +119,7 @@ export default function SettingsPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-screen items-center justify-center bg-background">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        </div>
+        <RouteLoadingState message="Loading settings…" />
       }
     >
       <SettingsPageContent />

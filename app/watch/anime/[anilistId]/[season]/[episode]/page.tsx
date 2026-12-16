@@ -27,7 +27,8 @@ import {
   useEpisodeProgressStore,
   useDynamicServerStore,
 } from "@/stores";
-import { Navbar } from "@/components/Navbar";
+import { WatchRouteState } from "@/components/watch/WatchRouteState";
+import { RouteStateShell } from "@/components/RouteStateShell";
 import { useAnimeWatchProgress } from "@/hooks/useAnimeWatchProgress";
 import { AutoNextOverlay, WatchShortcutsPopover } from "@/components/watch/AutoNextOverlay";
 import { TheaterPlayerShell } from "@/components/watch/TheaterPlayerShell";
@@ -325,35 +326,19 @@ export default function WatchAnimePage({
   // that this exact ID is allowed under the active adult-content policy.
   if (!anime || anime.id !== numericId) {
     return (
-      <div
-        className="min-h-[100dvh] bg-background text-on-surface flex flex-col items-center justify-center gap-5 p-6 text-center"
-        data-testid="anime-adult-content-gate"
-      >
-        <Navbar />
-        <ShieldAlert className="h-10 w-10 text-primary" />
-        <p className="text-on-surface-variant text-sm">
-          {loading
-            ? "Checking anime availability…"
-            : "This anime is unavailable or restricted by the content filter."}
-        </p>
-        <Link
-          href="/home"
-          className="rounded-lg bg-primary text-primary-contrast px-5 py-3 font-semibold"
-        >
-          Back to Home
-        </Link>
-      </div>
+      <WatchRouteState
+        loading={loading}
+        testId="anime-adult-content-gate"
+        message="Checking anime availability…"
+        unavailableMessage="This anime is unavailable or restricted by the content filter."
+      />
     );
   }
 
   if (kidsRestricted && anime) {
     return (
-      <div
-        className="min-h-[100dvh] bg-background text-on-surface flex flex-col items-center justify-center p-6 text-center"
-        data-testid="kids-mode-restricted-gate"
-      >
-        <Navbar />
-        <div className="max-w-md rounded-xl border border-amber-500/30 bg-surface p-8">
+      <RouteStateShell testId="kids-mode-restricted-gate">
+        <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-surface p-5 sm:p-8">
           <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto mb-4" />
           <h1 className="text-2xl font-display font-bold mb-2">
             Restricted in Kids Mode
@@ -368,7 +353,7 @@ export default function WatchAnimePage({
             <ArrowLeft className="w-4 h-4" /> Back to Safe Home
           </Link>
         </div>
-      </div>
+      </RouteStateShell>
     );
   }
 

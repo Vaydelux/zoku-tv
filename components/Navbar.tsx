@@ -91,7 +91,7 @@ export function Navbar() {
       <header
         className={`site-nav ${
           isHeroOverlayRoute ? "fixed top-0 inset-x-0" : "sticky top-0 w-full"
-        } z-40 transition-all duration-300 ${
+        } z-40 shrink-0 transition-[background-color,border-color,box-shadow] duration-300 ${
           isScrolled || !isHeroOverlayRoute
             ? "border-b border-[var(--glass-border)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow)] backdrop-blur-2xl"
             : "border-b border-transparent bg-gradient-to-b from-background/80 via-background/35 to-transparent"

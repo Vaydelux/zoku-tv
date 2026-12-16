@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useSessionStore, useWatchlistStore, useEpisodeProgressStore } from "@/stores";
 import { Navbar } from "@/components/Navbar";
+import { RouteStateShell, RouteLoadingState } from "@/components/RouteStateShell";
 import { TitleRail } from "@/components/TitleRail";
 import { CustomSelect } from "@/components/CustomSelect";
 import { EpisodeThumbnailWithProgress } from "@/components/EpisodeThumbnailWithProgress";
@@ -184,15 +185,13 @@ export default function TitleDetailPage({ params }: TitlePageProps) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <RouteLoadingState message="Loading title details…" />
     );
   }
 
   if (!details) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-background text-on-surface gap-4">
+      <RouteStateShell>
         <p className="font-semibold">
           {eligibilityError
             ? "This title is unavailable or restricted by the content filter."
@@ -200,11 +199,11 @@ export default function TitleDetailPage({ params }: TitlePageProps) {
         </p>
         <button
           onClick={() => router.back()}
-          className="px-4 py-2 bg-primary rounded-xl text-xs font-semibold text-primary-contrast"
+          className="min-h-11 px-5 py-2 bg-primary rounded-xl text-sm font-semibold text-primary-contrast"
         >
           Return to Deck
         </button>
-      </div>
+      </RouteStateShell>
     );
   }
 

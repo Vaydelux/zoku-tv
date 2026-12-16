@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Play, Plus, Check, Star, ArrowLeft, MonitorPlay, Shield, Film, Clock, Users } from "lucide-react";
 import { useSessionStore, useWatchlistStore, useEpisodeProgressStore, useWatchHistoryStore } from "@/stores";
 import { Navbar } from "@/components/Navbar";
+import { RouteStateShell, RouteLoadingState } from "@/components/RouteStateShell";
 import { CustomSelect } from "@/components/CustomSelect";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { FranchiseTimelineSection } from "@/components/anime/FranchiseTimelineSection";
@@ -180,23 +181,21 @@ export default function AnimeDetailPage({ params }: AnimeDetailPageProps) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+      <RouteLoadingState message="Loading anime details…" />
     );
   }
 
   if (!details || details.id !== anilistId) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-background gap-4">
+      <RouteStateShell>
         <p>Anime details could not be loaded.</p>
         <button
           onClick={() => router.push("/home")}
-          className="px-4 py-2 bg-primary rounded-xl text-xs font-semibold text-primary-contrast"
+          className="min-h-11 px-5 py-2 bg-primary rounded-xl text-sm font-semibold text-primary-contrast"
         >
           Return Home
         </button>
-      </div>
+      </RouteStateShell>
     );
   }
 

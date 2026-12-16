@@ -13,7 +13,8 @@ import {
   useWatchHistoryStore,
   useDynamicServerStore,
 } from "@/stores";
-import { Navbar } from "@/components/Navbar";
+import { WatchRouteState } from "@/components/watch/WatchRouteState";
+import { RouteStateShell } from "@/components/RouteStateShell";
 import { useWatchProgress } from "@/hooks/useWatchProgress";
 import { ResumePrompt } from "@/components/watch/ResumePrompt";
 import { WatchShortcutsPopover } from "@/components/watch/AutoNextOverlay";
@@ -48,7 +49,6 @@ export default function WatchMoviePage({
 
   const [details, setDetails] = useState<TMDBTitle | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(true);
-  const [detailError, setDetailError] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [loadAttempts, setLoadAttempts] = useState(0);
   const [mirrorSelection, setMirrorSelection] = useState<{ key: string; index: number }>({ key: "", index: 0 });
@@ -80,13 +80,12 @@ export default function WatchMoviePage({
     }
     let cancelled = false;
     setDetailsLoading(true);
+    setDetails(null);
     getTitleDetails("movie", numericId)
       .then((res) => {
         if (!cancelled) setDetails(res);
       })
-      .catch(() => {
-        if (!cancelled) setDetailError(true);
-      })
+      .catch((error) => { console.warn("Title metadata unavailable", error); })
       .finally(() => {
         if (!cancelled) setDetailsLoading(false);
       });
@@ -246,40 +245,24 @@ export default function WatchMoviePage({
     handleToggleCompleted,
   ]);
 
-  if (type === "tv") return null;
+  if (type === "tv") return <WatchRouteState loading message="Opening series…" />;
 
   // Fail-closed server eligibility gate — never mounts iframe before detail confirms allowed
   if (!details || details.id !== numericId) {
     return (
-      <div
-        className="min-h-[100dvh] bg-background text-on-surface flex flex-col items-center justify-center gap-4 p-6 text-center"
-        data-testid="watch-title-eligibility-gate"
-      >
-        <Navbar />
-        <ShieldAlert className="h-10 w-10 text-primary" />
-        <p className="text-sm text-on-surface-variant">
-          {detailError
-            ? "This title is unavailable or restricted by the content filter."
-            : "Checking title availability…"}
-        </p>
-        <Link
-          href="/home"
-          className="rounded-lg bg-primary px-5 py-2.5 text-primary-contrast text-sm font-semibold"
-        >
-          Back to Home
-        </Link>
-      </div>
+      <WatchRouteState
+        loading={detailsLoading}
+        testId="watch-title-eligibility-gate"
+        message="Checking title availability…"
+        unavailableMessage="This title is unavailable or restricted by the content filter."
+      />
     );
   }
 
   if (kidsRestricted && details) {
     return (
-      <div
-        className="min-h-[100dvh] bg-background text-on-surface flex flex-col items-center justify-center p-6 text-center"
-        data-testid="kids-mode-restricted-gate"
-      >
-        <Navbar />
-        <div className="max-w-md rounded-xl border border-amber-500/30 bg-surface p-8">
+      <RouteStateShell testId="kids-mode-restricted-gate">
+        <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-surface p-5 sm:p-8">
           <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto mb-4" />
           <h1 className="text-2xl font-display font-bold mb-2">
             Restricted in Kids Mode
@@ -294,7 +277,7 @@ export default function WatchMoviePage({
             <ArrowLeft className="w-4 h-4" /> Back to Safe Home
           </Link>
         </div>
-      </div>
+      </RouteStateShell>
     );
   }
 

@@ -24,7 +24,8 @@ import {
   useEpisodeProgressStore,
   useDynamicServerStore,
 } from "@/stores";
-import { Navbar } from "@/components/Navbar";
+import { WatchRouteState } from "@/components/watch/WatchRouteState";
+import { RouteStateShell } from "@/components/RouteStateShell";
 import { useWatchProgress } from "@/hooks/useWatchProgress";
 import { ResumePrompt } from "@/components/watch/ResumePrompt";
 import { CustomSelect } from "@/components/CustomSelect";
@@ -71,7 +72,6 @@ export default function WatchTvPage({
   const [details, setDetails] = useState<TMDBTitle | null>(null);
   const [episodes, setEpisodes] = useState<TMDBEpisode[]>([]);
   const [episodesLoading, setEpisodesLoading] = useState(true);
-  const [detailError, setDetailError] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [loadAttempts, setLoadAttempts] = useState(0);
   const [mirrorSelection, setMirrorSelection] = useState<{ key: string; index: number }>({ key: "", index: 0 });
@@ -110,7 +110,6 @@ export default function WatchTvPage({
     if (type !== "tv") return;
     let cancelled = false;
     setEpisodesLoading(true);
-    setDetailError(false);
     setDetails(null);
     setEpisodes([]);
     Promise.all([
@@ -122,9 +121,7 @@ export default function WatchTvPage({
         setDetails(det);
         setEpisodes(seas.episodes || []);
       })
-      .catch(() => {
-        if (!cancelled) setDetailError(true);
-      })
+      .catch((error) => { console.warn("Series metadata unavailable", error); })
       .finally(() => {
         if (!cancelled) setEpisodesLoading(false);
       });
@@ -366,35 +363,19 @@ export default function WatchTvPage({
   // Fail-closed server eligibility gate
   if (!details || details.id !== numericId) {
     return (
-      <div
-        className="min-h-[100dvh] bg-background text-on-surface flex flex-col items-center justify-center gap-4 p-6 text-center"
-        data-testid="watch-title-eligibility-gate"
-      >
-        <Navbar />
-        <ShieldAlert className="h-10 w-10 text-primary" />
-        <p className="text-sm text-on-surface-variant">
-          {detailError
-            ? "This title is unavailable or restricted by the content filter."
-            : "Checking title availability…"}
-        </p>
-        <Link
-          href="/home"
-          className="rounded-lg bg-primary px-5 py-2.5 text-primary-contrast text-sm font-semibold"
-        >
-          Back to Home
-        </Link>
-      </div>
+      <WatchRouteState
+        loading={type === "tv" && episodesLoading}
+        testId="watch-title-eligibility-gate"
+        message="Checking title availability…"
+        unavailableMessage="This title is unavailable or restricted by the content filter."
+      />
     );
   }
 
   if (kidsRestricted && details) {
     return (
-      <div
-        className="min-h-[100dvh] bg-background text-on-surface flex flex-col items-center justify-center p-6 text-center"
-        data-testid="kids-mode-restricted-gate"
-      >
-        <Navbar />
-        <div className="max-w-md rounded-xl border border-amber-500/30 bg-surface p-8">
+      <RouteStateShell testId="kids-mode-restricted-gate">
+        <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-surface p-5 sm:p-8">
           <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto mb-4" />
           <h1 className="text-2xl font-display font-bold mb-2">
             Restricted in Kids Mode
@@ -409,7 +390,7 @@ export default function WatchTvPage({
             <ArrowLeft className="w-4 h-4" /> Back to Safe Home
           </Link>
         </div>
-      </div>
+      </RouteStateShell>
     );
   }
 

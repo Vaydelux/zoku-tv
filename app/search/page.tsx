@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useSessionStore, useSearchHistoryStore } from "@/stores";
 import { Navbar } from "@/components/Navbar";
+import { RouteLoadingState } from "@/components/RouteStateShell";
 import { TitleCard } from "@/components/TitleCard";
 import { searchMultiPage, TMDBTitle } from "@/lib/tmdb";
 import { searchAnime, type AniListMedia } from "@/lib/anilist";
@@ -82,9 +83,7 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-screen items-center justify-center bg-background">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        </div>
+        <RouteLoadingState message="Loading search…" />
       }
     >
       <SearchPageContent key={viewScopeKey} />
