@@ -162,6 +162,10 @@
   --zoku-material-line: var(--glass-border);
   --zoku-hero-ink: #10121B;
   --zoku-hero-foreground: #F6F3F5;
+  --zoku-pattern-main: color-mix(in srgb, var(--primary) 82%, var(--on-surface));
+  --zoku-pattern-accent: color-mix(in srgb, var(--accent) 78%, var(--on-surface));
+  --zoku-pattern-blend: color-mix(in srgb, var(--primary) 48%, var(--accent));
+  --zoku-pattern-neutral: color-mix(in srgb, var(--on-surface) 60%, var(--primary));
   --zoku-pattern-image: none;
   --zoku-pattern-size: cover;
 }
@@ -216,14 +220,25 @@ body {
   /* Subtle texture, never a competing foreground. Keep mobile even quieter. */
   opacity: .60;
 }
+/* Swatches use the same pattern inks and independent sample geometry.
+   The live canvas preview follows the actual viewport opacity. */
+.zoku-pattern-preview-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .85;
+}
+.zoku-pattern-preview-layer[data-live="true"] { opacity: .60; }
 html[data-bg-pattern="none"] .zoku-pattern-layer { display: none; }
-html.appearance-light .zoku-pattern-layer { opacity: .65; }
+html.appearance-light .zoku-pattern-layer,
+html.appearance-light .zoku-pattern-preview-layer[data-live="true"] { opacity: .65; }
 @media (max-width: 767px) {
-  .zoku-pattern-layer { opacity: .40; }
-  html.appearance-light .zoku-pattern-layer { opacity: .45; }
+  .zoku-pattern-layer, .zoku-pattern-preview-layer[data-live="true"] { opacity: .40; }
+  html.appearance-light .zoku-pattern-layer,
+  html.appearance-light .zoku-pattern-preview-layer[data-live="true"] { opacity: .45; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
-  .zoku-pattern-layer { display: none; }
+  .zoku-pattern-layer, .zoku-pattern-preview-layer { display: none; }
 }
 
 /* Smooth route transition */

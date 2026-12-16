@@ -5,6 +5,8 @@ import {
   DEFAULT_PATTERN_ID,
   normalizePatternId,
   getPatternOption,
+  getPatternPalette,
+  getPatternPreviewStyle,
 } from "./background-patterns";
 import {
   DEFAULT_STORED_THEME_PREFERENCE,
@@ -16,7 +18,7 @@ import {
   writeProfilePatternPreference,
   type StorageLike,
 } from "./preauth-theme";
-import { DEFAULT_THEME_ID } from "./themes";
+import { DEFAULT_THEME_ID, THEME_OPTIONS } from "./themes";
 
 function createMemoryStorage(): StorageLike {
   const map = new Map<string, string>();
@@ -139,10 +141,40 @@ describe("quiet canvas pattern contract", () => {
   });
   it("uses transparent, low-alpha inks instead of opaque color mixtures", () => {
     for (const option of BACKGROUND_PATTERN_OPTIONS.filter(p => p.id !== "none")) {
-      const mixes = [...option.previewImage.matchAll(/color-mix\(in srgb, var\(--(?:primary|accent)\) (\d+)%, transparent\)/g)];
+      const mixes = [...option.previewImage.matchAll(/color-mix\(in srgb, var\(--zoku-pattern-(?:main|accent|blend|neutral)\) (\d+)%, transparent\)/g)];
       assert.ok(mixes.length > 0, option.id);
       assert.equal(mixes.length, option.previewImage.split("color-mix(").length - 1, option.id);
-      assert.ok(mixes.every(match => Number(match[1]) <= 16), option.id);
+      assert.ok(mixes.every(match => Number(match[1]) <= 22), option.id);
     }
+  });
+});
+
+
+describe("theme-aware pattern gallery", () => {
+  it("derives four distinct ink roles for each of 25 themes in both appearances", () => {
+    assert.equal(THEME_OPTIONS.length,25);
+    for (const theme of THEME_OPTIONS) {
+      const dark=getPatternPalette(theme.tokens,"dark");
+      const light=getPatternPalette(theme.lightTokens,"light");
+      assert.equal(Object.keys(dark).length,4);
+      assert.equal(Object.keys(light).length,4);
+      assert.notDeepEqual(dark,light);
+      assert.ok(dark["--zoku-pattern-main"].includes(theme.tokens.primary));
+      assert.ok(light["--zoku-pattern-accent"].includes(theme.lightTokens.accent));
+      assert.ok(light["--zoku-pattern-main"].includes(theme.lightTokens.onSurface));
+      for (const pattern of BACKGROUND_PATTERN_OPTIONS) {
+        const preview=getPatternPreviewStyle(pattern,theme.lightTokens,"light");
+        assert.equal(preview.backgroundImage,pattern.previewImage);
+        assert.equal(preview.backgroundSize,pattern.sampleSize);
+        assert.equal(preview["--zoku-pattern-main"],light["--zoku-pattern-main"]);
+        assert.equal(getPatternPreviewStyle(pattern,theme.tokens,"dark",false).backgroundSize,pattern.previewSize);
+      }
+    }
+  });
+  it("keeps eight distinct compositions and no dense repeating stripes",()=>{
+    const patterns=BACKGROUND_PATTERN_OPTIONS.filter(p=>p.id!=="none");
+    assert.equal(new Set(patterns.map(p=>p.previewImage)).size,8);
+    assert.ok(patterns.every(p=>!p.previewImage.includes("repeating-linear-gradient")));
+    assert.equal(getPatternOption("none").previewImage,"none");
   });
 });

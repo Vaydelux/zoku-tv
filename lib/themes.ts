@@ -1,3 +1,5 @@
+import { getPatternPalette } from "./background-patterns";
+
 export type ThemeId =
   | "theme-liquid-glass"
   | "theme-sunset"
@@ -938,6 +940,10 @@ export function applyTheme(
 
   for (const [key, cssVar] of Object.entries(TOKEN_CSS_MAP) as [keyof ThemeTokens, string][]) {
     root.style.setProperty(cssVar, tokens[key]);
+  }
+
+  for (const [name, value] of Object.entries(getPatternPalette(tokens, mode))) {
+    root.style.setProperty(name, value);
   }
 
   if (mode === "light") {

@@ -16,6 +16,7 @@ import {
   applyBackgroundPattern,
   BACKGROUND_PATTERN_OPTIONS,
   getPatternOption,
+  getPatternPreviewStyle,
   type BackgroundPatternId,
 } from "@/lib/background-patterns";
 import {
@@ -283,16 +284,11 @@ export function AuthThemePicker({ compact = false }: AuthThemePickerProps) {
                         <div
                           className="relative h-8 w-full overflow-hidden rounded-lg border border-border-custom bg-background"
                           style={{
-                            backgroundImage:
-                              pattern.id === "none"
-                                ? activeTokens.backgroundGradient
-                                : `${pattern.previewImage}, ${activeTokens.backgroundGradient}`,
-                            backgroundSize:
-                              pattern.id === "none"
-                                ? "cover"
-                                : `${pattern.previewSize}, cover`,
+                            backgroundImage: activeTokens.backgroundGradient,
+                            backgroundSize: "cover",
                           }}
                         >
+                          {pattern.id !== "none" && <span aria-hidden="true" className="zoku-pattern-preview-layer" style={getPatternPreviewStyle(pattern, activeTokens, pref.appearance)} />}
                           {selected && (
                             <span className="absolute right-1 top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-primary-contrast">
                               <Check className="h-2.5 w-2.5" aria-hidden="true" />

@@ -12,6 +12,7 @@ import {
 import {
   BACKGROUND_PATTERN_OPTIONS,
   getPatternOption,
+  getPatternPreviewStyle,
   type BackgroundPatternId,
 } from "@/lib/background-patterns";
 import type { GpuCapabilities } from "@/lib/gpu-diagnostics";
@@ -78,14 +79,11 @@ export function ThemeStudioSection({
         className="relative overflow-hidden rounded-[24px] border border-[var(--glass-border-strong)] p-5 shadow-lg"
         style={{
           backgroundColor: activeThemeTokens.background,
-          backgroundImage:
-            activePatternOption.id === "none"
-              ? activeThemeTokens.backgroundGradient
-              : `${activePatternOption.previewImage}, ${activeThemeTokens.backgroundGradient}`,
-          backgroundSize:
-            activePatternOption.id === "none" ? "cover" : `${activePatternOption.previewSize}, cover`,
+          backgroundImage: activeThemeTokens.backgroundGradient,
+          backgroundSize: "cover",
         }}
       >
+        {activePatternOption.id !== "none" && <span aria-hidden="true" data-live="true" className="zoku-pattern-preview-layer" style={getPatternPreviewStyle(activePatternOption, activeThemeTokens, localAppearance, false)} />}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-1"
@@ -245,7 +243,7 @@ export function ThemeStudioSection({
               Background Texture ({BACKGROUND_PATTERN_OPTIONS.length})
             </p>
             <p className="text-xs text-on-surface-variant mt-0.5">
-              Pure Canvas is the quiet default. Optional textures use soft, spacious lines in both appearances.
+              Pure Canvas is the quiet default. Eight curated compositions use appearance-aware inks matched to your palette.
             </p>
           </div>
           <span className="text-xs font-semibold text-primary">{activePatternOption.name}</span>
@@ -269,14 +267,11 @@ export function ThemeStudioSection({
                 <div
                   className="relative mb-2 h-14 w-full overflow-hidden rounded-xl border border-[var(--glass-border)] bg-background"
                   style={{
-                    backgroundImage:
-                      pattern.id === "none"
-                        ? activeThemeTokens.backgroundGradient
-                        : `${pattern.previewImage}, ${activeThemeTokens.backgroundGradient}`,
-                    backgroundSize:
-                      pattern.id === "none" ? "cover" : `${pattern.previewSize}, cover`,
+                    backgroundImage: activeThemeTokens.backgroundGradient,
+                    backgroundSize: "cover",
                   }}
                 >
+                  {pattern.id !== "none" && <span aria-hidden="true" className="zoku-pattern-preview-layer" style={getPatternPreviewStyle(pattern, activeThemeTokens, localAppearance)} />}
                   {isSelected && (
                     <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-sm">
                       <Check className="h-3 w-3" aria-hidden="true" />
