@@ -41,7 +41,7 @@ import {
 } from "@/lib/watch-shortcuts";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
-const ANIME_SERVER_STORAGE_KEY = "zoku_selected_anime_server_id";
+import { readSelectedServer, writeSelectedServer } from "@/lib/playback-preferences";
 
 export default function WatchAnimePage({
   params,
@@ -54,7 +54,7 @@ export default function WatchAnimePage({
   const seasonNum = Math.max(1, Number(season) || 1);
   const episodeNum = Math.max(1, Number(episode) || 1);
 
-  const { currentProfile } = useSessionStore();
+  const { user, currentProfile } = useSessionStore();
   const isEpisodeCompleted = useEpisodeProgressStore((s) => s.isEpisodeCompleted);
 
   const [anime, setAnime] = useState<AniListMediaDetail | null>(null);
@@ -97,16 +97,14 @@ export default function WatchAnimePage({
   );
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const saved = localStorage.getItem(ANIME_SERVER_STORAGE_KEY);
-      if (saved && activeAnimeServers.some((s) => s.id === saved)) {
-        setSelectedServerId(saved);
-      }
-    } catch {
-      /* ignore storage errors */
-    }
-  }, [activeAnimeServers]);
+    const saved = readSelectedServer(user?.uid, currentProfile?.id, "anime");
+    setSelectedServerId(saved && activeAnimeServers.some(s => s.id === saved) ? saved : DEFAULT_ANIME_SERVER_ID);
+  }, [activeAnimeServers, user?.uid, currentProfile?.id]);
+
+  useEffect(() => {
+    setIframeReady(false);
+    setSandbox(false); // Preserve the existing anime default; do not inherit a prior viewer's toggle.
+  }, [user?.uid, currentProfile?.id]);
 
   const currentServerObj =
     activeAnimeServers.find((s) => s.id === selectedServerId) ||
@@ -115,14 +113,8 @@ export default function WatchAnimePage({
   const handleServerChange = useCallback((serverId: string) => {
     setSelectedServerId(serverId);
     setIframeReady(false);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(ANIME_SERVER_STORAGE_KEY, serverId);
-      } catch {
-        /* ignore */
-      }
-    }
-  }, []);
+    writeSelectedServer(user?.uid, currentProfile?.id, "anime", serverId);
+  }, [user?.uid, currentProfile?.id]);
 
   const handleNextServer = useCallback(() => {
     if (!currentServerObj) return;

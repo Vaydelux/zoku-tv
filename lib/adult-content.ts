@@ -31,12 +31,14 @@ const CATALOG_REFRESH_MS = 60 * 60 * 1000;
 
 let syncPromise: Promise<void> | undefined;
 let policyCheckedAt = 0;
+let policyGeneration = 0;
 const POLICY_REFRESH_MS = 30 * 1000;
 
 export function isAdultFilterEnabled(): boolean {
   return filterEnabled;
 }
 export function setAdultFilterEnabled(enabled: boolean): void {
+  policyGeneration += 1;
   filterEnabled = enabled;
   syncPromise = undefined;
   policyCheckedAt = 0;
@@ -59,13 +61,14 @@ export function syncAdultFilterState(): Promise<void> {
   }
   if (!syncPromise || Date.now() - policyCheckedAt >= POLICY_REFRESH_MS) {
     policyCheckedAt = Date.now();
+    const generation = ++policyGeneration;
     syncPromise = fetch("/api/adult-content", { credentials: "same-origin", cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Content filter status unavailable");
         const data = await response.json() as { filterEnabled?: boolean };
-        filterEnabled = data.filterEnabled !== false;
+        if (generation === policyGeneration) filterEnabled = data.filterEnabled !== false;
       })
-      .catch(() => { filterEnabled = true; });
+      .catch(() => { if (generation === policyGeneration) filterEnabled = true; });
   }
   return Promise.all([syncPromise, catalogPromise]).then(() => undefined);
 }

@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { EMBED_SERVER_CATALOG } from "@/lib/embed";
 import { readLocalServerConfig } from "@/lib/dynamic-servers";
+import { readSelectedServer, writeSelectedServer } from "@/lib/playback-preferences";
+import { captureProfileScope } from "./profile-scope";
 import { useSessionStore } from "./session.store";
 import { useDynamicServerStore } from "./dynamic-servers.store";
 import { useDynamicIslandStore } from "./ui.store";
@@ -27,13 +29,8 @@ export const useEmbedStore = create<EmbedState>((set, get) => ({
     const custom = customTmdb.find((server) => server.id === id);
     const nextId = builtIn || custom ? id : "vidsrc";
     set({ selectedServerId: nextId });
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("zoku_selected_server_id", nextId);
-      } catch {
-        /* private mode */
-      }
-    }
+    const session = useSessionStore.getState();
+    writeSelectedServer(session.user?.uid, session.currentProfile?.id, "tmdb", nextId);
     const label = builtIn?.name || custom?.name || nextId;
     useDynamicIslandStore.getState().pushActivity("Server Switched", {
       detail: label,
@@ -42,16 +39,16 @@ export const useEmbedStore = create<EmbedState>((set, get) => ({
   },
 
   setIframeMode: (mode) => {
-    set({ iframeMode: mode });
-    if (typeof window !== "undefined") {
-      localStorage.setItem("zoku_iframe_mode", mode);
-    }
     const session = useSessionStore.getState();
-    if (session.user && session.currentProfile) {
-      void session
-        .updateProfile(session.currentProfile.id, { iframeModePreference: mode })
-        .catch((error) => console.error("Failed to save iframe preference", error));
-    }
+    if (!session.user || !session.currentProfile) return;
+    const isCurrent = captureProfileScope();
+    const previous = get().iframeMode;
+    set({ iframeMode: mode });
+    void session.updateProfile(session.currentProfile.id, { iframeModePreference: mode })
+      .catch((error) => {
+        if (isCurrent() && get().iframeMode === mode) set({ iframeMode: previous });
+        console.error("Failed to save iframe preference", error);
+      });
   },
 
   markServerFailing: (id) => {
@@ -63,34 +60,16 @@ export const useEmbedStore = create<EmbedState>((set, get) => ({
   resetHealth: () => set({ serverHealth: {} }),
 
   hydrateEmbedPreferences: () => {
-    if (typeof window === "undefined") return;
-    try {
-      const savedServer = localStorage.getItem("zoku_selected_server_id");
-      const savedMode = localStorage.getItem("zoku_iframe_mode");
-      const updates: Partial<EmbedState> = {};
-      if (savedServer) {
-        const dynamicCfg =
-          useDynamicServerStore.getState().config.customTmdbServers.length > 0
-            ? useDynamicServerStore.getState().config
-            : readLocalServerConfig(useSessionStore.getState().currentProfile?.id);
-        const isKnownServer =
-          EMBED_SERVER_CATALOG.some((server) => server.id === savedServer) ||
-          dynamicCfg.customTmdbServers.some((server) => server.id === savedServer);
-        if (isKnownServer) {
-          updates.selectedServerId = savedServer;
-        } else {
-          updates.selectedServerId = "vidsrc";
-          localStorage.removeItem("zoku_selected_server_id");
-        }
-      }
-      if (savedMode === "Strict" || savedMode === "Compatibility") {
-        updates.iframeMode = savedMode;
-      }
-      if (Object.keys(updates).length > 0) {
-        set(updates);
-      }
-    } catch {
-      /* ignore storage errors */
-    }
+    const { user, currentProfile } = useSessionStore.getState();
+    const saved = readSelectedServer(user?.uid, currentProfile?.id, "tmdb");
+    const cfg = readLocalServerConfig(currentProfile?.id);
+    const known = saved && (EMBED_SERVER_CATALOG.some(server => server.id === saved) ||
+      cfg.customTmdbServers.some(server => server.id === saved) ||
+      useDynamicServerStore.getState().config.customTmdbServers.some(server => server.id === saved));
+    set({
+      selectedServerId: known && saved ? saved : "vidsrc",
+      iframeMode: currentProfile?.iframeModePreference === "Compatibility" ? "Compatibility" : "Strict",
+      serverHealth: {},
+    });
   },
 }));

@@ -90,6 +90,7 @@ export function ClientInitializer() {
       useDynamicIslandStore.getState().setPlayerTelemetry(null);
       useCustomCollectionsStore.setState({ collections: [], hydrated: false });
       useDynamicServerStore.setState({ config: createDefaultServerConfig(), hydrated: false });
+      useEmbedStore.getState().hydrateEmbedPreferences();
     });
     const unsubscribeSession = initSession();
     for (const hydrate of [hydrateDynamicServers, hydrateCollections, hydrateEmbedPreferences]) {
@@ -100,6 +101,11 @@ export function ClientInitializer() {
       unsubscribeSession();
     };
   }, [initSession, hydrateDynamicServers, hydrateCollections, hydrateEmbedPreferences]);
+
+  // A cloud profile refresh can change the saved mode without changing identity.
+  useEffect(() => {
+    useEmbedStore.setState({ iframeMode: currentProfile?.iframeModePreference === "Compatibility" ? "Compatibility" : "Strict" });
+  }, [user?.uid, currentProfile?.id, currentProfile?.iframeModePreference]);
 
   // Honor user's pre-auth theme/pattern on login/signup/profiles and hand it off on authenticated entry
   useEffect(() => {
@@ -178,19 +184,15 @@ export function ClientInitializer() {
   // Initialize watchlist, continue watching, watch history, episode progress, dynamic servers, and custom collections listeners whenever user or profile changes
   useEffect(() => {
     if (user && currentProfile && !isBrandRoute(pathname)) {
-      const unsubscribeWatchlist = initWatchlist();
-      const unsubscribeContinueWatching = initContinueWatching();
-      const unsubscribeWatchHistory = initWatchHistory();
-      const unsubscribeEpisodeProgress = initEpisodeProgress();
-      const unsubscribeDynamicServers = initDynamicServers();
-      const unsubscribeCollections = initCollections();
+      const cleanups: Array<() => void> = [];
+      for (const init of [initWatchlist, initContinueWatching, initWatchHistory, initEpisodeProgress, initDynamicServers, initCollections]) {
+        try { cleanups.push(init()); }
+        catch (error) { console.warn("Profile listener initialization failed", error); }
+      }
       return () => {
-        unsubscribeWatchlist();
-        unsubscribeContinueWatching();
-        unsubscribeWatchHistory();
-        unsubscribeEpisodeProgress();
-        unsubscribeDynamicServers();
-        unsubscribeCollections();
+        for (const cleanup of cleanups) {
+          try { cleanup(); } catch (error) { console.warn("Profile listener cleanup failed", error); }
+        }
       };
     }
   }, [user?.uid, currentProfile?.id, isBrandRoute(pathname), initWatchlist, initContinueWatching, initWatchHistory, initEpisodeProgress, initDynamicServers, initCollections]);

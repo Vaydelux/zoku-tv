@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { filterRestrictedTmdbTitles, isRestrictedTmdbTitle, setAdultFilterEnabled, syncAdultFilterState, requireMovieCatalogAvailable, filterSavedMediaItems } from "./adult-content";
+import { filterRestrictedTmdbTitles, isRestrictedTmdbTitle, setAdultFilterEnabled, syncAdultFilterState, requireMovieCatalogAvailable, filterSavedMediaItems, isAdultFilterEnabled } from "./adult-content";
 
 test("blocks explicit adult flag and VMX company regardless of TMDB adult flag", () => {
   assert.equal(isRestrictedTmdbTitle({ id: 12, adult: true }), true);
@@ -62,6 +62,29 @@ test("syncs multiple company IDs, blocks cached and direct-route titles by ID", 
     const { getTitleDetails } = await import("./tmdb");
     await assert.rejects(getTitleDetails("movie", 543210), /unavailable while the adult-content filter is enabled/);
     assert.deepEqual(endpoints.filter((p) => !p.startsWith("/api/tmdb/")).sort(), ["/api/adult-content", "/api/vivamax-ids"].sort());
+  } finally {
+    globalThis.fetch = oldFetch;
+    if (oldWindow) Object.defineProperty(globalThis, "window", oldWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    setAdultFilterEnabled(true);
+  }
+});
+
+test("an older policy read cannot undo a newer explicit preference", async () => {
+  const oldWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const oldFetch = globalThis.fetch;
+  Object.defineProperty(globalThis, "window", { configurable: true, value: {} });
+  let deliver!: (response: Response) => void;
+  globalThis.fetch = ((input: string | URL | Request) => String(input) === "/api/adult-content"
+    ? new Promise<Response>(resolve => { deliver = resolve; })
+    : Promise.resolve(Response.json({ ids: [], complete: true }))) as typeof fetch;
+  try {
+    setAdultFilterEnabled(false);
+    const pending = syncAdultFilterState();
+    setAdultFilterEnabled(true);
+    deliver(Response.json({ filterEnabled: false }));
+    await pending;
+    assert.equal(isAdultFilterEnabled(), true);
   } finally {
     globalThis.fetch = oldFetch;
     if (oldWindow) Object.defineProperty(globalThis, "window", oldWindow);
