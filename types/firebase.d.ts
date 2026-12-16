@@ -116,6 +116,13 @@ declare module "firebase/firestore" {
   export function getDocs<T = any>(
     query: CollectionReference<T> | Query<T>
   ): Promise<QuerySnapshot<T>>;
+  export function getDocsFromServer<T = any>(query: CollectionReference<T> | Query<T>): Promise<QuerySnapshot<T>>;
+  export interface WriteBatch {
+    set(reference: DocumentReference, data: object, options?: { merge?: boolean }): WriteBatch;
+    delete(reference: DocumentReference): WriteBatch;
+    commit(): Promise<void>;
+  }
+  export function writeBatch(firestore: Firestore): WriteBatch;
   export function onSnapshot<T = any>(
     reference: DocumentReference<T> | CollectionReference<T> | Query<T>,
     onNext: (snapshot: any) => void,

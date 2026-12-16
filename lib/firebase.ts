@@ -26,6 +26,8 @@ import {
   orderBy,
   limit,
   getDocs,
+  getDocsFromServer,
+  writeBatch,
   type Firestore,
 } from "firebase/firestore";
 
@@ -560,6 +562,59 @@ export function getCollectionRef(path: string, ...segments: string[]) {
     return collection(realDb, fullPath);
   }
   return { type: "collection", path: fullPath };
+}
+
+/** One bounded atomic library import. All document paths are fixed to the captured owner. */
+export async function commitLibraryBackup(
+  uid: string, profileId: string,
+  sections: Record<"watchlist" | "collections" | "watchHistory", Array<{ id: string; data: object }>>,
+  replace: boolean, isCurrent: () => boolean
+): Promise<void> {
+  const prefix = `users/${uid}/profiles/${profileId}`;
+  const changes = new Map<string, object | null>();
+  const dbData = realDb ? null : getLocalDb();
+  for (const section of ["watchlist", "collections", "watchHistory"] as const) {
+    const parent = `${prefix}/${section}`;
+    const desired = new Set<string>();
+    for (const entry of sections[section]) {
+      if (!entry.id || entry.id.includes("/")) throw new Error("Invalid backup document ID.");
+      const path = `${parent}/${entry.id}`;
+      desired.add(path);
+      // Omit undefined optional properties; Firestore rejects undefined.
+      changes.set(path, JSON.parse(JSON.stringify(entry.data)));
+    }
+    if (replace) {
+      const existing = realDb
+        ? (await getDocsFromServer(collection(realDb, parent))).docs.map(item => item.id)
+        : collectDirectChildDocs(dbData!, parent).map(item => item.id);
+      if (!isCurrent()) throw new Error("Profile changed before import.");
+      for (const id of existing) {
+        const path = `${parent}/${id}`;
+        if (!desired.has(path)) changes.set(path, null);
+      }
+    }
+  }
+  if (changes.size > 400) throw new Error("Library import exceeds the safe atomic limit of 400 document changes. Use a smaller merge backup.");
+  if (!isCurrent()) throw new Error("Profile changed before import.");
+  if (realDb) {
+    const batch = writeBatch(realDb);
+    for (const [path, data] of changes) {
+      if (data === null) batch.delete(doc(realDb, path));
+      else batch.set(doc(realDb, path), data, { merge: !replace });
+    }
+    await batch.commit();
+  } else {
+    if (typeof window === "undefined") throw new Error("Local storage unavailable.");
+    // One storage write: quota failure leaves the old library intact.
+    for (const [path, data] of changes) {
+      if (data === null) delete dbData![path];
+      else dbData![path] = replace ? data : { ...dbData![path], ...data };
+    }
+    setLocalDb(dbData!);
+    for (const path of changes.keys()) {
+      try { triggerDbChange(path); } catch (error) { console.warn("Library notification failed", error); }
+    }
+  }
 }
 
 export async function setDocument(docRef: any, data: any) {

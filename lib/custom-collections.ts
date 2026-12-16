@@ -249,6 +249,7 @@ export function importLibraryBackupJson(
       summary: LibraryBackupSummary;
     }
   | { ok: false; error: string } {
+  if (rawJson.length > 2_000_000) return { ok: false, error: "Library backup exceeds the 2 million character limit." };
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawJson);
@@ -270,6 +271,33 @@ export function importLibraryBackupJson(
         "JSON does not contain Zoku TV library fields (watchlist, collections, or watchHistory).",
     };
   }
+
+  const sections = ["watchlist", "collections", "watchHistory"] as const;
+  if (obj.version !== undefined && obj.version !== LIBRARY_BACKUP_VERSION) {
+    return { ok: false, error: "Unsupported library backup version." };
+  }
+  for (const section of sections) {
+    if ((mode === "replace" || Object.hasOwn(obj, section)) && !Array.isArray(obj[section])) {
+      return { ok: false, error: `Backup section "${section}" must be an array. Replace requires all three sections.` };
+    }
+  }
+  if (Array.isArray(obj.watchlist) && obj.watchlist.some(item => !sanitizeBackupWatchlistItem(item))) {
+    return { ok: false, error: "Backup contains an invalid watchlist record." };
+  }
+  if (Array.isArray(obj.collections) && (obj.collections.length > MAX_COLLECTIONS_PER_PROFILE || obj.collections.some(item => !sanitizeCustomCollection(item)))) {
+    return { ok: false, error: "Backup contains invalid or too many collections." };
+  }
+  if (Array.isArray(obj.watchHistory) && obj.watchHistory.some(item => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return true;
+    const row = item as Record<string, unknown>;
+    const id = row.media_type === "anime" ? row.anilistId : row.tmdbId;
+    return !["movie", "tv", "anime"].includes(String(row.media_type)) ||
+      typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0 ||
+      typeof row.title !== "string" || typeof row.last_watched_at !== "string" ||
+      !Number.isFinite(Date.parse(row.last_watched_at)) ||
+      typeof row.completed !== "boolean" || typeof row.watch_count !== "number" ||
+      !Number.isSafeInteger(row.watch_count) || row.watch_count < 1;
+  })) return { ok: false, error: "Backup contains an invalid watch-history record." };
 
   const incomingWatchlist = Array.isArray(obj.watchlist)
     ? obj.watchlist

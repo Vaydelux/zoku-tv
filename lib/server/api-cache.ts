@@ -58,13 +58,15 @@ export class ServerApiCache<T = unknown> {
     const pending = this.inflight.get(key);
     if (pending) return pending;
 
-    const task = fetcher()
+    // Bound distinct pending requests and reject overload rather than grow unbounded.
+    if (this.inflight.size >= this.maxEntries) throw new Error("Upstream cache request capacity reached");
+    const task = Promise.resolve().then(fetcher)
       .then((result) => {
-        this.set(key, result, ttlMs);
+        if (this.inflight.get(key) === task) this.set(key, result, ttlMs);
         return result;
       })
       .finally(() => {
-        this.inflight.delete(key);
+        if (this.inflight.get(key) === task) this.inflight.delete(key);
       });
 
     this.inflight.set(key, task);

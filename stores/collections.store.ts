@@ -5,6 +5,7 @@ import {
   getDocRef,
   listenToCollection,
   deleteDocument,
+  commitLibraryBackup,
 } from "@/lib/firebase";
 import {
   createCollectionRecord,
@@ -25,6 +26,7 @@ import {
 import { useSessionStore } from "./session.store";
 import { captureProfileScope } from "./profile-scope";
 import { useWatchlistStore } from "./watchlist.store";
+import { getWatchlistItemId, watchlistEntryKey } from "@/lib/media-types";
 import { useWatchHistoryStore } from "./watch-history.store";
 
 export interface CustomCollectionsState {
@@ -198,53 +200,28 @@ export const useCustomCollectionsStore = create<CustomCollectionsState>((set, ge
     if (!result.ok) return result;
 
     const session = useSessionStore.getState();
-    const profileId = session.currentProfile?.id ?? null;
-
-    await watchlistStore.importItems(result.watchlist, mode === "replace");
-    if (!isCurrent()) return scopeChanged;
-
-    const prevCollectionIds = new Set(currentCollections.map((c) => c.id));
-    const nextCollectionIds = new Set(result.collections.map((c) => c.id));
+    if (!session.user || !session.currentProfile) return scopeChanged;
+    const profileId = session.currentProfile.id;
+    try {
+      await commitLibraryBackup(session.user.uid, profileId, {
+        watchlist: result.watchlist.map(entry => ({
+          id: watchlistEntryKey(entry.media_type, getWatchlistItemId(entry)), data: entry,
+        })),
+        collections: result.collections.map(entry => ({ id: entry.id, data: { ...entry, description: entry.description ?? null } })),
+        watchHistory: result.watchHistory.map(entry => ({
+          id: watchHistoryEntryKey(entry.media_type, getWatchHistoryItemId(entry)), data: entry,
+        })),
+      }, mode === "replace", isCurrent);
+    } catch (error) {
+      console.error("Library import failed", error);
+      return { ok: false, error: error instanceof Error ? error.message : "Library import could not be confirmed." };
+    }
+    if (!isCurrent()) return { ok: false, error: "Import committed to the original profile; the active profile has changed." };
+    useWatchlistStore.setState({ items: result.watchlist });
     set({ collections: result.collections });
     writeLocalCollections(result.collections, profileId);
-    if (session.user && session.currentProfile) {
-      if (mode === "replace") {
-        await Promise.all(
-          [...prevCollectionIds]
-            .filter((id) => !nextCollectionIds.has(id))
-            .map((id) =>
-              deleteDocument(
-                getDocRef(
-                  `users/${session.user!.uid}/profiles/${session.currentProfile!.id}/collections`,
-                  id
-                )
-              )
-            )
-        );
-      }
-      if (!isCurrent()) return scopeChanged;
-      await Promise.all(result.collections.map((col) => persistCollectionDoc(col)));
-      if (!isCurrent()) return scopeChanged;
-    }
-
-    if (profileId) {
-      writeLocalWatchHistory(profileId, result.watchHistory);
-    }
     useWatchHistoryStore.setState({ items: result.watchHistory });
-    if (session.user && session.currentProfile) {
-      await Promise.all(
-        result.watchHistory.slice(0, 60).map((entry) => {
-          const id = getWatchHistoryItemId(entry);
-          if (!id) return Promise.resolve();
-          const docRef = getDocRef(
-            `users/${session.user!.uid}/profiles/${session.currentProfile!.id}/watchHistory`,
-            watchHistoryEntryKey(entry.media_type, id)
-          );
-          return setDocument(docRef, entry);
-        })
-      );
-    }
-
+    writeLocalWatchHistory(profileId, result.watchHistory);
     return { ok: true, summary: result.summary };
   },
 }));

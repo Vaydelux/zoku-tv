@@ -93,3 +93,23 @@ describe("TMDB Proxy Policy Extensions (Collections, Person & append_to_response
     assert.equal(params.get("api_key"), null);
   });
 });
+
+
+it("clear invalidates old in-flight cache writes without deleting newer work", async () => {
+  const cache = new ServerApiCache<string>(16);
+  let oldResolve!: (value: string) => void;
+  let newResolve!: (value: string) => void;
+  const old = cache.getOrFetch("safe:key", 60_000, () => new Promise(resolve => { oldResolve = resolve; }));
+  await Promise.resolve();
+  cache.clear();
+  const fresh = cache.getOrFetch("safe:key", 60_000, () => new Promise(resolve => { newResolve = resolve; }));
+  await Promise.resolve();
+  oldResolve("old");
+  await old;
+  assert.equal(cache.get("safe:key"), undefined);
+  const joined = cache.getOrFetch("safe:key", 60_000, async () => "unexpected");
+  newResolve("fresh");
+  assert.equal(await fresh, "fresh");
+  assert.equal(await joined, "fresh");
+  assert.equal(cache.get("safe:key"), "fresh");
+});

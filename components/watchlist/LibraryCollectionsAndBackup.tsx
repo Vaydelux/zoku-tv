@@ -146,12 +146,18 @@ export function LibraryCollectionsAndBackup({
     e.target.value = "";
   };
 
+  const importInFlight = useRef(false);
+  const [importing, setImporting] = useState(false);
   const handleImport = async () => {
+    if (importInFlight.current) return;
     setImportError(null);
     if (!jsonInput.trim()) {
       setImportError("Paste a Zoku TV library JSON backup or upload a .json file first.");
       return;
     }
+    importInFlight.current = true;
+    setImporting(true);
+    try {
     const res = await importLibraryJson(jsonInput, importMode);
     if (!res.ok) {
       setImportError(res.error);
@@ -161,6 +167,12 @@ export function LibraryCollectionsAndBackup({
     onNotify(
       `Library imported (${res.summary.watchlistCount} saved, ${res.summary.collectionsCount} collections, ${res.summary.watchHistoryCount} history).`
     );
+    } catch {
+      setImportError("Could not confirm library import. Check your connection and retry.");
+    } finally {
+      importInFlight.current = false;
+      setImporting(false);
+    }
   };
 
   return (
@@ -326,11 +338,13 @@ export function LibraryCollectionsAndBackup({
             <button
               type="button"
               onClick={handleImport}
+              disabled={importing}
+              aria-busy={importing}
               data-tv-focusable="true"
               className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-contrast hover:opacity-90"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              Import Library ({importMode === "merge" ? "Merge" : "Replace"})
+              {importing ? "Importing…" : `Import Library (${importMode === "merge" ? "Merge" : "Replace"})`}
             </button>
           </div>
         </div>
