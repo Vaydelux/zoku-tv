@@ -69,6 +69,37 @@ export const ANIME_EMBED_SERVER_CATALOG: AnimeEmbedServer[] = [
     defaultParams: { color: "DC2626" },
     category: "new",
   },
+  {
+    "id": "anisrc",
+    "name": "AniSrc",
+    "domains": [
+      "anisrc.ru"
+    ],
+    "template": "https://anisrc.ru/embed/anime/{anilistId}/{episode}",
+    "category": "new"
+  },
+  {
+    "id": "anthra",
+    "name": "Anthra",
+    "domains": [
+      "player.anthra.to"
+    ],
+    "template": "https://player.anthra.to/anime/{anilistId}/{episode}",
+    "defaultParams": {
+      "color": "F0F1F3",
+      "autoplay": "1"
+    },
+    "category": "new"
+  },
+  {
+    "id": "tryembed",
+    "name": "TryEmbed",
+    "domains": [
+      "tryembed.us.cc"
+    ],
+    "template": "https://tryembed.us.cc/embed/anime/{anilistId}/{episode}/sub",
+    "category": "new"
+  },
 ];
 
 /** @deprecated Prefer ANIME_EMBED_SERVER_CATALOG domains via selected server */
