@@ -21,6 +21,7 @@ import { captureProfileScope, profileScopeKey } from "./profile-scope";
 import { createProgressWriteWindow } from "@/lib/progress-write-window";
 import { useWatchHistoryStore } from "./watch-history.store";
 import { upsertWatchHistoryEntry } from "@/lib/watch-history";
+import type { ProgressMutation } from "@/lib/library-progress-journal";
 import { createLibraryProgressSync, stageLibraryProgress } from "./library-progress-sync";
 
 export type ContinueWatchingRecordInput = {
@@ -45,7 +46,7 @@ export interface ContinueWatchingState {
   getEntry: (media_type: MediaType, id: number) => ContinueWatchingItem | undefined;
   recordWatching: (input: ContinueWatchingRecordInput) => void;
   recordProgress: (input: ContinueWatchingRecordInput) => void;
-  removeItem: (media_type: MediaType, id: number) => Promise<void>;
+  removeItem: (media_type: MediaType, id: number, historyMutation?: ProgressMutation) => Promise<void>;
   clearContinueWatching: (catalogMode?: "tmdb" | "anime") => Promise<void>;
 }
 
@@ -212,13 +213,15 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     queueProgress(input, pending => void flushContinueWatchingRecord(get, set, pending));
   },
 
-  removeItem: async (media_type, id) => {
+  removeItem: async (media_type, id, historyMutation) => {
     const session = useSessionStore.getState();
     const user = session.user;
     const profile = session.currentProfile;
     if (!user || !profile) return;
 
-    progressWrites.drop(continueWatchingEntryKey(media_type, id));
+    const key=continueWatchingEntryKey(media_type,id);
+    if(historyMutation && historyMutation.key!==key)throw Error("Mismatched playback history operation");
+    progressWrites.drop(key);
     const isCurrent = captureProfileScope();
     const currentItems = get().items;
     const nextItems = currentItems.filter(
@@ -228,7 +231,10 @@ export const useContinueWatchingStore = create<ContinueWatchingState>((set, get)
     writeLocalContinueWatching(profile.id, nextItems, user.uid);
 
     const previous=currentItems.find(item=>item.media_type===media_type&&getContinueWatchingItemId(item)===id);
-    if(isCurrent())await stageLibraryProgress("continueWatching",{key:continueWatchingEntryKey(media_type,id),at:new Date().toISOString(),base:previous?.last_watched_at??null,row:null});
+    if(isCurrent())await stageLibraryProgress("continueWatching",{
+      key,at:historyMutation?.at??new Date().toISOString(),base:previous?.last_watched_at??null,row:null,
+      ...(historyMutation?{companion:historyMutation}:{})
+    });
   },
 
   clearContinueWatching: async (catalogMode) => {

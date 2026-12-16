@@ -36,3 +36,21 @@ test("paired playback rejects either conflict and accepts both compatible writes
   assert.deepEqual(planProgressPair(del,history,null,{...row(a),completed:false,watch_count:1}),{accepted:true,resumeWrite:false,historyWrite:true});
   assert.equal(planProgressPair(resume,history,resume.row,history.row).accepted,true);
 });
+
+
+test("paired manual deletion never deletes one document when the other has newer progress",()=>{
+  const removal:ProgressMutation={...del,companion:{...del}};
+  const historyA={...row(a),completed:false,watch_count:1};
+  const historyC={...row(c),completed:true,watch_count:1};
+  assert.deepEqual(planProgressPair(removal,removal.companion!,row(a),historyA),{accepted:true,resumeWrite:true,historyWrite:true});
+  assert.deepEqual(planProgressPair(removal,removal.companion!,row(a),historyC),{accepted:false,resumeWrite:false,historyWrite:false});
+  assert.deepEqual(planProgressPair(removal,removal.companion!,null,historyA),{accepted:true,resumeWrite:false,historyWrite:true});
+  assert.deepEqual(planProgressPair(removal,removal.companion!,null,null),{accepted:true,resumeWrite:false,historyWrite:false});
+});
+
+test("paired manual reset clears resume and writes zero progress together",()=>{
+  const historyReset:ProgressMutation={...up(b,a),row:{...row(b),completed:false,watch_count:1,progress_percent:0,current_time_sec:0}};
+  const resume:ProgressMutation={...del,companion:historyReset};
+  assert.deepEqual(planProgressPair(resume,historyReset,row(a),{...row(a),completed:true,watch_count:1}),{accepted:true,resumeWrite:true,historyWrite:true});
+  assert.equal(planProgressPair(resume,historyReset,row(c),{...row(a),completed:true,watch_count:1}).accepted,false);
+});

@@ -51,3 +51,7 @@ The isolated runner on 3617cf959f4e418c482fa3195034f7fb02b309bc finished 269/270
 ## Latest verified baseline
 
 See [release-acceptance.md](./release-acceptance.md): 272/272 isolated tests and both audit scopes passed on 576fb982c05c9089b4b27c41495a2dfc9df827a4; READY production. Remaining work is device/live acceptance, targeted defects and actual performance measurement. No speculative expansion.
+
+## Manual operation acceptance
+
+On a disposable profile with history and resume records, mark watched/unwatched, delete one history item, and Watch Again while offline; reload and reconnect. Verify history and resume agree, zero progress remains zero, and unrelated titles are retained. On a second device save newer progress before reconnecting the first: neither document should be overwritten by a rejected older paired mutation. Exercise episode reset separately. Bulk clear remains limited to the loaded list; do not claim a complete account history erase. No legacy cache transfer is authorized without verified original ownership.

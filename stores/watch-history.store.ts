@@ -127,29 +127,30 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
 
   toggleCompleted: async (input) => {
     const isCurrent = captureProfileScope();
-    if (!isCurrent()) return;
+    const {user,currentProfile:profile}=useSessionStore.getState();
+    if (!isCurrent() || !user || !profile) return;
     const itemId = input.media_type === "anime" ? input.anilistId : input.tmdbId;
-    if (!itemId) return;
-
+    if (!itemId || !Number.isSafeInteger(itemId) || itemId<=0) return;
     const existing = get().getEntry(input.media_type, itemId);
     const nextCompleted = existing ? !existing.completed : true;
-
-    await get().recordHistory({
-      ...input,
-      completed: nextCompleted,
-      progress_percent: nextCompleted ? 100 : 0,
-      current_time_sec: nextCompleted ? 0 : (existing?.current_time_sec ?? 0),
+    const now=new Date().toISOString();
+    const result=upsertWatchHistoryEntry(get().items,{
+      ...input, completed:nextCompleted, progress_percent:nextCompleted?100:0,
+      current_time_sec:0,last_watched_at:now
     });
-
+    if(!result)return;
+    const key=watchHistoryEntryKey(input.media_type,itemId);
+    set({items:result.items});
+    writeLocalWatchHistory(profile.id,result.items,user.uid);
+    // Both manual completion and reset remove the old resume position.
+    await useContinueWatchingStore.getState().removeItem(input.media_type,itemId,{
+      key,at:now,base:existing?.last_watched_at??null,row:result.entry
+    });
     if (!isCurrent()) return;
     useDynamicIslandStore.getState().pushActivity(
       nextCompleted ? "Marked Watched" : "Marked Unwatched",
       { detail: input.title, tone: nextCompleted ? "success" : "neutral" }
     );
-
-    if (nextCompleted) {
-      await useContinueWatchingStore.getState().removeItem(input.media_type, itemId);
-    }
   },
 
   removeItem: async (media_type, id) => {
@@ -165,9 +166,9 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     writeLocalWatchHistory(profile.id, nextItems, user.uid);
 
     const previous=currentItems.find(item=>item.media_type===media_type&&getWatchHistoryItemId(item)===id);
-    const pending=stageLibraryProgress("watchHistory",{key:watchHistoryEntryKey(media_type,id),at:new Date().toISOString(),base:previous?.last_watched_at??null,row:null});
-    if(isCurrent())void useContinueWatchingStore.getState().removeItem(media_type,id);
-    await pending;
+    if(isCurrent())await useContinueWatchingStore.getState().removeItem(media_type,id,{
+      key:watchHistoryEntryKey(media_type,id),at:new Date().toISOString(),base:previous?.last_watched_at??null,row:null
+    });
   },
 
   clearHistory: async (catalogMode) => {
@@ -243,6 +244,7 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     }
 
     const isCurrent = captureProfileScope();
+    const prior=get().getEntry(item.media_type,getWatchHistoryItemId(item));
     const res = resetWatchHistoryProgress(get().items, item);
     if (!res) return targetUrl;
 
@@ -253,8 +255,9 @@ export const useWatchHistoryStore = create<WatchHistoryState>((set, get) => ({
     const itemId = getWatchHistoryItemId(entry);
     const key = watchHistoryEntryKey(entry.media_type, itemId);
 
-    const pending=stageLibraryProgress("watchHistory",{key,at:entry.last_watched_at,base:item.last_watched_at,row:entry});
-    void useContinueWatchingStore.getState().removeItem(entry.media_type, itemId);
+    const pending=useContinueWatchingStore.getState().removeItem(entry.media_type,itemId,{
+      key,at:entry.last_watched_at,base:prior?.last_watched_at??item.last_watched_at,row:entry
+    });
     if (!isCurrent()) return targetUrl;
 
     if (entry.media_type === "tv" || entry.media_type === "anime") {

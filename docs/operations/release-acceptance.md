@@ -28,3 +28,7 @@ Local runtime Node 22.16.0, Chromium installed, but GitHub/npm registry DNS unre
 ## Maintenance policy
 
 Freeze feature/design/provider scope. Main only; no GitHub Actions or paid infrastructure. Preserve the known-good application SHA and deployment. Before accepting application changes run the isolated suite and both audit scopes, verify successful build and exact production alias, then smoke public endpoints and inspect runtime errors. Do not interpret unavailable audit/test evidence as a pass. If a new reproducible regression is severe, revert only the offending change or restore known-good deployment; do not overwrite user data. Keep manual destructive acceptance on a disposable profile. Update this evidence when a substantive release changes the qualified revision. Full device acceptance remains open; this is an automated-release baseline, not unconditional completion or security certification.
+
+## Manual-operation consistency candidate
+
+Individual Mark Watched/Unwatched, history deletion and Watch Again now use a paired history/resume mutation. Explicit unwatch clears prior resume seconds. Episode reset, bulk operations and physical deletion without a server tombstone remain separate boundaries. Qualify the new candidate with the full isolated suite and actual disposable-profile tests before claiming complete multi-device acceptance.
