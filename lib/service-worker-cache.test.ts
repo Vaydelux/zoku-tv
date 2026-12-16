@@ -94,7 +94,7 @@ test("public images cache successfully, while private/no-store responses never c
   const sw = bootServiceWorker(async () => {
     calls++;
     if (!online) throw new Error("offline");
-    return new Response("poster");
+    return new Response("poster", { headers: { "Content-Type": "image/png" } });
   });
   const avatar = "https://zoku.example/avatars/one%20piece/onepiece%20(1).png";
   assert.equal(await (await sw.request(avatar, "cors", "image"))?.text(), "poster");
@@ -103,10 +103,11 @@ test("public images cache successfully, while private/no-store responses never c
   assert.equal(calls, 1, "Cache-first strategy avoids repeat public image requests");
 
   const guarded = bootServiceWorker(async () => new Response("sensitive", {
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Content-Type": "image/png", "Cache-Control": "private, no-store" },
   }));
   await guarded.request("https://zoku.example/avatars/secret.png", "cors", "image");
-  assert.equal(guarded.cacheData.get("zoku-tv-images-v7")?.size, 0);
+  assert.equal([...guarded.cacheData.values()].reduce((n, cache) => n + cache.size, 0), 0,
+    "Private image responses must never enter any cache");
 
   assert.equal(await sw.request("https://other.example/poster.png", "cors", "image"), undefined);
   assert.equal(await sw.request("https://image.tmdb.org/t/p/123.jpg", "cors", ""), undefined);
@@ -142,4 +143,41 @@ test("opaque remote image requests bypass the service worker and use the browser
   assert.equal(await sw.request("https://image.tmdb.org/t/p/w500/example.jpg", "no-cors", "image"), undefined);
   assert.equal(await sw.request("https://s4.anilist.co/file/example.jpg", "no-cors", "image"), undefined);
   assert.equal(sw.cacheData.size, 0);
+});
+
+test("static image URLs cannot cache non-image, redirected or cookie-bearing responses", async () => {
+  const url = "https://zoku.example/avatars/example.png";
+  for (const response of [
+    new Response("not an image", { headers: { "Content-Type": "text/html" } }),
+    new Response("cookie", { headers: { "Content-Type": "image/png", "Set-Cookie": "example=1" } }),
+    new Response("private", { headers: { "Content-Type": "image/png", "Cache-Control": "private" } }),
+    new Response("no-store", { headers: { "Content-Type": "image/png", "Cache-Control": "public, no-store" } }),
+    new Response("not found", { status: 404, headers: { "Content-Type": "image/png" } }),
+  ]) {
+    const sw = bootServiceWorker(async () => response);
+    assert.equal(await sw.request(url, "cors", "image"), response);
+    assert.equal([...sw.cacheData.values()].reduce((n, cache) => n + cache.size, 0), 0);
+  }
+  const redirected = new Response("redirected", { headers: { "Content-Type": "image/png" } });
+  Object.defineProperty(redirected, "redirected", { value: true });
+  const sw = bootServiceWorker(async () => redirected);
+  assert.equal(await sw.request(url, "cors", "image"), redirected);
+  assert.equal([...sw.cacheData.values()].reduce((n, cache) => n + cache.size, 0), 0);
+});
+
+test("public image and icon caches respect their separate entry limits", async () => {
+  const sw = bootServiceWorker(async () => new Response("public", { headers: { "Content-Type": "image/png" } }));
+  for (let i = 0; i < 125; i++) {
+    await sw.request("https://zoku.example/avatars/image-" + i + ".png", "cors", "image");
+  }
+  for (let i = 0; i < 101; i++) {
+    await sw.request("https://zoku.example/api/pwa-icon?theme=matcha&appearance=light&size=" + i, "cors", "image");
+  }
+  const imageCache = [...sw.cacheData.entries()].find(([name]) => name.startsWith("zoku-tv-images-"))?.[1];
+  const publicCache = [...sw.cacheData.entries()].find(([name]) => name.startsWith("zoku-tv-public-"))?.[1];
+  assert.equal(imageCache?.size, 120);
+  assert.equal(publicCache?.size, 96);
+  assert.ok(!imageCache?.has("https://zoku.example/avatars/image-0.png"));
+  assert.ok(imageCache?.has("https://zoku.example/avatars/image-124.png"));
+  assert.ok(publicCache?.has("https://zoku.example/api/pwa-icon?theme=matcha&appearance=light&size=100"));
 });

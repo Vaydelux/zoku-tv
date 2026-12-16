@@ -43,3 +43,7 @@ Next build first-load JS estimates: shared 103 kB, home 428 kB, watchlist 417 kB
 ## Isolated repository test qualification
 
 Use `npm run release:test` for the isolated local-demo suite (explicit environment allowlist, no production Firebase credentials, TAP output). The first build-environment test diagnostic timed out; do not interpret it as a pass. The earlier subprocess inherited deployment environment variables, so backend contact is unverified; review Firebase auth and audit activity for the test interval if applicable. Never run local-demo fixture tests with production configuration. Do not delete real accounts or data as cleanup without verifying ownership. Live device and Firestore acceptance require a separately authorized disposable test profile.
+
+## Regression checkpoint
+
+The isolated runner on 3617cf959f4e418c482fa3195034f7fb02b309bc finished 269/270 tests (61 files), no skips/cancellations. The sole failed fixture used a plain-text response for an image and an obsolete cache name. Corrected fixture and extended negative cache-policy/cap tests without altering the worker. Both dependency audit scopes returned zero known vulnerabilities. A successful subsequent test report is required to close M3 automated qualification; actual browser/device acceptance remains separate.
