@@ -265,6 +265,7 @@ async function runBrowserChecks() {
     // Mobile acceptance: test local geometry, not merely document overflow.
     for (const width of [320, 360, 390, 430, 767]) {
       await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
       const geometry = await page.locator(".zoku-hero-actions").evaluate(row => {
         const bounds = row.getBoundingClientRect();
         const buttons = [...row.querySelectorAll("button")].map(b => b.getBoundingClientRect());
@@ -274,7 +275,13 @@ async function runBrowserChecks() {
         const sort = document.querySelector(".zoku-browse-sort").getBoundingClientRect();
         const header = document.querySelector(".site-nav").getBoundingClientRect();
         const island = document.querySelector('[data-testid="zoku-dynamic-island"]').getBoundingClientRect();
+        const hero = document.querySelector(".zoku-hero").getBoundingClientRect();
+        const art = document.querySelector(".zoku-hero-artwork").getBoundingClientRect();
+        const dock = document.querySelector(".zoku-mobile-tabbar").getBoundingClientRect();
         return {
+          heroBelowHeader: Math.abs(hero.top-header.bottom)<2 && Math.abs(art.top-hero.top)<2,
+          stickyHeader: getComputedStyle(document.querySelector(".site-nav")).position==="sticky",
+          dockWithinViewport: dock.left>=0 && dock.right<=innerWidth+1 && dock.bottom<=innerHeight+1,
           count: buttons.length,
           actionsFit: buttons.every(b => b.left >= bounds.left - 1 && b.right <= bounds.right + 1 && Math.abs(b.top - buttons[0].top) < 2 && b.height >= 44),
           fullFilterWidth: filters.width >= browse.width - 32,
@@ -283,7 +290,7 @@ async function runBrowserChecks() {
         };
       });
       assert.equal(geometry.count, 4);
-      assert.ok(geometry.actionsFit && geometry.fullFilterWidth && geometry.catalogSortSeparate && geometry.islandFits,
+      assert.ok(geometry.actionsFit && geometry.fullFilterWidth && geometry.catalogSortSeparate && geometry.islandFits && geometry.heroBelowHeader && geometry.stickyHeader && geometry.dockWithinViewport,
         "Home mobile geometry at " + width + ": " + JSON.stringify(geometry));
       await assertNoHorizontalOverflow(page, "Home compact " + width);
       evidence.push({ check: "Home mobile control geometry " + width, result: "pass", ...geometry });

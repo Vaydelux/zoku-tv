@@ -417,7 +417,7 @@ export default function HomePage() {
   }, [filterChips, setFilterOptions]);
 
   return (
-    <div className="app-page-shell pb-16 transition-colors duration-300 safe-area-bottom">
+    <div className="app-page-shell zoku-home-shell transition-colors duration-300">
       {loadingMedia && loadingMessage && <LoadingBanner message={loadingMessage} />}
       <Navbar />
 
@@ -427,7 +427,7 @@ export default function HomePage() {
         <HeroCarousel slides={heroSlides} loading={loadingTrending} />
       )}
 
-      {/* Floating iOS 27/28 Liquid Glass browse strip beneath hero */}
+      {/* One discovery control surface, after the featured billboard. */}
       <HomeBrowseShell
         catalogMode={catalogMode}
         onCatalogChange={handleCatalogToggle}
@@ -448,7 +448,7 @@ export default function HomePage() {
         }
       />
 
-      <section className="zoku-home-rails relative z-10 bg-transparent pt-2 space-y-2 pb-16">
+      <section className="zoku-home-rails relative z-10 bg-transparent pt-1 space-y-2 pb-4">
         {isOffline && (
           <div className="mx-auto w-full px-[var(--cinematic-gutter)]">
             <div className="liquid-glass rounded-[22px] border-amber-500/35 p-4 space-y-1.5">

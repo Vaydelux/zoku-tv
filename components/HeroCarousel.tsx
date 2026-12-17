@@ -150,7 +150,7 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
       }}
     >
       {/* Full-bleed artwork canvas */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background" aria-hidden="true">
+      <div className="zoku-hero-artwork pointer-events-none absolute inset-0 overflow-hidden bg-background" aria-hidden="true">
         {slides.map((slide, idx) => {
           const url = getBackdropUrl(slide.backdrop_path || slide.poster_path);
           const isCurrent = idx === activeIndex;
@@ -208,17 +208,17 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
             {/* Cinematic metadata */}
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
               {heroRating && (
-                <span className="zoku-hero-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1 font-semibold text-on-surface tabular-nums">
+                <span className="zoku-hero-meta inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold text-on-surface tabular-nums">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                   {heroRating}
                 </span>
               )}
               {heroYear && (
-                <span className="zoku-hero-secondary rounded-xl px-3 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
+                <span className="zoku-hero-meta rounded-full px-3 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
                   {heroYear}
                 </span>
               )}
-              <span className="zoku-hero-secondary rounded-xl px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-on-surface">
+              <span className="zoku-hero-meta rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-on-surface">
                 {heroMediaType === "tv" ? "Series" : "Film"}
               </span>
             </div>
@@ -235,12 +235,12 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
               </p>
             )}
 
-            <div className="zoku-hero-actions flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="zoku-hero-actions">
               <button
                 type="button"
                 data-tv-focusable="true"
                 onClick={() => router.push(`/watch/${heroMediaType}/${current.id}`)}
-                className="zoku-hero-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold"
+                className="zoku-hero-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
               >
                 <Play className="h-4 w-4 fill-current shrink-0" aria-hidden="true" />
                 <span>Play Now</span>
@@ -262,10 +262,10 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                   })
                 }
                 aria-label="Inspect"
-              className="zoku-hero-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-on-surface"
+              className="zoku-hero-secondary zoku-hero-action inline-flex items-center justify-center rounded-full"
               >
                 <SlidersHorizontal className="h-4 w-4 shrink-0 text-on-surface" aria-hidden="true" />
-                <span>Inspect</span>
+                <span className="sr-only">Inspect</span>
               </button>
 
               <button
@@ -273,10 +273,10 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                 data-tv-focusable="true"
                 onClick={() => router.push(`/title/${heroMediaType}/${current.id}`)}
                 aria-label="More Info"
-              className="zoku-hero-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-on-surface"
+              className="zoku-hero-secondary zoku-hero-action inline-flex items-center justify-center rounded-full"
               >
                 <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">More Info</span>
+                <span className="sr-only">More Info</span>
               </button>
 
               <button
@@ -286,7 +286,7 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
                 aria-pressed={isInWatchlist}
                 aria-label={isInWatchlist ? "Remove from watchlist" : "Add to watchlist"}
                 title={isInWatchlist ? "In My List" : "Add to My List"}
-                className={`zoku-hero-secondary inline-flex h-11 w-11 items-center justify-center rounded-xl ${
+                className={`zoku-hero-secondary zoku-hero-action inline-flex items-center justify-center rounded-full ${
                   isInWatchlist ? "!border-primary !bg-primary/20 text-primary" : "text-on-surface"
                 }`}
               >
@@ -304,7 +304,7 @@ export function HeroCarousel({ slides, loading = false }: HeroCarouselProps) {
       {/* Minimalist slide progress bars */}
       {slideCount > 1 && (
         <div
-          className="absolute bottom-3 left-[var(--cinematic-gutter)] z-[3] flex items-center gap-1"
+          className="zoku-hero-indicators relative z-[3] flex items-center gap-1"
           role="tablist"
           aria-label="Carousel slides"
         >

@@ -100,7 +100,7 @@ export function CinematicAnimeHero({
         }
       }}
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden bg-background" aria-hidden="true">
+      <div className="zoku-hero-artwork pointer-events-none absolute inset-0 overflow-hidden bg-background" aria-hidden="true">
         {slides.map((slide, index) => {
           const url = slide.bannerImage || getAnimePoster(slide);
           const canRenderImg = Boolean(url);
@@ -142,21 +142,21 @@ export function CinematicAnimeHero({
         >
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
             {rating && (
-              <span className="zoku-hero-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1 font-semibold text-on-surface tabular-nums">
+              <span className="zoku-hero-meta inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold text-on-surface tabular-nums">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                 {rating}
               </span>
             )}
             {year && (
-              <span className="zoku-hero-secondary rounded-xl px-3 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
+              <span className="zoku-hero-meta rounded-full px-3 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
                 {year}
               </span>
             )}
-            <span className="zoku-hero-secondary rounded-xl px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-on-surface">
+            <span className="zoku-hero-meta rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-on-surface">
               Anime
             </span>
             {hasEpisodes && (
-              <span className="zoku-hero-secondary rounded-xl px-3 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
+              <span className="zoku-hero-meta rounded-full px-3 py-1 font-mono text-[11px] text-on-surface-variant tabular-nums">
                 {current.episodes} EP
               </span>
             )}
@@ -172,7 +172,7 @@ export function CinematicAnimeHero({
             </p>
           )}
 
-          <div className="zoku-hero-actions flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="zoku-hero-actions">
             <button
               type="button"
               data-tv-focusable="true"
@@ -181,7 +181,7 @@ export function CinematicAnimeHero({
                   hasEpisodes ? `/watch/anime/${current.id}/1/1` : `/anime/${current.id}`
                 )
               }
-              className="zoku-hero-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold"
+              className="zoku-hero-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
             >
               <Play className="h-4 w-4 fill-current shrink-0" aria-hidden="true" />
               <span>{hasEpisodes ? "Play Now" : "Explore"}</span>
@@ -204,10 +204,10 @@ export function CinematicAnimeHero({
                 })
               }
               aria-label="Inspect"
-              className="zoku-hero-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-on-surface"
+              className="zoku-hero-secondary zoku-hero-action inline-flex items-center justify-center rounded-full"
             >
               <SlidersHorizontal className="h-4 w-4 shrink-0 text-on-surface" aria-hidden="true" />
-              <span>Inspect</span>
+              <span className="sr-only">Inspect</span>
             </button>
 
             <button
@@ -215,10 +215,10 @@ export function CinematicAnimeHero({
               data-tv-focusable="true"
               onClick={() => router.push(`/anime/${current.id}`)}
               aria-label="More Info"
-              className="zoku-hero-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-on-surface"
+              className="zoku-hero-secondary zoku-hero-action inline-flex items-center justify-center rounded-full"
             >
               <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">More Info</span>
+              <span className="sr-only">More Info</span>
             </button>
 
             <button
@@ -228,7 +228,7 @@ export function CinematicAnimeHero({
               aria-pressed={saved}
               aria-label={saved ? `Remove ${title} from Watchlist` : `Add ${title} to Watchlist`}
               title={saved ? "In My List" : "Add to My List"}
-              className={`zoku-hero-secondary inline-flex h-11 w-11 items-center justify-center rounded-xl ${
+              className={`zoku-hero-secondary zoku-hero-action inline-flex items-center justify-center rounded-full ${
                 saved ? "!border-primary !bg-primary/20 text-primary" : "text-on-surface"
               }`}
             >
@@ -244,7 +244,7 @@ export function CinematicAnimeHero({
 
       {slides.length > 1 && (
         <div
-          className="absolute bottom-3 left-[var(--cinematic-gutter)] z-[3] flex items-center gap-1"
+          className="zoku-hero-indicators relative z-[3] flex items-center gap-1"
           aria-label="Carousel slides"
           role="tablist"
         >

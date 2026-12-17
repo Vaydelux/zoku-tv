@@ -83,21 +83,15 @@ export function Navbar() {
     void updateProfile(currentProfile.id, { appearancePreference: next });
   };
 
-  const isHeroOverlayRoute = pathname === "/home";
+  const isHome = pathname === "/home";
 
   return (
     <>
       <header
-        className={`site-nav ${
-          isHeroOverlayRoute ? "fixed top-0 inset-x-0" : "sticky top-0 w-full"
-        } z-40 shrink-0 transition-[background-color,border-color,box-shadow] duration-300 ${
-          isScrolled || !isHeroOverlayRoute
-            ? "border-b border-[var(--glass-border)] bg-surface shadow-sm"
-            : "border-b border-[var(--glass-border)] bg-surface"
-        }`}
+        className={`site-nav sticky top-0 z-40 w-full shrink-0 ${isHome ? "zoku-home-header" : ""} ${isScrolled ? "zoku-header-scrolled" : ""}`}
       >
         <div className="mx-auto w-full px-3 sm:px-5 lg:px-[var(--cinematic-gutter)]">
-          <div className="zoku-header-grid grid h-16 sm:h-[70px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-3">
+          <div className="zoku-header-grid grid h-14 sm:h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-3">
             {/* Left: Brand + Primary navigation */}
             <div className="flex min-w-0 items-center gap-3 xl:gap-5">
               <Link
@@ -105,8 +99,8 @@ export function Navbar() {
                 aria-label="Zoku TV Home"
                 className="zoku-brand-lockup inline-flex shrink-0 items-center rounded-full py-1 pr-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <BrandMark size="md" className="hidden sm:block" />
-                <BrandMark size="md" symbolOnly className="sm:hidden" />
+                <BrandMark size="md" className="zoku-header-wordmark hidden min-[390px]:block" />
+                <BrandMark size="md" symbolOnly className="min-[390px]:hidden" />
               </Link>
 
               <nav

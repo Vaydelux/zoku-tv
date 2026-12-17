@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { ChevronRight, Trash2 } from "lucide-react";
 import { CinematicContinueWatchingCard } from "@/components/CinematicContinueWatchingCard";
 import { RailNavButton } from "@/components/RailNavButton";
 import { FloatingMenu } from "@/components/ui/FloatingMenu";
@@ -40,7 +40,7 @@ export function ContinueWatchingRail({ items }: ContinueWatchingRailProps) {
       className="rail-section zoku-continue-rail group/rail relative"
     >
       <div className="rail-section-header mx-auto flex w-full items-center justify-between gap-3">
-        <h2 className="font-display text-base font-semibold tracking-tight text-on-surface sm:text-lg">
+        <h2 className="font-display text-lg font-semibold tracking-tight text-on-surface sm:text-xl">
           Continue Watching
         </h2>
 
@@ -58,7 +58,7 @@ export function ContinueWatchingRail({ items }: ContinueWatchingRailProps) {
                 : "text-on-surface-variant hover:text-on-surface"
             }`}
           >
-            Manage
+            Manage <ChevronRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <FloatingMenu
             open={manageOpen}

@@ -32,6 +32,11 @@ export function CinematicContinueWatchingCard({ item }: { item: ContinueWatching
   const hasImage = Boolean(imageUrl);
   const progress = Math.min(100, Math.max(0, Math.round(item.progress_percent ?? 0)));
   const id = getContinueWatchingItemId(item);
+  const secondsLeft = typeof item.duration_sec === "number" && Number.isFinite(item.duration_sec) && item.duration_sec > 0
+    ? Math.max(0, item.duration_sec - (item.current_time_sec ?? item.duration_sec * progress / 100)) : null;
+  const remainingMinutes = secondsLeft !== null && Number.isFinite(secondsLeft) ? Math.ceil(secondsLeft / 60) : null;
+  const remaining = remainingMinutes === null ? `${progress}% watched` : remainingMinutes >= 60
+    ? `${Math.floor(remainingMinutes / 60)}h ${remainingMinutes % 60}m left` : `${remainingMinutes}m left`;
   const episode =
     item.season && item.episode
       ? `S${item.season} · E${item.episode}`
@@ -95,7 +100,7 @@ export function CinematicContinueWatchingCard({ item }: { item: ContinueWatching
       ref={cardRef}
       onPointerEnter={updateEdgeOrigin}
       onFocus={updateEdgeOrigin}
-      className="zoku-continue-card group relative w-[min(76vw,310px)] shrink-0 sm:w-[300px] lg:w-[320px]"
+      className="zoku-continue-card group relative shrink-0"
     >
       <div
         style={{ transformOrigin }}
@@ -124,7 +129,7 @@ export function CinematicContinueWatchingCard({ item }: { item: ContinueWatching
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(to top, rgba(11,11,15,0.86) 0%, rgba(11,11,15,0.22) 45%, transparent 75%)",
+              "linear-gradient(to top, rgba(9,12,18,.96) 0%, rgba(9,12,18,.64) 32%, rgba(9,12,18,.05) 75%)",
           }}
           aria-hidden="true"
         />
@@ -136,10 +141,8 @@ export function CinematicContinueWatchingCard({ item }: { item: ContinueWatching
           aria-label={`Resume ${item.title} (${progress}% watched)`}
           onClick={() => router.push(buildWatchUrl(item))}
         >
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
-            <span className="liquid-glass-cta inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)]">
-              <Play className="h-5 w-5 fill-current ml-0.5" aria-hidden="true" />
-            </span>
+          <span className="zoku-resume-icon pointer-events-none absolute bottom-6 left-3 inline-flex h-10 w-10 items-center justify-center rounded-full">
+            <Play className="h-4 w-4 fill-current ml-0.5" aria-hidden="true" />
           </span>
         </button>
 
@@ -149,7 +152,7 @@ export function CinematicContinueWatchingCard({ item }: { item: ContinueWatching
             data-tv-focusable="true"
             aria-label={`Remove ${item.title} from Continue watching`}
             onClick={() => void removeItem(item.media_type, id)}
-            className="zoku-continue-remove absolute right-2.5 top-2.5 z-20 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-black/75 text-white transition-colors hover:bg-black/85"
+            className="zoku-continue-remove absolute right-2 top-2 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white transition-colors hover:bg-black/75"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -161,33 +164,17 @@ export function CinematicContinueWatchingCard({ item }: { item: ContinueWatching
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/25"
+          className="pointer-events-none absolute bottom-3 left-[64px] right-4 z-20 h-[3px] overflow-hidden rounded-full bg-white/25"
         >
           <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
         </div>
-      </div>
-
-      <div className="mt-2 flex min-w-0 items-baseline justify-between gap-2 px-0.5">
-        <div className="min-w-0">
-          <h3 className="truncate text-sm font-medium text-on-surface">{item.title}</h3>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-on-surface-variant tabular-nums">
-            <span>{episode}</span>
-            {newEpBadge && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span
-                  data-testid="new-episode-radar-badge"
-                  className="font-semibold text-emerald-400"
-                >
-                  {newEpBadge}
-                </span>
-              </>
-            )}
+        <div className="pointer-events-none absolute bottom-6 left-[64px] right-4 z-10 min-w-0 text-white">
+          <h3 className="truncate text-sm font-semibold text-white">{item.title}</h3>
+          <p className="mt-0.5 truncate text-[11px] text-white/80 tabular-nums">
+            {episode} · {remaining}
+            {newEpBadge && <span data-testid="new-episode-radar-badge" className="ml-1 font-semibold text-emerald-300"> · {newEpBadge}</span>}
           </p>
         </div>
-        <span className="shrink-0 font-mono text-[11px] text-on-surface-variant tabular-nums">
-          {progress}%
-        </span>
       </div>
     </article>
   );

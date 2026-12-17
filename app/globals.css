@@ -173,6 +173,7 @@
 
 html {
   scroll-behavior: smooth;
+  overscroll-behavior-y: none;
   background-color: var(--background);
   height: auto;
   min-height: 100%;
@@ -666,7 +667,9 @@ select:disabled,
 }
 @media (max-width: 767px) {
   .hero-media-scrim, .appearance-light .hero-media-scrim {
-    background: linear-gradient(to top, #10121B 0%, rgba(16,18,27,.92) 23%, rgba(16,18,27,.28) 55%, transparent 78%);
+    background:
+      linear-gradient(to bottom, rgba(16,18,27,.20) 0%, transparent 17%),
+      linear-gradient(to top, var(--zoku-hero-ink) 0%, rgba(16,18,27,.94) 15%, rgba(16,18,27,.38) 43%, transparent 76%);
   }
 }
 

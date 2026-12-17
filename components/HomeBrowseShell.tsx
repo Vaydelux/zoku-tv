@@ -41,20 +41,20 @@ export function HomeBrowseShell({
       className={`zoku-home-browse relative z-20 pt-4 pb-3 ${hasHero ? "" : "zoku-home-browse-no-hero"}`}
       data-testid="cinematic-home-browse"
     >
-      <div className="zoku-browse-controls rounded-[var(--radius-panel)] border border-[var(--glass-border)] bg-surface p-3 sm:p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="zoku-browse-controls">
         {/* Catalog switcher and kids indicator */}
         <div className="zoku-browse-catalog flex flex-wrap items-center gap-2.5 shrink-0">
           <div
             role="group"
             aria-label="Catalog mode switcher"
-            className="inline-flex items-center rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-1"
+            className="zoku-catalog-switch inline-flex items-center rounded-full p-0.5"
           >
             <button
               type="button"
               data-tv-focusable="true"
               aria-pressed={catalogMode === "tmdb"}
               onClick={() => onCatalogChange("tmdb")}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                 catalogMode === "tmdb"
                   ? "bg-primary text-primary-contrast "
                   : "text-on-surface-variant hover:text-on-surface"
@@ -68,7 +68,7 @@ export function HomeBrowseShell({
               data-tv-focusable="true"
               aria-pressed={catalogMode === "anime"}
               onClick={() => onCatalogChange("anime")}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
                 catalogMode === "anime"
                   ? "bg-primary text-primary-contrast shadow-sm"
                   : "text-on-surface-variant hover:text-on-surface"
@@ -107,10 +107,10 @@ export function HomeBrowseShell({
                     data-testid={`deck-rail-filter-${chip.id}`}
                     aria-pressed={active}
                     onClick={() => onSelectFilter(chip.id)}
-                    className={`shrink-0 min-h-11 rounded-lg border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
+                    className={`shrink-0 min-h-11 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
                       active
-                        ? "border-transparent bg-on-surface text-background shadow-sm"
-                        : "border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] text-on-surface-variant hover:border-[var(--glass-border-strong)] hover:text-on-surface"
+                        ? "border-transparent bg-on-surface text-background"
+                        : "border-transparent bg-[var(--glass-bg-subtle)] text-on-surface-variant hover:border-[var(--glass-border)] hover:text-on-surface"
                     }`}
                   >
                     {chip.label}
