@@ -346,6 +346,35 @@ async function runBrowserChecks() {
       });
     }
 
+    // Flow: initial/reflow alignment and rapid retargeting of the persistent
+    // settings indicator. Real rendered geometry, not an FPS benchmark.
+    const settingsNav = page.locator(".zoku-settings-nav");
+    const indicatorAligned = () => page.waitForFunction(() => {
+      const track = document.querySelector(".zoku-settings-nav");
+      const item = track?.querySelector('[data-flow-item][aria-current="page"]');
+      const indicator = track?.querySelector(".zoku-flow-indicator");
+      if (!item || !indicator || track.dataset.flowReady !== "true") return false;
+      const a = item.getBoundingClientRect(), b = indicator.getBoundingClientRect();
+      return getComputedStyle(indicator).visibility === "visible" &&
+        ["x","y","width","height"].every(k => Math.abs(a[k]-b[k]) <= 2);
+    });
+    await indicatorAligned();
+    await page.setViewportSize({ width: 320, height: 844 });
+    await indicatorAligned();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await settingsNav.evaluate(nav => {
+      const candidates = [...nav.querySelectorAll('button[data-flow-item]:not(:disabled):not([aria-current="page"])')];
+      if (candidates.length < 3) throw new Error("Not enough selectable settings sections");
+      candidates[0].click();
+      candidates[1].click();
+      candidates[2].click();
+    });
+    await indicatorAligned();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await indicatorAligned();
+    await page.setViewportSize({ width: 390, height: 844 });
+    evidence.push({ check: "Flow settings indicator alignment, rapid selection and reduced motion", result: "pass" });
+
     // Home genre preferences must be saved and survive a full page reload.
     // The local demo uses the same session-store update path as Firebase mode.
     await page.goto(new URL("/settings?section=genre-rails", base).href, { waitUntil: "domcontentloaded" });

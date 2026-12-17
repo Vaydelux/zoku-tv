@@ -25,3 +25,14 @@ test("motion modes and persistent selection are source contracts",()=>{
  assert.doesNotMatch(component,/requestAnimationFrame|setInterval/);
  for(const path of ["components/MobileTabBar.tsx","components/HomeBrowseShell.tsx","app/search/page.tsx","app/watchlist/page.tsx","app/settings/page.tsx","components/settings/ThemeStudioSection.tsx","components/Navbar.tsx"]) assert.match(readFileSync(path,"utf8"),/<SlidingIndicator selected=/,path);
 });
+
+test("flow distinguishes selection motion from geometry recovery and preserves focus",()=>{
+ const css=readFileSync("app/motion.css","utf8");
+ const component=readFileSync("components/ui/motion/SlidingIndicator.tsx","utf8");
+ assert.match(component,/selectionChanged && selectionEffect/);
+ assert.match(component,/previous.current = null/);
+ assert.match(component,/root.tvWebview === "true"/);
+ assert.match(css,/\[data-flow-animate="true"\] > \.zoku-flow-indicator/);
+ assert.match(css,/outline-color: currentColor/);
+ assert.match(css,/not\(:disabled\)/);
+});

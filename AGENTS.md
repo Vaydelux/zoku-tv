@@ -166,3 +166,7 @@ Functional integrated app, installable PWA, production build ready, critical use
 
 ### Zoku Flow coordinated motion implementation — 2026-12-17
 - Shared measured indicator and motion policy applied to dock, desktop navigation, home catalog and category chips, search media and genre filters, library tabs, settings navigation, appearance/performance and theme collections. Persistent dock outside route transitions; native semantics and handlers unchanged. Standard 450ms, 60fps/TV 200ms, reduced motion immediate; shorter page/menu/art transitions and lightweight press/hover effects. No new dependencies, no GitHub Actions, no animated blur or background loops. Existing compact dock, theme colors, safe areas and playback preserved. Three geometry/source-contract tests; actual rapid-switch/browser/device FPS acceptance pending. See docs/roadmap/zoku-flow-motion.md.
+
+
+### Zoku Flow M5 refinement candidate — 2026-12-17
+- Parent f5006eeaafa0b8b3fb99986ba6b16db089c18288. Selection-only indicator motion, immediate initial/reflow/hidden recovery alignment, stale horizontal-scroll retargeting, TV fast-material parity, inactive hover and contrasting selected focus. Native navigation, playback, TV D-pad handlers, themes and compact dock geometry unchanged. Added source contracts and local-only browser geometry/rapid-selection coverage; not yet executed. No new dependencies or GitHub Actions ([skip ci]). Vercel qualification, actual browser/device checks and measured FPS remain open. M6 freeze pending; do not claim completed acceptance.

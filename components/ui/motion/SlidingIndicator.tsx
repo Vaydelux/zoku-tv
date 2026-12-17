@@ -8,14 +8,14 @@ import { resolveIndicatorRect, revealIndicatorX } from "@/lib/motion-geometry";
  */
 export function SlidingIndicator({ selected, reveal = false }: { selected: string | null; reveal?: boolean }) {
   const indicatorRef = useRef<HTMLSpanElement>(null);
+  const previous = useRef<{ selected: string | null; signature: string } | null>(null);
   useLayoutEffect(() => {
     const indicator = indicatorRef.current;
     const track = indicator?.parentElement;
     if (!indicator || !track) return;
     const items = () => Array.from(track.querySelectorAll<HTMLElement>("[data-flow-item]"))
       .filter(item => item.closest(".zoku-flow-track") === track);
-    let previous = "";
-    const measure = (shouldReveal = false) => {
+    const measure = (selectionEffect = false) => {
       const item = items().find(el => el.dataset.flowItem === selected);
       const bounds = track.getBoundingClientRect();
       const rect = item ? resolveIndicatorRect({
@@ -24,25 +24,39 @@ export function SlidingIndicator({ selected, reveal = false }: { selected: strin
       }, item.getBoundingClientRect()) : null;
       if (!rect || bounds.width <= 0 || bounds.height <= 0) {
         delete track.dataset.flowReady;
+        delete track.dataset.flowAnimate;
         indicator.style.visibility = "hidden";
-        previous = "";
+        indicator.style.width = "0px";
+        indicator.style.height = "0px";
+        indicator.style.transform = "none";
+        previous.current = null;
         return;
       }
       const signature = [rect.x,rect.y,rect.width,rect.height].join(":");
-      if (signature !== previous) {
+      const last = previous.current;
+      const selectionChanged = last !== null && last.selected !== selected;
+      const geometryChanged = last?.signature !== signature;
+      if (geometryChanged) {
+        // Animate only actual selection changes; first placement, responsive
+        // reflow and hidden-to-visible recovery must align before paint.
+        if (selectionChanged && selectionEffect) track.dataset.flowAnimate = "true";
+        else delete track.dataset.flowAnimate;
         indicator.style.width = rect.width + "px";
         indicator.style.height = rect.height + "px";
         indicator.style.transform = `translate(${rect.x}px, ${rect.y}px)`;
-        previous = signature;
       }
+      previous.current = { selected, signature };
       indicator.style.visibility = "visible";
       track.dataset.flowReady = "true";
-      if (shouldReveal && reveal) {
+      if (reveal && (selectionEffect || geometryChanged)) {
         const next = revealIndicatorX(track.scrollLeft, track.clientWidth, track.scrollWidth, rect.x, rect.width);
-        if (next !== track.scrollLeft) {
-          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          const perf = document.documentElement.dataset.perfMode === "60fps";
-          track.scrollTo({left: next, behavior: reduced || perf ? "instant" : "smooth"});
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const root = document.documentElement.dataset;
+        const fast = root.perfMode === "60fps" || root.tvWebview === "true";
+        // A new selection also cancels a stale smooth scroll when its target
+        // happens to equal the current scroll offset.
+        if (next !== track.scrollLeft || selectionChanged) {
+          track.scrollTo({left: next, behavior: selectionChanged && selectionEffect && !reduced && !fast ? "smooth" : "instant"});
         }
       }
     };
