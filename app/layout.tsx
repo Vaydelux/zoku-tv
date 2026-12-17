@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./cinematic.css";
+import "./motion.css";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { DEFAULT_PATTERN_ID } from "@/lib/background-patterns";
 import { ClientInitializer } from "@/components/ClientInitializer";

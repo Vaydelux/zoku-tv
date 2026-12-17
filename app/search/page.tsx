@@ -1,5 +1,7 @@
 "use client";
 
+import { SlidingIndicator } from "@/components/ui/motion/SlidingIndicator";
+
 import { useEffect, useState, useMemo, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -562,7 +564,8 @@ function SearchPageContent() {
               </div>
             </div>
 
-            <div role="group" aria-label="Filter search results" className="zoku-media-tabs flex flex-wrap items-center gap-2 pb-2">
+            <div role="group" aria-label="Filter search results" className="zoku-media-tabs zoku-flow-track flex flex-wrap items-center gap-2 pb-2">
+              <SlidingIndicator selected={activeFilter} />
               {([
                 { id: "all", name: "All" },
                 { id: "movie", name: "Movies" },
@@ -570,6 +573,7 @@ function SearchPageContent() {
                 { id: "anime", name: "Anime" },
               ] as const).map((tab) => (
                 <button key={tab.id} type="button"
+                  data-flow-item={tab.id}
                   aria-pressed={activeFilter === tab.id}
                   data-tv-focusable="true"
                   onClick={() => { setActiveFilter(tab.id); setSelectedGenre("All genres"); }}
@@ -584,12 +588,14 @@ function SearchPageContent() {
               <div
                 role="group"
                 aria-label="Filter search results by genre"
-                className="zoku-search-genres custom-scrollbar flex items-center gap-2 overflow-x-auto pb-2"
+                className="zoku-search-genres zoku-flow-track custom-scrollbar flex items-center gap-2 overflow-x-auto pb-2"
               >
+                <SlidingIndicator selected={selectedGenre} reveal />
                 {(["All genres", ...availableGenres.map((entry) => entry.label)] as SearchGenreLabel[]).map((label) => (
                   <button
                     key={label}
                     type="button"
+                    data-flow-item={label}
                     aria-pressed={selectedGenre === label}
                     onClick={() => setSelectedGenre(label)}
                     className={`min-h-10 shrink-0 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${selectedGenre === label ? "border-primary bg-primary text-primary-contrast" : "border-border-custom bg-surface/70 text-on-surface-variant hover:border-primary/50 hover:text-on-surface"}`}

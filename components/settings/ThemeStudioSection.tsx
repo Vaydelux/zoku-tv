@@ -1,5 +1,7 @@
 "use client";
 
+import { SlidingIndicator } from "@/components/ui/motion/SlidingIndicator";
+
 import { Activity, Check, Monitor, Moon, Sun, Zap } from "lucide-react";
 import {
   getThemeOption,
@@ -130,7 +132,8 @@ export function ThemeStudioSection({
         <p className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant">
           Appearance
         </p>
-        <div className="grid grid-cols-2 gap-3 max-w-md">
+        <div className="zoku-flow-track zoku-flow-soft grid grid-cols-2 gap-3 max-w-md">
+          <SlidingIndicator selected={localAppearance} />
           {(
             [
               { id: "dark", label: "Dark", sub: "Cinematic depth", icon: Moon },
@@ -143,6 +146,8 @@ export function ThemeStudioSection({
               <button
                 key={mode.id}
                 type="button"
+                data-flow-item={mode.id}
+                aria-pressed={selected}
                 onClick={() => onSelectAppearance(mode.id)}
                 disabled={saving}
                 className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
@@ -184,7 +189,8 @@ export function ThemeStudioSection({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="zoku-flow-track zoku-flow-soft grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <SlidingIndicator selected={perfPreference} />
           {(
             [
               { id: "auto", label: "Auto (TV / 32-Bit)", desc: "Auto-enables on Android TV & Fire TV" },
@@ -198,6 +204,8 @@ export function ThemeStudioSection({
                 key={opt.id}
                 type="button"
                 data-testid={`settings-perf-mode-${opt.id}`}
+                data-flow-item={opt.id}
+                aria-pressed={selected}
                 onClick={() => onSelectPerfMode(opt.id, opt.label)}
                 className={`flex flex-col items-start rounded-2xl border p-3 text-left transition-all ${
                   selected
@@ -297,8 +305,9 @@ export function ThemeStudioSection({
           <div
             role="tablist"
             aria-label="Filter themes by collection"
-            className="flex flex-wrap gap-1.5"
+            className="zoku-flow-track flex flex-wrap gap-1.5"
           >
+            <SlidingIndicator selected={themeCategoryFilter} />
             {(["All", ...THEME_CATEGORIES] as const).map((cat) => {
               const active = themeCategoryFilter === cat;
               return (
@@ -306,6 +315,7 @@ export function ThemeStudioSection({
                   key={cat}
                   type="button"
                   role="tab"
+                  data-flow-item={cat}
                   aria-selected={active}
                   data-testid={`settings-theme-cat-${cat.toLowerCase()}`}
                   onClick={() => onSelectCategory(cat)}

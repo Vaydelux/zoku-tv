@@ -1,5 +1,7 @@
 "use client";
 
+import { SlidingIndicator } from "@/components/ui/motion/SlidingIndicator";
+
 import { Suspense, useEffect, useState, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -292,15 +294,17 @@ function WatchlistPageContent() {
             <div
               role="tablist"
               aria-label="Library view tabs"
-              className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto max-w-full items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-1"
+              className="zoku-flow-track grid grid-cols-3 sm:inline-flex w-full sm:w-auto max-w-full items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-1"
             >
+              <SlidingIndicator selected={activeTab} />
               <button
                 type="button"
                 role="tab"
+                data-flow-item="watchlist"
                 aria-selected={activeTab === "watchlist"}
                 data-testid="tab-watchlist"
                 onClick={() => selectTab("watchlist")}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-2 rounded-full px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-2 rounded-full px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === "watchlist"
                     ? "bg-primary text-primary-contrast shadow-sm"
                     : "text-on-surface-variant hover:text-on-surface"
@@ -318,10 +322,11 @@ function WatchlistPageContent() {
               <button
                 type="button"
                 role="tab"
+                data-flow-item="collections"
                 aria-selected={activeTab === "collections"}
                 data-testid="tab-collections"
                 onClick={() => selectTab("collections")}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-2 rounded-full px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-2 rounded-full px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === "collections"
                     ? "bg-primary text-primary-contrast shadow-sm"
                     : "text-on-surface-variant hover:text-on-surface"
@@ -337,10 +342,11 @@ function WatchlistPageContent() {
               <button
                 type="button"
                 role="tab"
+                data-flow-item="history"
                 aria-selected={activeTab === "history"}
                 data-testid="tab-watch-history"
                 onClick={() => selectTab("history")}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-2 rounded-full px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-2 rounded-full px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === "history"
                     ? "bg-primary text-primary-contrast shadow-sm"
                     : "text-on-surface-variant hover:text-on-surface"

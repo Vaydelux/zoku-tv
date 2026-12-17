@@ -1,5 +1,7 @@
 "use client";
 
+import { SlidingIndicator } from "@/components/ui/motion/SlidingIndicator";
+
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -105,14 +107,16 @@ export function Navbar() {
 
               <nav
                 aria-label="Primary navigation"
-                className="zoku-primary-nav hidden lg:inline-flex items-center gap-1"
+                className="zoku-primary-nav zoku-flow-track zoku-flow-soft hidden lg:inline-flex items-center gap-1"
               >
+                <SlidingIndicator selected={activeNav} />
                 {desktopNavLinks.map((link) => {
                   const isActive = activeNav === link.href;
                   return (
                     <Link
                       key={link.href}
                       href={link.href}
+                      data-flow-item={link.href}
                       aria-current={isActive ? "page" : undefined}
                       className={`zoku-nav-link inline-flex min-h-11 items-center rounded-lg px-2.5 xl:px-3.5 text-xs font-semibold transition-colors ${
                         isActive

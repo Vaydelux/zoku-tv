@@ -1,5 +1,7 @@
 "use client";
 
+import { SlidingIndicator } from "@/components/ui/motion/SlidingIndicator";
+
 import type { ReactNode } from "react";
 import { Film, Shield, Sparkles } from "lucide-react";
 
@@ -47,14 +49,16 @@ export function HomeBrowseShell({
           <div
             role="group"
             aria-label="Catalog mode switcher"
-            className="zoku-catalog-switch inline-flex items-center rounded-full p-0.5"
+            className="zoku-catalog-switch zoku-flow-track inline-flex items-center rounded-full p-0.5"
           >
+            <SlidingIndicator selected={catalogMode} />
             <button
               type="button"
               data-tv-focusable="true"
+              data-flow-item="tmdb"
               aria-pressed={catalogMode === "tmdb"}
               onClick={() => onCatalogChange("tmdb")}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 catalogMode === "tmdb"
                   ? "bg-primary text-primary-contrast "
                   : "text-on-surface-variant hover:text-on-surface"
@@ -66,9 +70,10 @@ export function HomeBrowseShell({
             <button
               type="button"
               data-tv-focusable="true"
+              data-flow-item="anime"
               aria-pressed={catalogMode === "anime"}
               onClick={() => onCatalogChange("anime")}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 catalogMode === "anime"
                   ? "bg-primary text-primary-contrast shadow-sm"
                   : "text-on-surface-variant hover:text-on-surface"
@@ -95,8 +100,9 @@ export function HomeBrowseShell({
           {filterChips.length > 0 && onSelectFilter && (
             <div
               data-testid="command-deck-rail-filters"
-              className="zoku-browse-track no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto md:flex-initial"
+              className="zoku-browse-track zoku-flow-track zoku-flow-neutral no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto md:flex-initial"
             >
+              <SlidingIndicator selected={selectedFilter} reveal />
               {filterChips.map((chip) => {
                 const active = selectedFilter === chip.id;
                 return (
@@ -105,9 +111,10 @@ export function HomeBrowseShell({
                     type="button"
                     data-tv-focusable="true"
                     data-testid={`deck-rail-filter-${chip.id}`}
+                    data-flow-item={chip.id}
                     aria-pressed={active}
                     onClick={() => onSelectFilter(chip.id)}
-                    className={`shrink-0 min-h-11 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
+                    className={`shrink-0 min-h-11 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                       active
                         ? "border-transparent bg-on-surface text-background"
                         : "border-transparent bg-[var(--glass-bg-subtle)] text-on-surface-variant hover:border-[var(--glass-border)] hover:text-on-surface"

@@ -1,0 +1,5 @@
+# Zoku Flow — motion and release scope
+
+M1 shared indicator and geometry, M2 dock/catalog/filter/library/settings/search/appearance/performance/palette/desktop navigation, M3 shared page/hero/menu/press motion durations and restrained card transitions, M4 preserve theme materials and compact geometry. CSS uses one persistent decorative indicator; position via translate, variable size via width/height of the isolated absolute layer. No animation loop or new dependency. Standard 450ms, 60fps/TV 200ms, reduced motion immediate. Actual frame rate not promised. Native controls remain authoritative; intermediate routes not activated. Optional ambient motion deferred to avoid repeating the earlier visual discomfort.
+
+M5 verify rapid retarget, back/forward, no selection on detail routes, width/count change, long labels, scrollable filters, 320px through desktop, both appearances, perf toggle and reduced motion, remote focus. Actual browser/device testing remains open. M6 freeze after qualification; no new visual features until user feedback.

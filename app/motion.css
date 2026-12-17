@@ -1,0 +1,82 @@
+/* Zoku Flow: one motion policy, same geometry and semantics in every mode. */
+:root {
+  --zoku-motion-ease: cubic-bezier(.22,1,.36,1);
+  --zoku-motion-slide: 450ms;
+  --zoku-motion-fast: 160ms;
+  --zoku-motion-page: 220ms;
+  --zoku-motion-art: 450ms;
+  --zoku-motion-menu: 180ms;
+}
+html[data-perf-mode="60fps"], html[data-tv-webview="true"] {
+  --zoku-motion-slide: 200ms;
+  --zoku-motion-fast: 100ms;
+  --zoku-motion-page: 120ms;
+  --zoku-motion-art: 200ms;
+  --zoku-motion-menu: 120ms;
+}
+.zoku-flow-track { position: relative; isolation: isolate; }
+@media (min-width:1024px) {
+  .zoku-settings-nav.zoku-flow-track { position: sticky; }
+}
+.zoku-flow-indicator {
+  position: absolute; inset: 0 auto auto 0; z-index: 0;
+  pointer-events: none; visibility: hidden;
+  border-radius: 999px; background: var(--button-gradient);
+  transition: transform var(--zoku-motion-slide) var(--zoku-motion-ease),
+    width var(--zoku-motion-slide) var(--zoku-motion-ease),
+    height var(--zoku-motion-slide) var(--zoku-motion-ease);
+}
+.zoku-flow-track [data-flow-item] { position: relative; z-index: 1; }
+.zoku-flow-track[data-flow-ready="true"] [data-flow-item] {
+  background: transparent; box-shadow: none;
+  transition: color var(--zoku-motion-fast) ease, border-color var(--zoku-motion-fast) ease;
+}
+.zoku-flow-track[data-flow-ready="true"] [data-flow-item][aria-current="page"],
+.zoku-flow-track[data-flow-ready="true"] [data-flow-item][aria-pressed="true"],
+.zoku-flow-track[data-flow-ready="true"] [data-flow-item][aria-selected="true"] {
+  color: var(--primary-contrast); border-color: transparent;
+}
+.zoku-flow-neutral .zoku-flow-indicator { background: var(--on-surface); }
+.zoku-flow-neutral[data-flow-ready="true"] [data-flow-item][aria-pressed="true"] { color: var(--background); }
+.zoku-flow-soft .zoku-flow-indicator {
+  background: color-mix(in srgb,var(--primary) 13%,transparent);
+  border: 1px solid color-mix(in srgb,var(--primary) 45%,transparent);
+  border-radius: 16px;
+}
+.zoku-flow-soft[data-flow-ready="true"] [data-flow-item][aria-current="page"],
+.zoku-flow-soft[data-flow-ready="true"] [data-flow-item][aria-pressed="true"] { color: var(--on-surface); }
+.zoku-settings-nav .zoku-flow-indicator { border-radius: 14px; }
+.zoku-primary-nav[data-flow-ready="true"] .zoku-nav-active::after { display:none; }
+.zoku-flow-track [data-flow-item]:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.page-route-transition { animation-duration: var(--zoku-motion-page); animation-timing-function: var(--zoku-motion-ease); }
+.zoku-flow-crossfade { transition-duration: var(--zoku-motion-art); }
+.zoku-floating-menu { animation-duration: var(--zoku-motion-menu); }
+.zoku-hero-primary, .zoku-hero-action, .zoku-continue-remove {
+  transition: transform var(--zoku-motion-fast) var(--zoku-motion-ease), background-color var(--zoku-motion-fast) ease;
+}
+.zoku-hero-primary:active, .zoku-hero-action:active, .zoku-continue-remove:active { transform: scale(.97); }
+@media (hover:hover) and (pointer:fine) {
+  .cinematic-poster-card .cinematic-poster-art,
+  .zoku-continue-card .zoku-continue-art { transition-duration: var(--zoku-motion-page); }
+  html[data-perf-mode="60fps"] .cinematic-poster-card:hover .cinematic-poster-art,
+  html[data-perf-mode="60fps"] .cinematic-poster-card:focus-within .cinematic-poster-art,
+  html[data-perf-mode="60fps"] .zoku-continue-card:hover .zoku-continue-art,
+  html[data-perf-mode="60fps"] .zoku-continue-card:focus-within .zoku-continue-art {
+    transform: scale(1.02); box-shadow: var(--shadow-card);
+  }
+}
+html[data-perf-mode="60fps"] .zoku-flow-indicator,
+html[data-tv-webview="true"] .zoku-flow-indicator { box-shadow:none; }
+html[data-perf-mode="60fps"] .zoku-flow-indicator { background-image:none; background-color:var(--primary); }
+html[data-perf-mode="60fps"] .zoku-flow-neutral .zoku-flow-indicator { background:var(--on-surface); }
+html[data-perf-mode="60fps"] .zoku-flow-soft .zoku-flow-indicator { background:color-mix(in srgb,var(--primary) 13%,transparent); }
+@media (prefers-reduced-motion:reduce) {
+  .zoku-flow-indicator { transition:none!important; }
+  .zoku-hero-primary:active, .zoku-hero-action:active, .zoku-continue-remove:active { transform:none; }
+}
+@media (forced-colors:active) {
+  .zoku-flow-indicator { forced-color-adjust:none; background:Highlight!important; border:1px solid HighlightText; }
+  .zoku-flow-track[data-flow-ready="true"] [data-flow-item][aria-current="page"],
+  .zoku-flow-track[data-flow-ready="true"] [data-flow-item][aria-pressed="true"],
+  .zoku-flow-track[data-flow-ready="true"] [data-flow-item][aria-selected="true"] { color:HighlightText; forced-color-adjust:none; }
+}

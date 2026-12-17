@@ -1,5 +1,7 @@
 "use client";
 
+import { SlidingIndicator } from "@/components/ui/motion/SlidingIndicator";
+
 import Link from "next/link";
 import type { RefObject } from "react";
 import { Bookmark, Compass, Home, Search, Settings, type LucideIcon } from "lucide-react";
@@ -34,7 +36,8 @@ export function MobileTabBar({ pathname, barRef }: { pathname: string | null; ba
         aria-label="Mobile primary navigation"
         className="zoku-mobile-tabbar mx-auto w-full max-w-xl"
       >
-        <div className="zoku-mobile-nav-grid grid grid-cols-5">
+        <div className="zoku-mobile-nav-grid zoku-flow-track grid grid-cols-5">
+          <SlidingIndicator selected={activeHref} />
           {ZOKU_NAV_ITEMS.map((item) => {
             const Icon = ICONS[item.href];
             const active = activeHref === item.href;
@@ -42,6 +45,7 @@ export function MobileTabBar({ pathname, barRef }: { pathname: string | null; ba
               <Link
                 key={item.href}
                 href={item.href}
+                data-flow-item={item.href}
                 aria-current={active ? "page" : undefined}
                 data-tv-focusable="true"
                 className={`zoku-mobile-tab flex min-w-0 flex-col items-center justify-center font-semibold transition-colors ${

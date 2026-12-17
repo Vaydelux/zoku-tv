@@ -1,5 +1,7 @@
 "use client";
 
+import { SlidingIndicator } from "@/components/ui/motion/SlidingIndicator";
+
 import { useEffect, useRef, useState, Suspense } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -619,7 +621,8 @@ function SettingsPageContent() {
 
         {/* Kakei-Style Frosted Split Sidebar + Content Layout */}
         <div className="zoku-settings-layout min-w-0">
-          <nav aria-label="Settings sections" className="zoku-settings-nav liquid-glass">
+          <nav aria-label="Settings sections" className="zoku-settings-nav zoku-flow-track liquid-glass">
+            <SlidingIndicator selected={activeTab} />
             {navGroups.map((group) => (
               <div key={group.heading} className="contents lg:block lg:mb-3 last:lg:mb-0">
                 <p className="hidden lg:block px-3 pb-1.5 pt-1 text-[10px] font-mono uppercase tracking-widest text-on-surface-variant/80">
@@ -634,9 +637,11 @@ function SettingsPageContent() {
                         key={item.id}
                         type="button"
                         data-testid={item.testId}
+                        data-flow-item={item.id}
+                        aria-current={active ? "page" : undefined}
                         disabled={item.disabled}
                         onClick={() => switchTab(item.id)}
-                        className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-left transition-all ${
+                        className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-left transition-colors ${
                           active
                             ? "bg-primary text-primary-contrast shadow-md"
                             : "text-on-surface-variant hover:text-on-surface hover:bg-on-surface/[0.06]"

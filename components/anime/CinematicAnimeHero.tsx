@@ -107,7 +107,7 @@ export function CinematicAnimeHero({
           return (
             <div
               key={slide.id}
-              className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+              className={`absolute inset-0 zoku-flow-crossfade transition-opacity ease-out ${
                 index === active ? "opacity-100" : "opacity-0"
               }`}
             >
