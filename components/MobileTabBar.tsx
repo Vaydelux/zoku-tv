@@ -34,7 +34,7 @@ export function MobileTabBar({ pathname, barRef }: { pathname: string | null; ba
         aria-label="Mobile primary navigation"
         className="zoku-mobile-tabbar mx-auto w-full max-w-xl"
       >
-        <div className="zoku-mobile-nav-grid mx-auto grid max-w-xl grid-cols-5 gap-1">
+        <div className="zoku-mobile-nav-grid grid grid-cols-5">
           {ZOKU_NAV_ITEMS.map((item) => {
             const Icon = ICONS[item.href];
             const active = activeHref === item.href;
@@ -44,13 +44,13 @@ export function MobileTabBar({ pathname, barRef }: { pathname: string | null; ba
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 data-tv-focusable="true"
-                className={`zoku-mobile-tab flex min-h-[var(--zoku-mobile-nav-height)] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-semibold transition-colors ${
+                className={`zoku-mobile-tab flex min-w-0 flex-col items-center justify-center font-semibold transition-colors ${
                   active
                     ? "zoku-mobile-tab-active"
                     : "text-on-surface-variant hover:text-on-surface hover:bg-on-surface/[0.06]"
                 }`}
               >
-                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <Icon className="zoku-mobile-tab-icon shrink-0" aria-hidden="true" />
                 <span className="max-w-full truncate">{item.label}</span>
               </Link>
             );

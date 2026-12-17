@@ -23,7 +23,17 @@ test("mobile dock remains separate from route animations, with measured clearanc
  assert.match(shell,/--zoku-measured-nav-height/);
  assert.match(source("components/MobileTabBar.tsx"),/zoku-mobile-nav fixed inset-x-0 bottom-0/);
  const css=source("app/cinematic.css");
- assert.match(css,/\.zoku-mobile-nav\s*\{[^}]*env\(safe-area-inset-bottom/);
- assert.match(css,/\.zoku-mobile-tabbar\s*\{[^}]*border-radius: 26px/);
+ assert.match(css,/--zoku-mobile-nav-bottom: max\(6px, env\(safe-area-inset-bottom, 0px\)\)/);
+ assert.match(css,/\.zoku-mobile-nav\s*\{[^}]*var\(--zoku-mobile-nav-bottom\)/);
+ assert.match(css,/\.zoku-mobile-tabbar\s*\{[^}]*border-radius: 999px/);
  assert.match(css,/grid-template-columns: minmax\(0,1fr\) repeat\(3,44px\)/);
+});
+
+test("compact dock reserves one safe area and retains 44px touch height",()=>{
+ const css=source("app/cinematic.css");
+ assert.match(css,/--zoku-mobile-nav-height: 48px/);
+ assert.match(css,/--zoku-mobile-nav-height: 44px/);
+ assert.match(css,/\.zoku-mobile-tab-active\s*\{[^}]*color: var\(--primary-contrast\)[^}]*background: var\(--button-gradient\)/);
+ assert.match(css,/padding-bottom: calc\(var\(--zoku-measured-nav-height, var\(--zoku-mobile-nav-clearance\)\) \+ 6px\)/);
+ assert.doesNotMatch(css,/env\(safe-area-inset-bottom,0px\) \+ 6px/);
 });

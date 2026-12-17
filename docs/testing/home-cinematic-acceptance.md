@@ -12,3 +12,5 @@ Approved direction: compact sticky header in normal flow, hero starts below head
 ## Automated evidence
 
 Source contracts in lib/home-layout-contract.test.ts; real browser geometry in scripts/rc-browser-smoke.mjs, only local demo with mock catalogs. Use existing release-test runner. Do not equate build/unit tests with visual acceptance. No GitHub Actions or new paid dependencies.
+
+Compact dock acceptance: all five targets at least 44px in each dimension at 320px+; normal dock height ≤60px excluding bottom inset, short landscape uses horizontal icon/label. Wrapper includes the safe area once; final content clearance equals measured wrapper +6px. Check no excessive tail gap, inactive controls readable and active theme contrast. Browser assertions are not a substitute for native safe-area verification.

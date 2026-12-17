@@ -9,8 +9,10 @@
   --cinematic-page-max: 1360px;
   --cinematic-radius: var(--radius-card);
   --cinematic-header-height: 72px;
-  --zoku-mobile-nav-height: 56px;
-  --zoku-mobile-nav-clearance: calc(var(--zoku-mobile-nav-height) + 20px + env(safe-area-inset-bottom, 0px));
+  --zoku-mobile-nav-height: 48px;
+  --zoku-mobile-nav-edge: 2px;
+  --zoku-mobile-nav-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  --zoku-mobile-nav-clearance: calc(var(--zoku-mobile-nav-height) + 2 * var(--zoku-mobile-nav-edge) + 2px + var(--zoku-mobile-nav-bottom));
 }
 
 /* Zoku top navigation */
@@ -409,30 +411,42 @@
 
 /* Floating mobile dock. Wrapper includes every inset for ResizeObserver. */
 .zoku-mobile-nav {
-  padding: 0 max(10px, env(safe-area-inset-right,0px)) max(10px, calc(env(safe-area-inset-bottom,0px) + 6px)) max(10px, env(safe-area-inset-left,0px));
+  padding: 0 max(clamp(8px, 2.5vw, 14px), env(safe-area-inset-right,0px)) var(--zoku-mobile-nav-bottom) max(clamp(8px, 2.5vw, 14px), env(safe-area-inset-left,0px));
   pointer-events: none;
 }
 .zoku-mobile-tabbar {
   pointer-events: auto;
-  padding: 3px;
+  padding: var(--zoku-mobile-nav-edge);
   border: 1px solid var(--glass-border);
-  border-radius: 26px;
-  background: color-mix(in srgb, var(--surface) 93%, var(--background));
-  box-shadow: 0 12px 32px rgba(0,0,0,.23);
-}
-.zoku-mobile-tab { position: relative; min-width: 0; }
-.zoku-mobile-tab-active {
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-}
-.zoku-mobile-tab-active svg { color: var(--primary); }
-.zoku-mobile-tab-active::before {
-  content: "";
-  position: absolute;
-  inset: 1px 25% auto;
-  height: 2px;
   border-radius: 999px;
-  background: var(--primary);
+  background: color-mix(in srgb, var(--surface) 94%, var(--background));
+  box-shadow: 0 6px 20px rgba(0,0,0,.18);
+}
+.zoku-mobile-nav-grid { gap: 2px; }
+.zoku-mobile-tab {
+  position: relative;
+  min-width: 0;
+  min-height: var(--zoku-mobile-nav-height);
+  gap: 2px;
+  padding: 3px 1px;
+  border-radius: 999px;
+  font-size: clamp(10px, 2.8vw, 11px);
+  line-height: 1.15;
+}
+.zoku-mobile-tab-icon { width: 19px; height: 19px; }
+.zoku-mobile-tab-active {
+  color: var(--primary-contrast);
+  background: var(--button-gradient);
+}
+.zoku-mobile-tab-active svg { color: inherit; }
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --zoku-mobile-nav-height: 44px; }
+  .zoku-mobile-tab { flex-direction: row; gap: 4px; padding-inline: 4px; }
+  .zoku-mobile-tab-icon { width: 17px; height: 17px; }
+}
+@media (max-width: 359px) {
+  .zoku-mobile-nav-grid { gap: 1px; }
+  .zoku-mobile-tab { font-size: 10px; }
 }
 .zoku-nav-active::after {
   content: "";
@@ -445,7 +459,7 @@
 
 @media (max-width: 1023px) {
   .zoku-has-mobile-nav {
-    padding-bottom: calc(var(--zoku-measured-nav-height, var(--zoku-mobile-nav-clearance)) + 12px);
+    padding-bottom: calc(var(--zoku-measured-nav-height, var(--zoku-mobile-nav-clearance)) + 6px);
   }
   .zoku-site-chrome .page-route-transition > .app-page-shell {
     min-height: 0;
@@ -456,8 +470,10 @@
   .zoku-site-chrome .page-route-transition > .zoku-cinematic-settings,
   .zoku-site-chrome .page-route-transition > .zoku-cinematic-discover,
   .zoku-site-chrome .page-route-transition > .zoku-cinematic-genres {
-    padding-bottom: 16px;
+    padding-bottom: 8px;
   }
+  .zoku-has-mobile-nav .zoku-reference-footer { padding-top: 12px; padding-bottom: 0; }
+  .zoku-has-mobile-nav .zoku-footer-content { padding-block: 10px; }
 }
 
 @media (min-width: 1024px) {
@@ -597,7 +613,7 @@
   .zoku-live-trigger > .truncate { font-size: 11px; }
 }
 @media (max-width: 1023px) {
-  html { scroll-padding-top: calc(64px + env(safe-area-inset-top,0px)); scroll-padding-bottom: calc(var(--zoku-mobile-nav-clearance) + 12px); }
+  html { scroll-padding-top: calc(64px + env(safe-area-inset-top,0px)); scroll-padding-bottom: calc(var(--zoku-mobile-nav-clearance) + 6px); }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .zoku-mobile-tab-active { outline: 2px solid currentColor; outline-offset: -2px; }

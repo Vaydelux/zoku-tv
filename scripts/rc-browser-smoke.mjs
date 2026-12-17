@@ -278,7 +278,15 @@ async function runBrowserChecks() {
         const hero = document.querySelector(".zoku-hero").getBoundingClientRect();
         const art = document.querySelector(".zoku-hero-artwork").getBoundingClientRect();
         const dock = document.querySelector(".zoku-mobile-tabbar").getBoundingClientRect();
+        const dockLinks = [...document.querySelectorAll(".zoku-mobile-tab")];
+        const dockWrapper = document.querySelector(".zoku-mobile-nav").getBoundingClientRect();
+        const chrome = document.querySelector(".zoku-has-mobile-nav");
         return {
+          compactDock: dock.height <= 60 && dockLinks.length === 5 && dockLinks.every(link => {
+            const r=link.getBoundingClientRect();
+            return r.height>=44 && r.width>=44 && r.left>=dock.left && r.right<=dock.right && r.bottom<=dock.bottom;
+          }),
+          dockClearance: Math.abs(parseFloat(getComputedStyle(chrome).paddingBottom)-dockWrapper.height-6)<=2,
           heroBelowHeader: Math.abs(hero.top-header.bottom)<2 && Math.abs(art.top-hero.top)<2,
           stickyHeader: getComputedStyle(document.querySelector(".site-nav")).position==="sticky",
           dockWithinViewport: dock.left>=0 && dock.right<=innerWidth+1 && dock.bottom<=innerHeight+1,
@@ -290,7 +298,7 @@ async function runBrowserChecks() {
         };
       });
       assert.equal(geometry.count, 4);
-      assert.ok(geometry.actionsFit && geometry.fullFilterWidth && geometry.catalogSortSeparate && geometry.islandFits && geometry.heroBelowHeader && geometry.stickyHeader && geometry.dockWithinViewport,
+      assert.ok(geometry.actionsFit && geometry.fullFilterWidth && geometry.catalogSortSeparate && geometry.islandFits && geometry.heroBelowHeader && geometry.stickyHeader && geometry.dockWithinViewport && geometry.compactDock && geometry.dockClearance,
         "Home mobile geometry at " + width + ": " + JSON.stringify(geometry));
       await assertNoHorizontalOverflow(page, "Home compact " + width);
       evidence.push({ check: "Home mobile control geometry " + width, result: "pass", ...geometry });
