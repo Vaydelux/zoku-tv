@@ -151,7 +151,7 @@ function GenresPageContent() {
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {type === "anime" && (
+              {type === "anime" ? (
                 <Link
                   href={scheduleHref}
                   data-tv-focusable="true"
@@ -159,6 +159,15 @@ function GenresPageContent() {
                 >
                   <CalendarDays className="h-4 w-4" aria-hidden="true" />
                   <span>7-Day Schedule</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/hubs"
+                  data-tv-focusable="true"
+                  className="liquid-glass-pill inline-flex min-h-10 items-center gap-2 rounded-full !border-primary/40 !bg-primary/12 px-4 py-2 text-xs sm:text-sm font-semibold text-primary"
+                >
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <span>Studios &amp; Hubs</span>
                 </Link>
               )}
               <Link

@@ -229,23 +229,36 @@ export async function searchMulti(query: string, page: number = 1): Promise<TMDB
 export interface DiscoverParams {
   sort_by?: string;
   with_genres?: string;
+  with_companies?: string;
+  with_networks?: string;
+  with_keywords?: string;
   "release_date.gte"?: string;
   "release_date.lte"?: string;
+  "primary_release_date.gte"?: string;
+  "primary_release_date.lte"?: string;
   "primary_release_year"?: number;
   "first_air_date.gte"?: string;
   "first_air_date.lte"?: string;
   "with_runtime.gte"?: number;
   "with_runtime.lte"?: number;
   "vote_average.gte"?: number;
+  "vote_count.gte"?: number;
   region?: string;
   with_original_language?: string;
   page?: number;
 }
 
-export async function discoverMedia(
+export interface TMDBDiscoverPage {
+  results: TMDBTitle[];
+  page: number;
+  totalPages: number;
+  hasNextPage: boolean;
+}
+
+export async function discoverMediaPage(
   type: "movie" | "tv",
   params: DiscoverParams = {}
-): Promise<TMDBTitle[]> {
+): Promise<TMDBDiscoverPage> {
   await syncAdultFilterState();
   const filtered = isAdultFilterEnabled();
   const data = await tmdbFetch(`/discover/${type}`, {
@@ -253,10 +266,31 @@ export async function discoverMedia(
     include_adult: !filtered,
     ...(filtered ? { without_companies: BLOCKED_COMPANY_IDS.join(","), without_keywords: BLOCKED_KEYWORD_IDS.join("|") } : {}),
   });
-  return filterRestrictedTmdbTitles((data.results || []).map((item: any) => ({
-    ...item,
-    media_type: type,
-  })));
+  const results = filterRestrictedTmdbTitles<TMDBTitle>(
+    (data.results || []).map((item: any) => ({
+      ...item,
+      media_type: type,
+    }))
+  );
+  const currentPage = Number(data.page) || Number(params.page) || 1;
+  const totalPages = Number(data.total_pages) || currentPage;
+  return {
+    results,
+    page: currentPage,
+    totalPages,
+    hasNextPage:
+      Number.isSafeInteger(currentPage) &&
+      Number.isSafeInteger(totalPages) &&
+      currentPage >= 1 &&
+      totalPages > currentPage,
+  };
+}
+
+export async function discoverMedia(
+  type: "movie" | "tv",
+  params: DiscoverParams = {}
+): Promise<TMDBTitle[]> {
+  return (await discoverMediaPage(type, params)).results;
 }
 
 export async function getTitleDetails(type: "movie" | "tv", id: number): Promise<TMDBTitle> {

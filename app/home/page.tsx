@@ -13,6 +13,7 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { HomeBrowseShell } from "@/components/HomeBrowseShell";
+import { BrandHubsStrip } from "@/components/BrandHubsStrip";
 import { TitleRail } from "@/components/TitleRail";
 import { AnimeRail } from "@/components/anime/AnimeRail";
 import { AnimeHeroBanner } from "@/components/anime/AnimeHeroBanner";
@@ -476,6 +477,11 @@ export default function HomePage() {
             {/* 1. Continue Watching Rail (unfinished in-progress items) */}
             {selectedRailFilter === "all" && filteredCw.length > 0 && (
               <ContinueWatchingRail items={filteredCw} />
+            )}
+
+            {/* 1b. Studios & Universes Hub Strip (TMDB catalog) */}
+            {catalogMode === "tmdb" && selectedRailFilter === "all" && (
+              <BrandHubsStrip />
             )}
 
             {/* 2. Watchlist Preview Rail */}

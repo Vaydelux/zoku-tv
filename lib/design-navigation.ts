@@ -17,9 +17,17 @@ export function activeZokuNavHref(pathname: string | null): ZokuNavHref | null {
     pathname === entry.href || pathname.startsWith(`${entry.href}/`)
   );
   if (match) return match.href;
-  // Existing explicit genre routes belong to Discover; title/player routes do not
+  // Existing explicit genre and hub routes belong to Genres/Discover; title/player routes do not
   // pretend to be one of the five primary destinations.
-  if (pathname === "/discover" || pathname.startsWith("/discover/") || pathname.startsWith("/genre/")) return "/genres";
+  if (
+    pathname === "/discover" ||
+    pathname.startsWith("/discover/") ||
+    pathname.startsWith("/genre/") ||
+    pathname === "/hubs" ||
+    pathname.startsWith("/hubs/")
+  ) {
+    return "/genres";
+  }
   return null;
 }
 

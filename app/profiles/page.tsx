@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect, useCallback, useTransition, useRef } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useSessionStore } from "@/stores";
 import { Plus, Trash2, Edit2, Shield, Sparkles, X, Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
@@ -13,6 +14,13 @@ import { Toast, type ToastType } from "@/components/Toast";
 import { LoadingBanner } from "@/components/LoadingBanner";
 import { LoadingButton } from "@/components/LoadingButton";
 import { ConfirmDialog } from "@/components/ui/Primitives";
+import { usePerfMode } from "@/hooks/usePerfMode";
+import {
+  PROFILE_MODAL_SPRING,
+  PROFILE_REDUCED_TRANSITION,
+  getProfileCardMotion,
+  getProfileSelectHandoffMs,
+} from "@/lib/profile-card-motion";
 import {
   DEFAULT_PROFILE_AVATAR,
   DEFAULT_PROFILE_AVATAR_COLOR,
@@ -83,6 +91,19 @@ function ProfilesPageContent() {
   const [toast, setToast] = useState<ToastState>(null);
 
   const cardButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectNavTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { is60FpsActive } = usePerfMode();
+  const reduceMotion = Boolean(prefersReducedMotion || is60FpsActive);
+
+  useEffect(() => {
+    return () => {
+      if (selectNavTimerRef.current !== null) {
+        clearTimeout(selectNavTimerRef.current);
+        selectNavTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const showModal = isCreating || isEditing;
   const isBusy =
@@ -127,9 +148,26 @@ function ProfilesPageContent() {
     setSelectingProfileId(p.id);
     setProfile(p);
     const destination = sanitizeNextPath(searchParams.get("next")) ?? "/home";
-    startTransition(() => {
-      router.push(destination);
-    });
+    const handoffMs = getProfileSelectHandoffMs(reduceMotion);
+
+    const navigateToDestination = () => {
+      startTransition(() => {
+        router.push(destination);
+      });
+    };
+
+    if (handoffMs === 0) {
+      navigateToDestination();
+      return;
+    }
+
+    if (selectNavTimerRef.current !== null) {
+      clearTimeout(selectNavTimerRef.current);
+    }
+    selectNavTimerRef.current = setTimeout(() => {
+      selectNavTimerRef.current = null;
+      navigateToDestination();
+    }, handoffMs);
   };
 
   const openCreateModal = () => {
@@ -295,9 +333,13 @@ function ProfilesPageContent() {
             Select a Zoku profile or configure your household portals below.
           </p>
 
-          <div
+          <motion.div
+            layout={!reduceMotion}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={reduceMotion ? PROFILE_REDUCED_TRANSITION : PROFILE_MODAL_SPRING}
             className={`liquid-glass-elevated flex w-full max-w-3xl flex-wrap items-start justify-center gap-6 sm:gap-8 md:gap-10 rounded-[var(--radius-sheet)] p-6 sm:p-10 ${
-              isBusy ? "pointer-events-none opacity-60" : ""
+              isBusy ? "pointer-events-none" : ""
             }`}
           >
             {!profilesReady &&
@@ -308,105 +350,159 @@ function ProfilesPageContent() {
                 </div>
               ))}
 
-            {profilesReady &&
-              profiles.map((p, idx) => {
-                const isSelecting = selectingProfileId === p.id;
-                const isDeleting = deletingProfileId === p.id;
+            <AnimatePresence mode="popLayout" initial>
+              {profilesReady &&
+                profiles.map((p, idx) => {
+                  const isSelecting = selectingProfileId === p.id;
+                  const hasOtherSelection = selectingProfileId !== null && !isSelecting;
+                  const isDeleting = deletingProfileId === p.id;
+                  const cardMotion = getProfileCardMotion({
+                    index: idx,
+                    isSelecting,
+                    hasOtherSelection,
+                    reducedMotion: reduceMotion,
+                  });
 
+                  return (
+                    <motion.div
+                      key={p.id}
+                      layout={!reduceMotion}
+                      initial={cardMotion.initial}
+                      animate={cardMotion.animate}
+                      exit={cardMotion.exit}
+                      transition={cardMotion.transition}
+                      data-testid={`profile-card-motion-${p.id}`}
+                      className="group relative flex flex-col items-center gap-3 will-change-transform"
+                    >
+                      <motion.button
+                        ref={(el) => {
+                          cardButtonRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        data-tv-focusable="true"
+                        onClick={() => handleSelect(p)}
+                        onKeyDown={(e) => handleCardKeyDown(idx, e)}
+                        disabled={isBusy}
+                        aria-busy={isSelecting}
+                        aria-label={`Select profile ${p.name}${p.kidMode ? " (Kids Mode)" : ""}`}
+                        whileHover={isBusy ? undefined : cardMotion.whileHover}
+                        whileTap={isBusy ? undefined : cardMotion.whileTap}
+                        className={`relative rounded-2xl overflow-hidden border-2 shadow-lg transition-[border-color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                          isSelecting
+                            ? "border-primary ring-4 ring-primary/25 shadow-xl shadow-primary/20 cursor-wait"
+                            : "border-transparent group-hover:border-primary group-hover:shadow-xl group-hover:shadow-primary/15 cursor-pointer"
+                        } disabled:cursor-not-allowed`}
+                      >
+                        <ProfileAvatarDisplay
+                          avatar={p.avatar}
+                          avatarColor={p.avatarColor}
+                          name={p.name}
+                          size="lg"
+                        />
+                        <AnimatePresence>
+                          {isSelecting && (
+                            <motion.div
+                              initial={{ opacity: 0, scale: 0.92 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.95 }}
+                              transition={
+                                reduceMotion ? PROFILE_REDUCED_TRANSITION : PROFILE_MODAL_SPRING
+                              }
+                              className="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-[2px]"
+                            >
+                              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                        {p.kidMode && (
+                          <div className="absolute bottom-1 right-1 bg-yellow-500 text-black p-0.5 rounded font-mono text-[9px] uppercase font-bold flex items-center gap-0.5">
+                            <Shield className="h-2 w-2" />
+                            <span>Kid</span>
+                          </div>
+                        )}
+                      </motion.button>
+
+                      <span
+                        className={`font-medium text-sm transition-colors duration-200 truncate max-w-full px-1 ${
+                          isSelecting
+                            ? "text-on-surface font-semibold"
+                            : "text-on-surface-variant group-hover:text-on-surface"
+                        }`}
+                      >
+                        {p.name}
+                      </span>
+
+                      <div className="flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-200">
+                        <button
+                          type="button"
+                          onClick={() => handleEditOpen(p)}
+                          disabled={isBusy}
+                          aria-label={`Edit profile ${p.name}`}
+                          className="p-1.5 rounded bg-surface hover:bg-surface-hover text-on-surface-variant hover:text-primary transition-colors border border-border-custom disabled:opacity-50"
+                          title="Edit Profile"
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </button>
+                        {profiles.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteProfile({ id: p.id, name: p.name })}
+                            disabled={isBusy}
+                            aria-label={`Delete profile ${p.name}`}
+                            className="p-1.5 rounded bg-surface hover:bg-surface-hover text-on-surface-variant hover:text-red-500 transition-colors border border-border-custom disabled:opacity-50"
+                            title="Delete Profile"
+                          >
+                            {isDeleting ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+
+              {profilesReady && canAddProfile(profiles.length) && (() => {
+                const addCardMotion = getProfileCardMotion({
+                  index: profiles.length,
+                  isSelecting: false,
+                  hasOtherSelection: selectingProfileId !== null,
+                  reducedMotion: reduceMotion,
+                });
                 return (
-                  <div key={p.id} className="group relative flex flex-col items-center gap-3">
-                    <button
+                  <motion.div
+                    key="add-profile-card"
+                    layout={!reduceMotion}
+                    initial={addCardMotion.initial}
+                    animate={addCardMotion.animate}
+                    exit={addCardMotion.exit}
+                    transition={addCardMotion.transition}
+                    className="flex flex-col items-center gap-3 will-change-transform"
+                  >
+                    <motion.button
                       ref={(el) => {
-                        cardButtonRefs.current[idx] = el;
+                        cardButtonRefs.current[profiles.length] = el;
                       }}
                       type="button"
                       data-tv-focusable="true"
-                      onClick={() => handleSelect(p)}
-                      onKeyDown={(e) => handleCardKeyDown(idx, e)}
+                      onClick={openCreateModal}
+                      onKeyDown={(e) => handleCardKeyDown(profiles.length, e)}
                       disabled={isBusy}
-                      aria-busy={isSelecting}
-                      aria-label={`Select profile ${p.name}${p.kidMode ? " (Kids Mode)" : ""}`}
-                      className={`relative rounded-2xl overflow-hidden border-2 transition-all duration-300 shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                        isSelecting
-                          ? "border-primary scale-105 cursor-wait"
-                          : "border-transparent group-hover:border-primary cursor-pointer transform group-hover:scale-105"
-                      } disabled:cursor-not-allowed`}
+                      aria-label="Add Profile"
+                      whileHover={isBusy ? undefined : addCardMotion.whileHover}
+                      whileTap={isBusy ? undefined : addCardMotion.whileTap}
+                      className="flex h-24 w-24 md:h-28 md:w-28 items-center justify-center rounded-2xl border-2 border-dashed border-border-custom hover:border-primary bg-surface/30 hover:bg-surface/50 text-on-surface-variant hover:text-primary transition-colors duration-200 shadow-md disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <ProfileAvatarDisplay
-                        avatar={p.avatar}
-                        avatarColor={p.avatarColor}
-                        name={p.name}
-                        size="lg"
-                      />
-                      {isSelecting && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-[1px]">
-                          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                        </div>
-                      )}
-                      {p.kidMode && (
-                        <div className="absolute bottom-1 right-1 bg-yellow-500 text-black p-0.5 rounded font-mono text-[9px] uppercase font-bold flex items-center gap-0.5">
-                          <Shield className="h-2 w-2" />
-                          <span>Kid</span>
-                        </div>
-                      )}
-                    </button>
-
-                    <span className="font-medium text-sm text-on-surface-variant group-hover:text-on-surface transition-colors truncate max-w-full px-1">
-                      {p.name}
-                    </span>
-
-                    <div className="flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-300">
-                      <button
-                        type="button"
-                        onClick={() => handleEditOpen(p)}
-                        disabled={isBusy}
-                        aria-label={`Edit profile ${p.name}`}
-                        className="p-1.5 rounded bg-surface hover:bg-surface-hover text-on-surface-variant hover:text-primary transition-colors border border-border-custom disabled:opacity-50"
-                        title="Edit Profile"
-                      >
-                        <Edit2 className="h-3.5 w-3.5" />
-                      </button>
-                      {profiles.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteProfile({ id: p.id, name: p.name })}
-                          disabled={isBusy}
-                          aria-label={`Delete profile ${p.name}`}
-                          className="p-1.5 rounded bg-surface hover:bg-surface-hover text-on-surface-variant hover:text-red-500 transition-colors border border-border-custom disabled:opacity-50"
-                          title="Delete Profile"
-                        >
-                          {isDeleting ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                      <Plus className="h-8 w-8" />
+                    </motion.button>
+                    <span className="font-medium text-sm text-on-surface-variant">Add Profile</span>
+                  </motion.div>
                 );
-              })}
-
-            {profilesReady && canAddProfile(profiles.length) && (
-              <div className="flex flex-col items-center gap-3">
-                <button
-                  ref={(el) => {
-                    cardButtonRefs.current[profiles.length] = el;
-                  }}
-                  type="button"
-                  data-tv-focusable="true"
-                  onClick={openCreateModal}
-                  onKeyDown={(e) => handleCardKeyDown(profiles.length, e)}
-                  disabled={isBusy}
-                  aria-label="Add Profile"
-                  className="flex h-24 w-24 md:h-28 md:w-28 items-center justify-center rounded-2xl border-2 border-dashed border-border-custom hover:border-primary bg-surface/30 hover:bg-surface/50 text-on-surface-variant hover:text-primary transform hover:scale-105 transition-all duration-300 shadow-md disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Plus className="h-8 w-8" />
-                </button>
-                <span className="font-medium text-sm text-on-surface-variant">Add Profile</span>
-              </div>
-            )}
-          </div>
+              })()}
+            </AnimatePresence>
+          </motion.div>
 
           {profilesReady && !canAddProfile(profiles.length) && (
             <p className="mt-8 text-center text-xs text-on-surface-variant">
@@ -427,19 +523,29 @@ function ProfilesPageContent() {
           onCancel={() => setConfirmDeleteProfile(null)}
         />
 
-        {showModal && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-fade-in"
-            onClick={closeModal}
-            role="presentation"
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="profile-modal-title"
-              className="liquid-glass-elevated relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-[var(--radius-sheet)] p-5 sm:max-w-xl sm:p-7 md:p-8"
-              onClick={(e) => e.stopPropagation()}
+        <AnimatePresence>
+          {showModal && (
+            <motion.div
+              key="profile-modal-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+              onClick={closeModal}
+              role="presentation"
             >
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="profile-modal-title"
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.93, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
+                transition={reduceMotion ? PROFILE_REDUCED_TRANSITION : PROFILE_MODAL_SPRING}
+                className="liquid-glass-elevated relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-[var(--radius-sheet)] p-5 sm:max-w-xl sm:p-7 md:p-8 will-change-transform"
+                onClick={(e) => e.stopPropagation()}
+              >
               <button
                 type="button"
                 onClick={closeModal}
@@ -525,9 +631,10 @@ function ProfilesPageContent() {
                   </LoadingButton>
                 </div>
               </form>
-            </div>
-          </div>
-        )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {toast && (
           <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />

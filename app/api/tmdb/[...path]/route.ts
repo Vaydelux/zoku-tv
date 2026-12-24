@@ -242,6 +242,28 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     if (filtering) {
+      if (query.has("with_companies")) {
+        const raw = query.get("with_companies") || "";
+        const sep = raw.includes("|") ? "|" : ",";
+        const allowed = raw
+          .split(/[|,]/)
+          .filter((id) => !BLOCKED_COMPANY_IDS.includes(Number(id) as typeof BLOCKED_COMPANY_IDS[number]));
+        if (allowed.length === 0) {
+          return json({ page: 1, results: [], total_pages: 0, total_results: 0 }, 200, traceHeaders);
+        }
+        query.set("with_companies", allowed.join(sep));
+      }
+      if (query.has("with_keywords")) {
+        const raw = query.get("with_keywords") || "";
+        const sep = raw.includes("|") ? "|" : ",";
+        const allowed = raw
+          .split(/[|,]/)
+          .filter((id) => !BLOCKED_KEYWORD_IDS.includes(Number(id) as typeof BLOCKED_KEYWORD_IDS[number]));
+        if (allowed.length === 0) {
+          return json({ page: 1, results: [], total_pages: 0, total_results: 0 }, 200, traceHeaders);
+        }
+        query.set("with_keywords", allowed.join(sep));
+      }
       query.set("include_adult", "false");
       if (scope.media === "movie") {
         query.set("without_companies", BLOCKED_COMPANY_IDS.join(","));

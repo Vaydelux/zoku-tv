@@ -60,11 +60,16 @@ export function parseTmdbScope(segments: string[]): TmdbRequestScope | null {
 }
 
 const ALLOWED_QUERY_KEYS = new Set([
-  "query", "page", "sort_by", "with_genres", "release_date.gte", "release_date.lte",
+  "query", "page", "sort_by", "with_genres", "with_companies", "with_networks", "with_keywords",
+  "release_date.gte", "release_date.lte", "primary_release_date.gte", "primary_release_date.lte",
   "primary_release_year", "first_air_date.gte", "first_air_date.lte", "with_runtime.gte",
-  "with_runtime.lte", "vote_average.gte", "region", "with_original_language",
+  "with_runtime.lte", "vote_average.gte", "vote_count.gte", "region", "with_original_language",
   "append_to_response",
 ]);
+
+const ID_LIST_KEYS = new Set(["with_companies", "with_networks", "with_keywords"]);
+const POSITIVE_ID_LIST = /^[1-9]\d{0,9}(?:[|,][1-9]\d{0,9}){0,15}$/;
+const NONNEGATIVE_INT = /^(?:0|[1-9]\d{0,6})$/;
 
 export function sanitizeAppendToResponse(raw: string): string {
   const tokens = raw
@@ -81,6 +86,12 @@ export function sanitizedTmdbQuery(input: URLSearchParams): URLSearchParams {
     if (value.length > 180) throw new Error("Query parameter too long");
     if (key === "page") {
       if (!/^[1-9]\d{0,2}$/.test(value) || Number(value) > 500) throw new Error("Invalid page");
+    }
+    if (ID_LIST_KEYS.has(key) && !POSITIVE_ID_LIST.test(value)) {
+      throw new Error(`Invalid ${key}`);
+    }
+    if (key === "vote_count.gte" && !NONNEGATIVE_INT.test(value)) {
+      throw new Error("Invalid vote_count.gte");
     }
     if (key === "query" && value.trim().length > 120) throw new Error("Query too long");
     if (key === "append_to_response") {

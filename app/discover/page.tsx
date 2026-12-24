@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { SlidersHorizontal, Star, Clock, Calendar, RotateCcw, Shield, Sparkles } from "lucide-react";
+import { SlidersHorizontal, Star, Clock, Calendar, RotateCcw, Shield, Sparkles, Compass } from "lucide-react";
 import { useSessionStore } from "@/stores";
 import { Navbar } from "@/components/Navbar";
 import { TitleCard } from "@/components/TitleCard";
@@ -18,6 +19,7 @@ import {
   filterTmdbForKidsMode,
   isGenreIdAllowedInKidsMode,
 } from "@/lib/kids-mode";
+import { mapDiscoverSortForMediaType } from "@/lib/brand-hubs";
 import { AnimeDiscoverContent } from "./AnimeDiscover";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -153,10 +155,15 @@ function TmdbDiscoverContent() {
               .join(",")
           : withGenres;
 
+        const effectiveSort = mapDiscoverSortForMediaType(sortBy, mediaType);
+        const isChronoAsc = effectiveSort === "primary_release_date.asc" || effectiveSort === "first_air_date.asc";
+        const todayIso = new Date().toISOString().slice(0, 10);
+
         const discoverParams: any = {
-          sort_by: sortBy,
+          sort_by: effectiveSort,
           with_genres: safeGenresParam || undefined,
           "vote_average.gte": Number(minRating) || undefined,
+          "vote_count.gte": isChronoAsc ? 10 : undefined,
           "with_runtime.gte": Number(minRuntime) || undefined,
           "with_runtime.lte": Number(maxRuntime) || undefined,
           region: region || undefined,
@@ -165,11 +172,15 @@ function TmdbDiscoverContent() {
         };
 
         if (mediaType === "movie") {
-          if (yearFrom) discoverParams["release_date.gte"] = `${yearFrom}-01-01`;
-          if (yearTo) discoverParams["release_date.lte"] = `${yearTo}-12-31`;
+          if (yearFrom) discoverParams["primary_release_date.gte"] = `${yearFrom}-01-01`;
+          else if (isChronoAsc) discoverParams["primary_release_date.gte"] = "1920-01-01";
+          if (yearTo) discoverParams["primary_release_date.lte"] = `${yearTo}-12-31`;
+          else if (effectiveSort.startsWith("primary_release_date.")) discoverParams["primary_release_date.lte"] = todayIso;
         } else {
           if (yearFrom) discoverParams["first_air_date.gte"] = `${yearFrom}-01-01`;
+          else if (isChronoAsc) discoverParams["first_air_date.gte"] = "1950-01-01";
           if (yearTo) discoverParams["first_air_date.lte"] = `${yearTo}-12-31`;
+          else if (effectiveSort.startsWith("first_air_date.")) discoverParams["first_air_date.lte"] = todayIso;
         }
 
         const data = await discoverMedia(mediaType, discoverParams);
@@ -256,6 +267,7 @@ function TmdbDiscoverContent() {
     { value: "popularity.desc", label: "Popularity High" },
     { value: "vote_average.desc", label: "Rating High" },
     { value: "release_date.desc", label: "Newest Catalog" },
+    { value: "release_date.asc", label: "Chronological (Oldest First)" },
   ];
 
   const languageOptions = [
@@ -336,6 +348,15 @@ function TmdbDiscoverContent() {
                 <span>Anime</span>
               </button>
             </div>
+
+            <Link
+              href="/hubs"
+              data-tv-focusable="true"
+              className="liquid-glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-on-surface hover:text-primary"
+            >
+              <Compass className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>Studios &amp; Hubs</span>
+            </Link>
 
             <button
               onClick={() => setIsFilterPanelOpen(!isFilterPanelOpen)}

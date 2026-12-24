@@ -108,3 +108,53 @@ test("server respects passwordless adult preference cookie for unfiltered catalo
     else process.env.TMDB_API_READ_ACCESS_TOKEN = oldToken;
   }
 });
+
+test("TMDB proxy validates studio/network/keyword ID lists and strips blocked companies when filtered", async () => {
+  assert.equal(
+    sanitizedTmdbQuery(new URLSearchParams("with_companies=2|6125&with_networks=2739&vote_count.gte=10")).toString(),
+    "with_companies=2%7C6125&with_networks=2739&vote_count.gte=10"
+  );
+  assert.throws(() => sanitizedTmdbQuery(new URLSearchParams("with_companies=3;DROP")), /Invalid with_companies/);
+  assert.throws(() => sanitizedTmdbQuery(new URLSearchParams("with_networks=abc")), /Invalid with_networks/);
+  assert.throws(() => sanitizedTmdbQuery(new URLSearchParams("vote_count.gte=-5")), /Invalid vote_count\.gte/);
+
+  const oldFetch = globalThis.fetch;
+  const oldToken = process.env.TMDB_API_READ_ACCESS_TOKEN;
+  process.env.TMDB_API_READ_ACCESS_TOKEN = "eyJ.mock.token";
+  let discoverSeenCompany = "";
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = new URL(String(input));
+    if (url.pathname === "/3/discover/movie" && url.searchParams.get("with_companies") === "149142") {
+      return Response.json({ total_pages: 1, results: [{ id: 991111 }] });
+    }
+    if (url.pathname === "/3/discover/movie") {
+      discoverSeenCompany = url.searchParams.get("with_companies") || "";
+      return Response.json({ page: 1, total_pages: 1, results: [{ id: 862, title: "Toy Story", adult: false }] });
+    }
+    throw new Error("Unexpected TMDB path: " + url.pathname);
+  }) as typeof fetch;
+
+  try {
+    // Requesting only the blocked company ID returns empty results immediately without upstream hit
+    const blockedOnly = await GET(
+      new NextRequest("https://zoku.example/api/tmdb/discover/movie?with_companies=149142"),
+      { params: Promise.resolve({ path: ["discover", "movie"] }) }
+    );
+    assert.equal(blockedOnly.status, 200);
+    assert.deepEqual((await blockedOnly.json()).results, []);
+
+    // Requesting a mix strips the blocked ID and keeps valid Pixar company ID 3
+    const mixed = await GET(
+      new NextRequest("https://zoku.example/api/tmdb/discover/movie?with_companies=3|149142"),
+      { params: Promise.resolve({ path: ["discover", "movie"] }) }
+    );
+    assert.equal(mixed.status, 200);
+    assert.equal(discoverSeenCompany, "3");
+    assert.deepEqual((await mixed.json()).results.map((x: { id: number }) => x.id), [862]);
+  } finally {
+    globalThis.fetch = oldFetch;
+    tmdbProxyCache.clear();
+    if (oldToken === undefined) delete process.env.TMDB_API_READ_ACCESS_TOKEN;
+    else process.env.TMDB_API_READ_ACCESS_TOKEN = oldToken;
+  }
+});

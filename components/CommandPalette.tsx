@@ -25,6 +25,7 @@ import {
   useSessionStore,
 } from "@/stores";
 import { THEME_OPTIONS } from "@/lib/themes";
+import { BRAND_HUBS } from "@/lib/brand-hubs";
 import { searchMulti, type TMDBTitle } from "@/lib/tmdb";
 import {
   searchAnime,
@@ -151,6 +152,22 @@ export function CommandPalette() {
         icon: "genres",
         onSelect: () => navigate("/genres"),
       },
+      {
+        id: "act-hubs",
+        group: "Actions",
+        title: "Studios & Universe Hubs",
+        subtitle: "Disney, Pixar, Marvel MCU, Star Wars, Nat Geo, Star/Hulu & ESPN",
+        icon: "genres",
+        onSelect: () => navigate("/hubs"),
+      },
+      ...BRAND_HUBS.map((hub) => ({
+        id: `act-hub-${hub.slug}`,
+        group: "Actions" as const,
+        title: `${hub.name} Hub${hub.timeline ? " · Timeline" : ""}`,
+        subtitle: hub.tagline,
+        icon: "genres" as const,
+        onSelect: () => navigate(`/hubs/${hub.slug}`),
+      })),
       {
         id: "act-discover",
         group: "Actions",
