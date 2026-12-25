@@ -20,10 +20,12 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { TitleCard } from "@/components/TitleCard";
 import { CustomSelect } from "@/components/CustomSelect";
+import { BrandHubLogo } from "@/components/hubs/BrandHubLogo";
 import {
   HubCatalogTimeline,
   HubCuratedTimeline,
 } from "@/components/hubs/HubChronologicalTimeline";
+import { getBrandLogoCssVars } from "@/lib/brand-hub-logos";
 import {
   BRAND_HUBS,
   buildHubDiscoverParams,
@@ -294,27 +296,30 @@ export function BrandHubView({ hub }: BrandHubViewProps) {
         {/* Studio / Universe Hero Header */}
         <section
           aria-labelledby="hub-page-heading"
-          className="liquid-glass relative overflow-hidden rounded-[var(--radius-panel)] p-5 sm:p-7"
+          style={getBrandLogoCssVars(hub.slug)}
+          className="liquid-glass zoku-brand-scope relative overflow-hidden rounded-[var(--radius-panel)] p-5 sm:p-7"
         >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-1"
             style={{
-              backgroundImage: `linear-gradient(90deg, ${hub.accentFrom}, ${hub.accentTo})`,
+              backgroundImage:
+                "linear-gradient(90deg, var(--hub-accent), var(--hub-accent-2))",
             }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full opacity-15 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full opacity-25 blur-3xl"
             style={{
-              backgroundImage: `radial-gradient(circle, ${hub.accentTo}, ${hub.accentFrom})`,
+              backgroundImage:
+                "radial-gradient(circle, var(--hub-glow), transparent 72%)",
             }}
           />
 
           <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-2 max-w-2xl">
+            <div className="space-y-2.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--hub-accent)]">
                   {hub.eyebrow}
                 </span>
                 <span className="rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-on-surface-variant">
@@ -333,9 +338,10 @@ export function BrandHubView({ hub }: BrandHubViewProps) {
 
               <h1
                 id="hub-page-heading"
-                className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-on-surface"
+                className="flex items-center pt-0.5"
               >
-                {hub.name}
+                <span className="sr-only">{hub.name}</span>
+                <BrandHubLogo slug={hub.slug} size="lg" decorative />
               </h1>
               <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
                 {hub.description}

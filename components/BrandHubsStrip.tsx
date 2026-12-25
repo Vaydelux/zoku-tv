@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ArrowRight, Compass, Sparkles } from "lucide-react";
 import { BRAND_HUBS } from "@/lib/brand-hubs";
+import { getBrandLogoCssVars } from "@/lib/brand-hub-logos";
+import { BrandHubLogo } from "@/components/hubs/BrandHubLogo";
 
 interface BrandHubsStripProps {
   compact?: boolean;
@@ -10,8 +12,8 @@ interface BrandHubsStripProps {
 
 /**
  * Zoku Cinematic Studios & Universes showcase strip.
- * Uses Zoku's native liquid-glass surfaces with subtle brand edge accents so it
- * harmonizes cleanly across all 25 themes in both light and dark appearances.
+ * Uses Zoku's native liquid-glass surfaces with custom inline SVG brand
+ * wordmarks and dual-theme luminous hover polish across all 25 themes.
  */
 export function BrandHubsStrip({ compact = false }: BrandHubsStripProps) {
   return (
@@ -50,28 +52,25 @@ export function BrandHubsStrip({ compact = false }: BrandHubsStripProps) {
               data-tv-focusable="true"
               data-testid={`brand-hub-tile-${hub.slug}`}
               aria-label={`Open ${hub.name} hub — ${hub.tagline}`}
-              className={`liquid-glass group relative flex shrink-0 flex-col justify-between overflow-hidden rounded-[var(--radius-card)] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+              style={getBrandLogoCssVars(hub.slug)}
+              className={`liquid-glass zoku-brand-scope zoku-brand-tile group relative flex shrink-0 flex-col justify-between overflow-hidden rounded-[var(--radius-card)] p-3.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
                 compact
-                  ? "min-w-[138px] min-h-[76px] sm:min-w-0"
-                  : "min-w-[148px] min-h-[84px] sm:min-w-0 sm:min-h-[92px]"
+                  ? "min-w-[144px] min-h-[86px] sm:min-w-0"
+                  : "min-w-[152px] min-h-[96px] sm:min-w-0 sm:min-h-[104px]"
               }`}
             >
-              {/* Subtle top studio spectrum edge that adapts to light & dark glass */}
+              {/* Adaptive studio top edge accent */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[3px] opacity-85 transition-opacity group-hover:opacity-100"
                 style={{
-                  backgroundImage: `linear-gradient(90deg, ${hub.accentFrom}, ${hub.accentTo})`,
+                  backgroundImage:
+                    "linear-gradient(90deg, var(--hub-accent), var(--hub-accent-2))",
                 }}
               />
-              {/* Soft hover glow wash */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.07] transition-opacity duration-200 group-hover:opacity-[0.16]"
-                style={{
-                  backgroundImage: `radial-gradient(circle at 85% 15%, ${hub.accentTo}, transparent 68%)`,
-                }}
-              />
+              {/* Soft adaptive radial aura + diagonal luminous sheen sweep */}
+              <div aria-hidden="true" className="zoku-brand-aura" />
+              <div aria-hidden="true" className="zoku-brand-sheen" />
 
               <div className="relative z-10 flex items-center justify-between gap-1.5">
                 <span className="truncate font-mono text-[9px] font-semibold uppercase tracking-widest text-on-surface-variant">
@@ -79,17 +78,22 @@ export function BrandHubsStrip({ compact = false }: BrandHubsStripProps) {
                 </span>
                 {hasTimeline && (
                   <Sparkles
-                    className="h-3 w-3 shrink-0 text-primary"
+                    className="h-3 w-3 shrink-0 text-[var(--hub-accent)]"
                     aria-hidden="true"
                   />
                 )}
               </div>
 
-              <div className="relative z-10 mt-2">
-                <p className="truncate font-display text-sm sm:text-[15px] font-extrabold tracking-tight text-on-surface group-hover:text-primary transition-colors">
-                  {hub.monogram}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] font-medium text-on-surface-variant">
+              <div className="relative z-10 mt-2 flex flex-col gap-1.5">
+                <div className="flex min-h-8 items-center">
+                  <BrandHubLogo
+                    slug={hub.slug}
+                    size="sm"
+                    decorative
+                    className="zoku-brand-mark"
+                  />
+                </div>
+                <p className="truncate text-[10px] font-medium text-on-surface-variant">
                   {hasTimeline ? "Timeline + Catalog" : hub.kidsFriendlyBadge}
                 </p>
               </div>

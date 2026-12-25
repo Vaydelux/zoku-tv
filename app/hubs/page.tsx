@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Compass, Shield, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { BrandHubLogo } from "@/components/hubs/BrandHubLogo";
 import { BRAND_HUBS } from "@/lib/brand-hubs";
+import { getBrandLogoCssVars } from "@/lib/brand-hub-logos";
 import { useSessionStore } from "@/stores";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -58,26 +60,23 @@ export default function HubsDirectoryPage() {
               <article
                 key={hub.slug}
                 data-testid={`hub-directory-card-${hub.slug}`}
-                className="liquid-glass group relative flex flex-col justify-between overflow-hidden rounded-[var(--radius-panel)] p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45"
+                style={getBrandLogoCssVars(hub.slug)}
+                className="liquid-glass zoku-brand-scope zoku-brand-tile group relative flex flex-col justify-between overflow-hidden rounded-[var(--radius-panel)] p-5 sm:p-6"
               >
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-1"
                   style={{
-                    backgroundImage: `linear-gradient(90deg, ${hub.accentFrom}, ${hub.accentTo})`,
+                    backgroundImage:
+                      "linear-gradient(90deg, var(--hub-accent), var(--hub-accent-2))",
                   }}
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-12 blur-2xl transition-opacity group-hover:opacity-22"
-                  style={{
-                    backgroundImage: `radial-gradient(circle, ${hub.accentTo}, ${hub.accentFrom})`,
-                  }}
-                />
+                <div aria-hidden="true" className="zoku-brand-aura" />
+                <div aria-hidden="true" className="zoku-brand-sheen" />
 
-                <div className="relative z-10 space-y-2.5">
+                <div className="relative z-10 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--hub-accent)]">
                       {hub.eyebrow}
                     </span>
                     <span className="rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-on-surface-variant">
@@ -86,10 +85,16 @@ export default function HubsDirectoryPage() {
                   </div>
 
                   <div>
-                    <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-on-surface">
-                      {hub.name}
+                    <h2 className="flex min-h-11 items-center">
+                      <span className="sr-only">{hub.name}</span>
+                      <BrandHubLogo
+                        slug={hub.slug}
+                        size="md"
+                        decorative
+                        className="zoku-brand-mark"
+                      />
                     </h2>
-                    <p className="mt-1 text-xs font-medium text-on-surface/80">
+                    <p className="mt-1.5 text-xs font-medium text-on-surface/85">
                       {hub.tagline}
                     </p>
                   </div>
